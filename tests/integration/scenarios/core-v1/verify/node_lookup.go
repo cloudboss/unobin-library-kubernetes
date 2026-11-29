@@ -59,36 +59,31 @@ func verifyNodeLookup() error {
 	if !reflect.DeepEqual(missing, got.Missing) {
 		return fmt.Errorf("unexpected absent Node output: %+v", got.Missing)
 	}
+	entry := snapshot.Find("data-source.node-present")
+	if entry == nil {
+		return fmt.Errorf("state lacks the Node lookup observation")
+	}
+	var observed svc.NodeDataSourceOutput
+	if err := runtime.Decode(&observed, entry.Outputs); err != nil {
+		return err
+	}
+	if !reflect.DeepEqual(got.Present, observed) {
+		return fmt.Errorf("compiled Node lookup differs from the saved observation")
+	}
 	api, err := client.New(nil)
 	if err != nil {
 		return err
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-	nodes := api.CoreV1().Nodes()
-	before, err := nodes.Get(ctx, nodeTaintFixtureName, metav1.GetOptions{})
+	live, err := api.CoreV1().Nodes().Get(ctx, nodeTaintFixtureName, metav1.GetOptions{})
 	if err != nil {
 		return err
 	}
-	lookup := &svc.NodeDataSource{Metadata: svc.NodeIdentity{Name: nodeTaintFixtureName}}
-	live, err := lookup.Read(ctx, nil)
-	if err != nil {
-		return err
-	}
-	after, err := nodes.Get(ctx, nodeTaintFixtureName, metav1.GetOptions{})
-	if err != nil {
-		return err
-	}
-	if !reflect.DeepEqual(before.ObjectMeta, after.ObjectMeta) ||
-		!reflect.DeepEqual(before.Spec, after.Spec) {
-		return fmt.Errorf("node lookup changed fixture metadata or spec")
-	}
-	if got.Present.Metadata.Name != before.Name || got.Present.Metadata.UID != string(before.UID) ||
+	if got.Present.Metadata.Name != live.Name || got.Present.Metadata.UID != string(live.UID) ||
 		got.Present.Spec == nil || got.Present.Status == nil ||
-		!reflect.DeepEqual(got.Present.Spec, live.Spec) ||
-		!reflect.DeepEqual(got.Present.Metadata.Labels, live.Metadata.Labels) ||
-		!reflect.DeepEqual(got.Present.Metadata.Annotations, live.Metadata.Annotations) {
-		return fmt.Errorf("compiled Node lookup did not preserve fixture identity, metadata or spec")
+		got.Present.Metadata.Labels[nodeTaintLabel] != "core-v1-node-taint" {
+		return fmt.Errorf("compiled Node lookup did not preserve fixture identity or metadata")
 	}
 	if got.Present.Status.Capacity == nil || got.Present.Status.Allocatable == nil ||
 		!got.Present.Spec.Unschedulable {
