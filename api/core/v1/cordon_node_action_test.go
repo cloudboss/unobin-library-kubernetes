@@ -94,7 +94,7 @@ func TestCordonNodeAPIGate(t *testing.T) {
 	_, _, err = cache.Read(".")
 	var newer *libraryapi.NewerMinorError
 	require.ErrorAs(t, err, &newer)
-	require.Equal(t, libraryapi.Version{Major: 1, Minor: 1}, newer.Required)
+	require.Equal(t, libraryapi.Version{Major: 1, Minor: 2}, newer.Required)
 }
 
 func cordonExecutor(t *testing.T, lib *runtime.Library, dir, fixture string,
@@ -219,7 +219,7 @@ func TestCordonNodeFactoryCompile(t *testing.T) {
 			err := compile.Run(compile.Options{
 				FactoryPath: filepath.Join("testdata/ub/cordon-node", fixture),
 				OutDir:      coreCompileDirectory(t), StackName: "cordon",
-				GoVersion: "1.26.2", CLIVersion: "v0.13.1",
+				GoVersion: "1.26.2", CLIVersion: "v0.14.0-a.1",
 				ReplaceGoModules: map[string]string{
 					"github.com/cloudboss/unobin-library-kubernetes": root},
 				Stdout: io.Discard, Stderr: io.Discard,

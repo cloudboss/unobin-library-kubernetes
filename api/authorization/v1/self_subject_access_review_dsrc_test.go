@@ -240,7 +240,7 @@ func TestSelfSubjectAccessReviewLiteralSchema(t *testing.T) {
 		t.Run(tc.fixture, func(t *testing.T) {
 			err := compile.Run(compile.Options{
 				FactoryPath: filepath.Join("testdata/ub", tc.fixture), OutDir: t.TempDir(),
-				CLIVersion: "v0.13.1", GoVersion: "1.26.2", StackName: "access-review",
+				CLIVersion: "v0.14.0-a.1", GoVersion: "1.26.2", StackName: "access-review",
 				ReplaceGoModules: map[string]string{
 					"github.com/cloudboss/unobin-library-kubernetes": root,
 				},

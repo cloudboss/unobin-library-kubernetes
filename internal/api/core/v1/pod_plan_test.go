@@ -162,7 +162,8 @@ func podExecutor(
 	pod := *extracted.Resources["pod"]
 	pod.EvaluatedInputs = pod.Inputs
 	library := &runtime.Library{
-		Name: "kubernetes-core-v1", Configuration: config.LibraryConfiguration(),
+		Name: "kubernetes-core-v1", Compatibility: config.Library().Compatibility,
+		Configuration: config.LibraryConfiguration(),
 		Resources: map[string]runtime.ResourceRegistration{
 			"pod": PodRegistration[PodResource, *PodResourceOutput](
 				base, base.Read, base.KnownReplacementReasons),

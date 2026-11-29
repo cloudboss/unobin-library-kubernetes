@@ -40,6 +40,9 @@ The library supports kubeconfig contexts, certificates and keys, bearer tokens,
 OIDC, and exec credential plugins. Paths and inline certificate data retain
 kubeconfig's conventions. Exec helpers must be available to the compiled factory.
 
+The `client-key-data`, `token`, and `exec.env[].value` fields accept nonpersistent
+values so credentials can be omitted from saved plans and state.
+
 Pass a configuration input to several aliases to use the same cluster:
 
 ```

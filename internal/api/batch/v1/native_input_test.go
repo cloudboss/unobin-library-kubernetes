@@ -121,8 +121,9 @@ func TestNativeJobPlanAndSavedApply(t *testing.T) {
 		require.NoError(t, json.NewEncoder(w).Encode(stored))
 	})
 	lib := &runtime.Library{
-		Name: "kubernetes-batch-v1", Configuration: config.LibraryConfiguration(),
-		Resources: map[string]runtime.ResourceRegistration{"job": testJobRegistration(t)},
+		Name: "kubernetes-batch-v1", Compatibility: config.Library().Compatibility,
+		Configuration: config.LibraryConfiguration(),
+		Resources:     map[string]runtime.ResourceRegistration{"job": testJobRegistration(t)},
 	}
 	addNativeJobConstraints(t, lib)
 	store, err := local.NewStore(t.TempDir(), "job", "test", encrypters.Noop{})
@@ -270,8 +271,9 @@ func TestNativeJobDeferredInputs(t *testing.T) {
 					}
 				})
 				lib := &runtime.Library{
-					Name: "kubernetes-batch-v1", Configuration: config.LibraryConfiguration(),
-					Resources: map[string]runtime.ResourceRegistration{"job": testJobRegistration(t)},
+					Name: "kubernetes-batch-v1", Compatibility: config.Library().Compatibility,
+					Configuration: config.LibraryConfiguration(),
+					Resources:     map[string]runtime.ResourceRegistration{"job": testJobRegistration(t)},
 				}
 				addNativeJobConstraints(t, lib)
 				store, err := local.NewStore(t.TempDir(), "job", "test", encrypters.Noop{})

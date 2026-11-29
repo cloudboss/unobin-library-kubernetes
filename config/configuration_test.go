@@ -21,7 +21,7 @@ func TestLibraryConfiguration(t *testing.T) {
 	lib := config.Library()
 	require.Equal(t, "kubernetes-config", lib.Name)
 	require.Equal(t, runtime.LibraryCompatibility{
-		RequiredAPI: "1.0", SuggestedUnobinVersion: "v0.12.0",
+		RequiredAPI: "1.2", SuggestedUnobinVersion: "v0.14.0-a.1",
 	}, lib.Compatibility)
 	require.Empty(t, lib.Resources)
 	require.Empty(t, lib.DataSources)
@@ -53,6 +53,9 @@ func TestConfigurationSchema(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, view.Identity, schema.ConfigurationIdentity)
 	require.Equal(t, view.SchemaDigest, schema.ConfigurationDigest)
+	require.Equal(t, []string{"client-key-data", "exec.env.*.value", "token"},
+		view.NonpersistentPaths)
+	require.Equal(t, view.NonpersistentPaths, schema.ConfigurationNonpersistentPaths)
 
 	var names []string
 	for _, field := range cfg.Describe(config.LibraryConfiguration()) {

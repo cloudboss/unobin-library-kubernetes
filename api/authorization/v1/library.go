@@ -12,8 +12,8 @@ func Library() *runtime.Library {
 		Name:        "kubernetes-authorization-v1",
 		Description: "Kubernetes authorization.k8s.io/v1 queries for Unobin.",
 		Compatibility: runtime.LibraryCompatibility{
-			RequiredAPI:            "1.1",
-			SuggestedUnobinVersion: "v0.13.1",
+			RequiredAPI:            "1.2",
+			SuggestedUnobinVersion: "v0.14.0-a.1",
 		},
 		Configuration: config.LibraryConfiguration(),
 		DataSources: map[string]runtime.DataSourceRegistration{

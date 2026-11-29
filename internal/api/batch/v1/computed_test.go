@@ -198,8 +198,9 @@ func TestComputedReintroductionPlanning(t *testing.T) {
 				path := t.TempDir()
 				executor := func(r *JobResource) *runtime.Executor {
 					libs := map[string]*runtime.Library{"batch": {
-						Name: "kubernetes-batch-v1", Configuration: config.LibraryConfiguration(),
-						Resources: map[string]runtime.ResourceRegistration{"job": testJobRegistration(t)},
+						Name: "kubernetes-batch-v1", Compatibility: config.Library().Compatibility,
+						Configuration: config.LibraryConfiguration(),
+						Resources:     map[string]runtime.ResourceRegistration{"job": testJobRegistration(t)},
 					}}
 					data, err := ub.Marshal(r)
 					require.NoError(t, err)

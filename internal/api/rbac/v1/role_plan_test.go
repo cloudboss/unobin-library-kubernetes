@@ -79,7 +79,8 @@ func TestRoleStateBackedPlanApply(t *testing.T) {
 	parsed, err := syntax.ParseSource("factory.ub", body)
 	require.NoError(t, err)
 	lib := &runtime.Library{
-		Name: "kubernetes-rbac-v1", Configuration: config.LibraryConfiguration(),
+		Name: "kubernetes-rbac-v1", Compatibility: config.Library().Compatibility,
+		Configuration: config.LibraryConfiguration(),
 		Resources: map[string]runtime.ResourceRegistration{
 			"role": roleResourceRegistration(),
 		},
@@ -227,8 +228,9 @@ func TestRoleStateBackedNameRestoration(t *testing.T) {
 	require.NoError(t, err)
 	reg := roleResourceRegistration()
 	libs := map[string]*runtime.Library{"rbac": {
-		Name: "kubernetes-rbac-v1", Configuration: config.LibraryConfiguration(),
-		Resources: map[string]runtime.ResourceRegistration{"role": reg},
+		Name: "kubernetes-rbac-v1", Compatibility: config.Library().Compatibility,
+		Configuration: config.LibraryConfiguration(),
+		Resources:     map[string]runtime.ResourceRegistration{"role": reg},
 	}}
 	addNativeRBACConstraints(t, libs["rbac"])
 	dir := t.TempDir()

@@ -77,6 +77,7 @@ func TestStatefulSetSavedInvalidInputs(t *testing.T) {
 				parsed, err := syntax.ParseSource("factory.ub", source)
 				require.NoError(t, err)
 				lib := &runtime.Library{Name: "kubernetes-apps-v1",
+					Compatibility: config.Library().Compatibility,
 					Configuration: config.LibraryConfiguration(),
 					Resources: map[string]runtime.ResourceRegistration{
 						"stateful-set": statefulSetResourceRegistration(),
@@ -216,6 +217,7 @@ func TestDeferredStatefulSetNativeConstraints(t *testing.T) {
 				}
 			})
 			lib := &runtime.Library{Name: "kubernetes-apps-v1",
+				Compatibility: config.Library().Compatibility,
 				Configuration: config.LibraryConfiguration(),
 				Resources: map[string]runtime.ResourceRegistration{
 					"stateful-set": statefulSetResourceRegistration(),

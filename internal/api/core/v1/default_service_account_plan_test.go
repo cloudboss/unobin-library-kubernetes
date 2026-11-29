@@ -239,7 +239,7 @@ func TestDefaultServiceAccountNativeDeferredMapAndReplacement(t *testing.T) {
 			require.NoError(t, err)
 			step := defaultAccountStep(t, plan)
 			require.Equal(t, map[string][]string{
-				"object": {"action.seed.namespace", "action.seed.value"},
+				"object": {"action.seed.value", "action.seed.namespace"},
 			}, step.UnresolvedInputs)
 			if test.replaces {
 				require.Contains(t, step.AllowedDecisions, runtime.DecisionReplace)
@@ -292,7 +292,8 @@ func defaultAccountExecutor(
 	parsed, err := syntax.ParseSource("factory.ub", source)
 	require.NoError(t, err)
 	library := &runtime.Library{
-		Name: "kubernetes-core-v1", Configuration: config.LibraryConfiguration(),
+		Name: "kubernetes-core-v1", Compatibility: config.Library().Compatibility,
+		Configuration: config.LibraryConfiguration(),
 		Resources: map[string]runtime.ResourceRegistration{
 			"default-service-account": runtime.MakeResource[
 				DefaultServiceAccountResource, *DefaultServiceAccountResourceOutput, *config.Configuration,

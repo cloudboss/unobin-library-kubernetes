@@ -331,7 +331,8 @@ func newResourceQuotaPlanTest(t *testing.T) *resourceQuotaPlanTest {
 	h.store, err = local.NewStore(t.TempDir(), "quota", "test", encrypters.Noop{})
 	require.NoError(t, err)
 	lib := &runtime.Library{
-		Name: "kubernetes-core-v1", Configuration: config.LibraryConfiguration(),
+		Name: "kubernetes-core-v1", Compatibility: config.Library().Compatibility,
+		Configuration: config.LibraryConfiguration(),
 		Resources: map[string]runtime.ResourceRegistration{
 			"resource-quota": runtime.MakeResource[
 				ResourceQuotaResource, *ResourceQuotaResourceOutput, *config.Configuration,

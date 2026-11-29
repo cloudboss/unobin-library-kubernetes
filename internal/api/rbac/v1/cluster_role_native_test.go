@@ -102,6 +102,7 @@ func clusterRoleInputExecutor(
 	parsed, err := syntax.ParseSource("factory.ub", body)
 	require.NoError(t, err)
 	libs := map[string]*runtime.Library{"rbac": {Name: "kubernetes-rbac-v1",
+		Compatibility: config.Library().Compatibility,
 		Configuration: config.LibraryConfiguration(),
 		Constraints:   map[string][]lang.ConstraintSpec{"resource.cluster-role": constraints},
 		Resources: map[string]runtime.ResourceRegistration{

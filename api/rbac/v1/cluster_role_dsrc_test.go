@@ -510,7 +510,7 @@ func TestClusterRoleLookupAPIGate(t *testing.T) {
 	_, _, err = cache.Read(".")
 	var newer *libraryapi.NewerMinorError
 	require.ErrorAs(t, err, &newer)
-	require.Equal(t, libraryapi.Version{Major: 1, Minor: 1}, newer.Required)
+	require.Equal(t, libraryapi.Version{Major: 1, Minor: 2}, newer.Required)
 }
 
 func TestClusterRoleLookupChangingDependency(t *testing.T) {

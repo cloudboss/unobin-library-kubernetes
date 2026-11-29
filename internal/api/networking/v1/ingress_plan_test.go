@@ -55,8 +55,10 @@ func TestIngressStateBackedReconciliation(t *testing.T) {
 	parsed, err := syntax.ParseSource("factory.ub", body)
 	require.NoError(t, err)
 	libs := map[string]*runtime.Library{"networking": {
-		Name: "kubernetes-networking-v1", Configuration: config.LibraryConfiguration(),
-		Constraints: map[string][]lang.ConstraintSpec{"resource.ingress": extractedIngressConstraints(t)},
+		Name: "kubernetes-networking-v1", Compatibility: config.Library().Compatibility,
+		Configuration: config.LibraryConfiguration(),
+		Constraints: map[string][]lang.ConstraintSpec{
+			"resource.ingress": extractedIngressConstraints(t)},
 		Resources: map[string]runtime.ResourceRegistration{"ingress": runtime.MakeResource[
 			IngressResource, *IngressResourceOutput, *config.Configuration,
 		]((&IngressResource{}).ResourceDefinition())},

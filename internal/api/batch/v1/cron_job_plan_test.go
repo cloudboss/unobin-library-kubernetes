@@ -225,8 +225,9 @@ func TestCronJobSavedStatePlanning(t *testing.T) {
 			parsed, err := syntax.ParseSource("factory.ub", source)
 			require.NoError(t, err)
 			libs := map[string]*runtime.Library{"batch": {
-				Name: "kubernetes-batch-v1", Configuration: config.LibraryConfiguration(),
-				Resources: map[string]runtime.ResourceRegistration{"cron-job": cronJobTestRegistration(t)},
+				Name: "kubernetes-batch-v1", Compatibility: config.Library().Compatibility,
+				Configuration: config.LibraryConfiguration(),
+				Resources:     map[string]runtime.ResourceRegistration{"cron-job": cronJobTestRegistration(t)},
 			}}
 			addNativeCronJobConstraints(t, libs["batch"])
 			store, err := local.NewStore(t.TempDir(), "cron-job", "test", encrypters.Noop{})

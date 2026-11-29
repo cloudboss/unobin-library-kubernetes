@@ -100,10 +100,11 @@ func TestHPAStateBackedComputedValues(t *testing.T) {
 	dir := t.TempDir()
 	var lastExecutor *runtime.Executor
 	inputs := map[string]any{"server": *c.Server, "name": "test", "token": "first", "prefix": nil,
-		"namespace": nil, "labels": nil, "metric": nil, "behavior": nil, "cpu": nil, "max": 4}
+		"namespace": nil, "labels": nil, "metric": nil, "behavior": nil, "cpu": nil, "max": int64(4)}
 	plan := func(want runtime.Decision, apply bool) {
 		t.Helper()
 		libs := map[string]*runtime.Library{"hpa": {Name: "kubernetes-autoscaling-v2",
+			Compatibility: config.Library().Compatibility,
 			Configuration: config.LibraryConfiguration(),
 			Constraints: map[string][]lang.ConstraintSpec{
 				"resource.horizontal-pod-autoscaler": constraints},
@@ -202,7 +203,7 @@ func TestHPAStateBackedComputedValues(t *testing.T) {
 	plan(runtime.DecisionNoOp, false)
 	require.Contains(t, credentials, "Bearer current")
 	metric := []any{map[string]any{"type": "Resource", "resource": map[string]any{"name": "cpu",
-		"target": map[string]any{"type": "Utilization", "average-utilization": 83}}}}
+		"target": map[string]any{"type": "Utilization", "average-utilization": int64(83)}}}}
 	inputs["metric"] = metric
 	plan(runtime.DecisionUpdate, true)
 	require.Equal(t, []hpaPatchOperation{{Op: "test", Path: "/metadata/uid", Value: "uid-1"}},
@@ -219,7 +220,7 @@ func TestHPAStateBackedComputedValues(t *testing.T) {
 	plan(runtime.DecisionUpdate, true)
 	require.Equal(t, []hpaPatchOperation{{Op: "test", Path: "/metadata/uid", Value: "uid-1"}},
 		patches[len(patches)-1])
-	inputs["cpu"] = 90
+	inputs["cpu"] = int64(90)
 	plan(runtime.DecisionUpdate, true)
 	require.Equal(t, []hpaPatchOperation{{Op: "test", Path: "/metadata/uid", Value: "uid-1"}},
 		patches[len(patches)-1])
@@ -234,14 +235,14 @@ func TestHPAStateBackedComputedValues(t *testing.T) {
 	plan(runtime.DecisionUpdate, true)
 	require.EqualValues(t, 83, *stored.Spec.Metrics[0].Resource.Target.AverageUtilization)
 	behavior := map[string]any{"scale-up": []any{map[string]any{"select-policy": "Max",
-		"stabilization-window-seconds": 0, "policy": []any{map[string]any{"type": "Pods", "value": 4,
-			"period-seconds": 15}}}}}
+		"stabilization-window-seconds": int64(0), "policy": []any{map[string]any{
+			"type": "Pods", "value": int64(4), "period-seconds": int64(15)}}}}}
 	inputs["behavior"] = behavior
 	plan(runtime.DecisionUpdate, true)
 	require.Equal(t, []hpaPatchOperation{{Op: "test", Path: "/metadata/uid", Value: "uid-1"}},
 		patches[len(patches)-1])
 	inputs["behavior"] = nil
-	inputs["max"] = 6
+	inputs["max"] = int64(6)
 	plan(runtime.DecisionUpdate, true)
 	inputs["behavior"] = behavior
 	plan(runtime.DecisionUpdate, true)
@@ -313,6 +314,7 @@ func TestHPAPendingConstraintPlanApply(t *testing.T) {
 	parsed, err := syntax.ParseSource("factory.ub", body)
 	require.NoError(t, err)
 	libs := map[string]*runtime.Library{"hpa": {Name: "kubernetes-autoscaling-v2",
+		Compatibility: config.Library().Compatibility,
 		Configuration: config.LibraryConfiguration(),
 		Resources: map[string]runtime.ResourceRegistration{
 			"horizontal-pod-autoscaler": hpaResourceRegistration()},
@@ -421,6 +423,7 @@ func TestHPAInvalidResolvedDeferredInputs(t *testing.T) {
 				parsed, err := syntax.ParseSource("factory.ub", body)
 				require.NoError(t, err)
 				libs := map[string]*runtime.Library{"hpa": {Name: "kubernetes-autoscaling-v2",
+					Compatibility: config.Library().Compatibility,
 					Configuration: config.LibraryConfiguration(),
 					Resources: map[string]runtime.ResourceRegistration{
 						"horizontal-pod-autoscaler": hpaResourceRegistration()},
@@ -473,6 +476,7 @@ func TestHPAHistoricalNativeDestroy(t *testing.T) {
 	parsed, err := syntax.ParseSource("factory.ub", body)
 	require.NoError(t, err)
 	library := &runtime.Library{Name: "kubernetes-autoscaling-v2",
+		Compatibility: config.Library().Compatibility,
 		Configuration: config.LibraryConfiguration(),
 		Resources: map[string]runtime.ResourceRegistration{
 			"horizontal-pod-autoscaler": hpaResourceRegistration()}}
@@ -483,7 +487,7 @@ func TestHPAHistoricalNativeDestroy(t *testing.T) {
 		SyntaxSource: &parsed.Factory.Body, Libraries: libs, Store: store,
 		Inputs: map[string]any{"server": *c.Server, "token": "current", "name": nil,
 			"prefix": nil, "namespace": nil, "labels": nil, "metric": nil, "behavior": nil,
-			"cpu": nil, "max": 4},
+			"cpu": nil, "max": int64(4)},
 		Factory: state.FactoryInfo{Name: "historical", Version: "v0", ContentRevision: "c0"}}
 	plan, err := executor.Plan(t.Context())
 	require.NoError(t, err)
@@ -557,6 +561,7 @@ func TestHPAReplacementConversionPreflight(t *testing.T) {
 						parsed, err := syntax.ParseSource("factory.ub", body)
 						require.NoError(t, err)
 						library := &runtime.Library{Name: "kubernetes-autoscaling-v2",
+							Compatibility: config.Library().Compatibility,
 							Configuration: config.LibraryConfiguration(),
 							Constraints: map[string][]lang.ConstraintSpec{
 								"resource.horizontal-pod-autoscaler": constraints},

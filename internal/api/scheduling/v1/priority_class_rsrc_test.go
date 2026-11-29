@@ -672,7 +672,7 @@ func planClass(
 
 func classInputs(c *config.Configuration) map[string]any {
 	return map[string]any{
-		"server": *c.Server, "metadata": map[string]any{"name": "example"}, "value": 1,
+		"server": *c.Server, "metadata": map[string]any{"name": "example"}, "value": int64(1),
 		"token": nil, "kubeconfig": nil, "context": nil, "description": nil, "global-default": nil,
 		"policy": nil, "ignore-annotations": nil, "ignore-labels": nil,
 	}
@@ -711,7 +711,7 @@ func TestPriorityClassPlanLifecycle(t *testing.T) {
 		reason string
 	}{
 		{"metadata", map[string]any{"name": "renamed"}, "metadata"},
-		{"value", 2, "value"},
+		{"value", int64(2), "value"},
 		{"policy", "Never", "preemption-policy"},
 		{"kubeconfig", kubeconfig, "kubeconfig"},
 		{"context", "prod", "current-context"},
@@ -762,7 +762,7 @@ func TestPriorityClassPlanLifecycle(t *testing.T) {
 	}, (*calls)[before:])
 	require.Equal(t, types.UID("uid-1"), objects["example"].UID)
 
-	inputs["policy"], inputs["value"] = "Never", 9
+	inputs["policy"], inputs["value"] = "Never", int64(9)
 	before = len(*calls)
 	apply(runtime.DecisionReplace)
 	require.Equal(t, []request{
@@ -1078,7 +1078,7 @@ func TestPriorityClassDeferredConstraints(t *testing.T) {
 		name       string
 		expression string
 		existing   bool
-		value      int
+		value      int64
 		decision   runtime.Decision
 		valid      bool
 	}{
@@ -1136,7 +1136,7 @@ func TestPriorityClassDeferredConstraints(t *testing.T) {
 func TestPriorityClassRejectsSettledRuleWithPendingInput(t *testing.T) {
 	c, calls, _ := stateAPI(t, nil)
 	inputs := map[string]any{
-		"server": *c.Server, "expression": "^valid", "value": 1, "policy": "never",
+		"server": *c.Server, "expression": "^valid", "value": int64(1), "policy": "never",
 	}
 	e := classExecutor(t, "deferred/factory.ub", t.TempDir(), priorityLibrary(t), inputs)
 	_, err := e.Plan(t.Context())

@@ -186,7 +186,8 @@ func replicationControllerExecutor(
 	pod := *extracted.Resources["replication-controller"]
 	pod.EvaluatedInputs = pod.Inputs
 	library := &runtime.Library{
-		Name: "kubernetes-core-v1", Configuration: config.LibraryConfiguration(),
+		Name: "kubernetes-core-v1", Compatibility: config.Library().Compatibility,
+		Configuration: config.LibraryConfiguration(),
 		Resources: map[string]runtime.ResourceRegistration{
 			"replication-controller": ReplicationControllerRegistration[ReplicationControllerResource,
 				*ReplicationControllerResourceOutput](

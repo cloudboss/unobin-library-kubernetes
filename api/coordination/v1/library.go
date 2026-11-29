@@ -12,7 +12,7 @@ func Library() *runtime.Library {
 		Name:        "kubernetes-coordination-v1",
 		Description: "Kubernetes coordination.k8s.io/v1 objects for Unobin.",
 		Compatibility: runtime.LibraryCompatibility{
-			RequiredAPI: "1.1", SuggestedUnobinVersion: "v0.13.1",
+			RequiredAPI: "1.2", SuggestedUnobinVersion: "v0.14.0-a.1",
 		},
 		Configuration: config.LibraryConfiguration(),
 		Resources: map[string]runtime.ResourceRegistration{

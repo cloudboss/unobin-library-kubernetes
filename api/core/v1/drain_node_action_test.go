@@ -94,7 +94,7 @@ func TestDrainNodeAPIGate(t *testing.T) {
 	_, _, err = cache.Read(".")
 	var newer *libraryapi.NewerMinorError
 	require.ErrorAs(t, err, &newer)
-	require.Equal(t, libraryapi.Version{Major: 1, Minor: 1}, newer.Required)
+	require.Equal(t, libraryapi.Version{Major: 1, Minor: 2}, newer.Required)
 }
 
 func drainExecutor(t *testing.T, lib *runtime.Library, dir, fixture string,
@@ -225,7 +225,7 @@ func TestDrainNodeFactoryCompile(t *testing.T) {
 			err := compile.Run(compile.Options{
 				FactoryPath: filepath.Join("testdata/ub/drain-node", fixture),
 				OutDir:      coreCompileDirectory(t), StackName: "drain",
-				GoVersion: "1.26.2", CLIVersion: "v0.13.1",
+				GoVersion: "1.26.2", CLIVersion: "v0.14.0-a.1",
 				ReplaceGoModules: map[string]string{
 					"github.com/cloudboss/unobin-library-kubernetes": root},
 				Stdout: io.Discard, Stderr: io.Discard,

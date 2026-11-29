@@ -50,6 +50,7 @@ func ingressInputExecutor(
 	parsed, err := syntax.ParseSource("factory.ub", body)
 	require.NoError(t, err)
 	libs := map[string]*runtime.Library{"networking": {Name: "kubernetes-networking-v1",
+		Compatibility: config.Library().Compatibility,
 		Configuration: config.LibraryConfiguration(),
 		Constraints:   map[string][]lang.ConstraintSpec{"resource.ingress": constraints},
 		Resources: map[string]runtime.ResourceRegistration{"ingress": runtime.MakeResource[

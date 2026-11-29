@@ -134,6 +134,7 @@ func hpaPlanLibrary(schema *runtime.LibrarySchema) *runtime.Library {
 		HorizontalPodAutoscalerResource, *HorizontalPodAutoscalerResourceOutput, *config.Configuration,
 	]((&HorizontalPodAutoscalerResource{}).ResourceDefinition())
 	return &runtime.Library{
+		Compatibility: config.Library().Compatibility,
 		Configuration: config.LibraryConfiguration(),
 		Schema:        schema,
 		Resources: map[string]runtime.ResourceRegistration{
@@ -157,7 +158,7 @@ func hpaExecutor(t *testing.T, file string, library *runtime.Library, store *loc
 	require.NoError(t, err)
 	for k, value := range map[string]any{
 		"name": nil, "prefix": nil, "namespace": nil, "labels": nil, "annotations": nil,
-		"ignore-labels": nil, "ignore-annotations": nil, "token": "test", "max": 4,
+		"ignore-labels": nil, "ignore-annotations": nil, "token": "test", "max": int64(4),
 		"min": nil, "cpu": nil,
 	} {
 		if _, supplied := inputs[k]; !supplied {
@@ -221,7 +222,7 @@ func TestHPAV1SavedPlanCoreLifecycle(t *testing.T) {
 	s := newHPAPlanServer(t)
 	library := hpaPlanLibrary(hpaNativeSchema(t))
 	store := hpaStateStore(t)
-	inputs := map[string]any{"server": s.server, "prefix": "hpa-generated-", "cpu": 70}
+	inputs := map[string]any{"server": s.server, "prefix": "hpa-generated-", "cpu": int64(70)}
 	e := hpaExecutor(t, "state", library, store, inputs)
 	require.NoError(t, hpaApply(t, e, hpaPlan(t, e, runtime.DecisionCreate)))
 	name := "hpa-generated-actual"
@@ -230,14 +231,14 @@ func TestHPAV1SavedPlanCoreLifecycle(t *testing.T) {
 	s.edit(name, func(live *autoscalingv1.HorizontalPodAutoscaler) {
 		live.ResourceVersion, live.Generation, live.Status.CurrentReplicas = "updated", 3, 10
 	})
-	inputs["namespace"], inputs["min"], inputs["token"] = "default", 1, "new-auth"
+	inputs["namespace"], inputs["min"], inputs["token"] = "default", int64(1), "new-auth"
 	require.NoError(t, hpaApply(t, e, hpaPlan(t, e, runtime.DecisionNoOp)))
 	s.mu.Lock()
 	credentials := slices.Clone(s.credentials)
 	s.mu.Unlock()
 	require.Equal(t, []string{"Bearer test", "Bearer test", "Bearer new-auth"}, credentials)
 
-	inputs["cpu"], inputs["max"] = nil, 6
+	inputs["cpu"], inputs["max"] = nil, int64(6)
 	require.NoError(t, hpaApply(t, e, hpaPlan(t, e, runtime.DecisionUpdate)))
 	mutations, patches := s.snapshot()
 	require.Equal(t, []string{"POST " + name, "PATCH " + name}, mutations)
@@ -401,7 +402,7 @@ func TestHPAV1EvaluatedNativeAndSavedNoOp(t *testing.T) {
 	inputs["max"] = nil
 	_, err := e.Plan(t.Context())
 	require.ErrorContains(t, err, "field \"object.spec.max-replicas\": required but is null")
-	inputs["max"] = 4
+	inputs["max"] = int64(4)
 	require.NoError(t, hpaApply(t, e, hpaPlan(t, e, runtime.DecisionNoOp)))
 	library.Resources["horizontal-pod-autoscaler"] = hpaLegacyInputEquality{
 		library.Resources["horizontal-pod-autoscaler"],
@@ -451,7 +452,7 @@ func TestHPAV1DeferredNative(t *testing.T) {
 					wantBefore = []string{"POST hpa"}
 					decision = runtime.DecisionReplace
 				}
-				inputs["candidate"], inputs["max"] = candidate, 6
+				inputs["candidate"], inputs["max"] = candidate, int64(6)
 				e := hpaExecutor(t, tc.fixture, library, store, inputs)
 				plan := hpaPlan(t, e, decision)
 				step := hpaStep(t, plan)

@@ -19,8 +19,8 @@ type Configuration struct {
 	ClientCertificate        *string
 	ClientCertificateData    *string
 	ClientKey                *string
-	ClientKeyData            *string `ub:",sensitive"`
-	Token                    *string `ub:",sensitive"`
+	ClientKeyData            *string `ub:",sensitive,allow-nonpersistent"`
+	Token                    *string `ub:",sensitive,allow-nonpersistent"`
 	TokenFile                *string
 	// Exec configures standard client-go credential commands. They run synchronously
 	// and do not inherit Kubernetes request contexts; operation timeouts do not
@@ -44,7 +44,7 @@ type Exec struct {
 
 type ExecEnv struct {
 	Name  string
-	Value string `ub:",sensitive"`
+	Value string `ub:",sensitive,allow-nonpersistent"`
 }
 
 func Library() *runtime.Library {
@@ -52,8 +52,8 @@ func Library() *runtime.Library {
 		Name:        "kubernetes-config",
 		Description: "Kubernetes configuration for Unobin.",
 		Compatibility: runtime.LibraryCompatibility{
-			RequiredAPI:            "1.0",
-			SuggestedUnobinVersion: "v0.12.0",
+			RequiredAPI:            "1.2",
+			SuggestedUnobinVersion: "v0.14.0-a.1",
 		},
 		Configuration: LibraryConfiguration(),
 	}

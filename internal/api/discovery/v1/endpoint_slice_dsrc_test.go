@@ -80,6 +80,7 @@ func TestEndpointSliceDataSourceSavedPlanLifecycle(t *testing.T) {
 	parsed, err := syntax.ParseSource(fixture, source)
 	require.NoError(t, err)
 	libraries := map[string]*runtime.Library{"discovery": {
+		Compatibility: config.Library().Compatibility,
 		Configuration: config.LibraryConfiguration(),
 		DataSources: map[string]runtime.DataSourceRegistration{
 			"endpoint-slice": runtime.MakeDataSource[

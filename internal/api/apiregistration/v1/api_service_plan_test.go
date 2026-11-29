@@ -72,6 +72,7 @@ func newServicePlanner(t *testing.T, cfg *config.Configuration) *servicePlanner 
 		APIServiceResource, *APIServiceResourceOutput, *config.Configuration,
 	]((&APIServiceResource{}).ResourceDefinition())
 	lib := &runtime.Library{
+		Compatibility: config.Library().Compatibility,
 		Configuration: config.LibraryConfiguration(),
 		Schema: &runtime.LibrarySchema{
 			Resources: map[string]*runtime.TypeSchema{serviceExport: &model},
@@ -585,7 +586,7 @@ func TestAPIServiceDeferredSavedReplacement(t *testing.T) {
 			p.inputs["version-priority"] = int64(1000)
 			exec, saved, step := p.plan("partial", runtime.DecisionReplace)
 			require.Equal(t, map[string][]string{"spec": {
-				"action.seed.group", "action.seed.group-priority", "action.seed.ca-bundle",
+				"action.seed.ca-bundle", "action.seed.group", "action.seed.group-priority",
 				"action.seed.skip", "action.seed.service",
 			}}, step.UnresolvedInputs)
 			s.takeRequests()

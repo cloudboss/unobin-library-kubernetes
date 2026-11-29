@@ -80,7 +80,8 @@ func TestDaemonSetStateBackedPlanApply(t *testing.T) {
 	parsed, err := syntax.ParseSource("factory.ub", source)
 	require.NoError(t, err)
 	lib := &runtime.Library{
-		Name: "kubernetes-apps-v1", Configuration: config.LibraryConfiguration(),
+		Name: "kubernetes-apps-v1", Compatibility: config.Library().Compatibility,
+		Configuration: config.LibraryConfiguration(),
 		Resources: map[string]runtime.ResourceRegistration{
 			"daemon-set": runtime.MakeResource[
 				DaemonSetResource, *DaemonSetResourceOutput, *config.Configuration,
@@ -636,7 +637,8 @@ func TestDaemonSetDeferredNativeConstraints(t *testing.T) {
 			parsed, err := syntax.ParseSource("factory.ub", source)
 			require.NoError(t, err)
 			lib := &runtime.Library{
-				Name: "kubernetes-apps-v1", Configuration: config.LibraryConfiguration(),
+				Name: "kubernetes-apps-v1", Compatibility: config.Library().Compatibility,
+				Configuration: config.LibraryConfiguration(),
 				Resources: map[string]runtime.ResourceRegistration{
 					"daemon-set": runtime.MakeResource[
 						DaemonSetResource, *DaemonSetResourceOutput, *config.Configuration,

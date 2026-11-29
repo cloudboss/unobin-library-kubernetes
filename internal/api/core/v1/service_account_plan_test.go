@@ -59,7 +59,8 @@ func TestServiceAccountStateBackedPlanApply(t *testing.T) {
 	parsed, err := syntax.ParseSource("factory.ub", source)
 	require.NoError(t, err)
 	libs := map[string]*runtime.Library{"core": {
-		Name: "kubernetes-core-v1", Configuration: config.LibraryConfiguration(),
+		Name: "kubernetes-core-v1", Compatibility: config.Library().Compatibility,
+		Configuration: config.LibraryConfiguration(),
 		Resources: map[string]runtime.ResourceRegistration{"service-account": runtime.MakeResource[
 			ServiceAccountResource, *ServiceAccountResourceOutput, *config.Configuration,
 		]((&ServiceAccountResource{}).ResourceDefinition())},

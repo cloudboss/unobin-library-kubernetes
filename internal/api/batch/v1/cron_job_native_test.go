@@ -122,8 +122,9 @@ func TestNativeCronJobPlanAndSavedApply(t *testing.T) {
 		require.NoError(t, json.NewEncoder(w).Encode(stored))
 	})
 	lib := &runtime.Library{
-		Name: "kubernetes-batch-v1", Configuration: config.LibraryConfiguration(),
-		Resources: map[string]runtime.ResourceRegistration{"cron-job": cronJobTestRegistration(t)},
+		Name: "kubernetes-batch-v1", Compatibility: config.Library().Compatibility,
+		Configuration: config.LibraryConfiguration(),
+		Resources:     map[string]runtime.ResourceRegistration{"cron-job": cronJobTestRegistration(t)},
 	}
 	addNativeCronJobConstraints(t, lib)
 	store, err := local.NewStore(t.TempDir(), "cron-job", "test", encrypters.Noop{})
@@ -296,8 +297,9 @@ func TestNativeCronJobDeferredInputs(t *testing.T) {
 					}
 				})
 				lib := &runtime.Library{
-					Name: "kubernetes-batch-v1", Configuration: config.LibraryConfiguration(),
-					Resources: map[string]runtime.ResourceRegistration{"cron-job": cronJobTestRegistration(t)},
+					Name: "kubernetes-batch-v1", Compatibility: config.Library().Compatibility,
+					Configuration: config.LibraryConfiguration(),
+					Resources:     map[string]runtime.ResourceRegistration{"cron-job": cronJobTestRegistration(t)},
 				}
 				addNativeCronJobConstraints(t, lib)
 				store, err := local.NewStore(t.TempDir(), "cron-job", "test", encrypters.Noop{})
@@ -458,6 +460,7 @@ func TestCronJobSavedReplacementParserPreflight(t *testing.T) {
 				require.NoError(t, json.NewEncoder(w).Encode(stored))
 			})
 			lib := &runtime.Library{Name: "kubernetes-batch-v1",
+				Compatibility: config.Library().Compatibility,
 				Configuration: config.LibraryConfiguration(),
 				Resources:     map[string]runtime.ResourceRegistration{"cron-job": cronJobTestRegistration(t)}}
 			addNativeCronJobConstraints(t, lib)
@@ -649,8 +652,9 @@ func TestCronJobEmbeddedIdentityPlanAndSavedApply(t *testing.T) {
 				require.NoError(t, json.NewEncoder(w).Encode(stored))
 			})
 			lib := &runtime.Library{
-				Name: "kubernetes-batch-v1", Configuration: config.LibraryConfiguration(),
-				Resources: map[string]runtime.ResourceRegistration{"cron-job": cronJobTestRegistration(t)},
+				Name: "kubernetes-batch-v1", Compatibility: config.Library().Compatibility,
+				Configuration: config.LibraryConfiguration(),
+				Resources:     map[string]runtime.ResourceRegistration{"cron-job": cronJobTestRegistration(t)},
 			}
 			addNativeCronJobConstraints(t, lib)
 			store, err := local.NewStore(t.TempDir(), "cron-job", "test", encrypters.Noop{})

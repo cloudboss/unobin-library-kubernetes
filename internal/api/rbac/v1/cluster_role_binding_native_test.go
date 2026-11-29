@@ -41,7 +41,8 @@ func clusterBindingExecutor(
 func clusterBindingLibrary(t *testing.T) *runtime.Library {
 	t.Helper()
 	lib := &runtime.Library{
-		Name: "kubernetes-rbac-v1", Configuration: config.LibraryConfiguration(),
+		Name: "kubernetes-rbac-v1", Compatibility: config.Library().Compatibility,
+		Configuration: config.LibraryConfiguration(),
 		Resources: map[string]runtime.ResourceRegistration{
 			"cluster-role-binding": clusterRoleBindingResourceRegistration(),
 		},

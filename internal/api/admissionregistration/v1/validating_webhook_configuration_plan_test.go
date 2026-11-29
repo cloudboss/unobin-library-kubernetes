@@ -58,6 +58,7 @@ func newWebhookPlanner(t *testing.T, cfg *config.Configuration) *webhookPlanner 
 	model.EvaluatedInputs, model.Inputs = model.Inputs, nil
 	lib := &runtime.Library{
 		Name:          "kubernetes-admissionregistration-v1",
+		Compatibility: config.Library().Compatibility,
 		Configuration: config.LibraryConfiguration(),
 		Schema: &runtime.LibrarySchema{
 			Resources: map[string]*runtime.TypeSchema{webhookExport: &model},

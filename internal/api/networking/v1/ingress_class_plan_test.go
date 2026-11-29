@@ -51,8 +51,9 @@ func ingressClassExecutor(
 	parsed, err := syntax.ParseSource("factory.ub", body)
 	require.NoError(t, err)
 	libs := map[string]*runtime.Library{"networking": {
-		Name: "kubernetes-networking-v1", Configuration: config.LibraryConfiguration(),
-		Constraints: constraints,
+		Name: "kubernetes-networking-v1", Compatibility: config.Library().Compatibility,
+		Configuration: config.LibraryConfiguration(),
+		Constraints:   constraints,
 		Resources: map[string]runtime.ResourceRegistration{"ingress-class": runtime.MakeResource[
 			IngressClassResource, *IngressClassResourceOutput, *config.Configuration,
 		]((&IngressClassResource{}).ResourceDefinition())},

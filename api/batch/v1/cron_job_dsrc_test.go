@@ -102,7 +102,7 @@ func TestCronJobLookupAPIGate(t *testing.T) {
 	_, _, err = cache.Read(".")
 	var newer *libraryapi.NewerMinorError
 	require.ErrorAs(t, err, &newer)
-	require.Equal(t, libraryapi.Version{Major: 1, Minor: 1}, newer.Required)
+	require.Equal(t, libraryapi.Version{Major: 1, Minor: 2}, newer.Required)
 }
 
 func cronJobLookupExecutor(t *testing.T, lib *runtime.Library, store *local.Store,
@@ -176,7 +176,7 @@ func TestCronJobLookupNativeSteadyAndInvalid(t *testing.T) {
 		{"wrong metadata", "bad", "expected object"},
 		{"missing name", map[string]any{}, "required but not provided"},
 		{"null name", map[string]any{"name": nil}, "required but is null"},
-		{"wrong name", map[string]any{"name": 1}, "expected string"},
+		{"wrong name", map[string]any{"name": int64(1)}, "expected string"},
 		{"empty name", map[string]any{"name": ""}, "constraints[0]"},
 		{"upper name", map[string]any{"name": "BAD"}, "constraints[0]"},
 		{"slash name", map[string]any{"name": "a/b"}, "constraints[0]"},

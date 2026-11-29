@@ -175,7 +175,7 @@ func TestUncordonNodeFactoryCompile(t *testing.T) {
 			err := compile.Run(compile.Options{
 				FactoryPath: filepath.Join("testdata/ub/uncordon-node", fixture),
 				OutDir:      coreCompileDirectory(t), StackName: "uncordon",
-				GoVersion: "1.26.2", CLIVersion: "v0.13.1",
+				GoVersion: "1.26.2", CLIVersion: "v0.14.0-a.1",
 				ReplaceGoModules: map[string]string{
 					"github.com/cloudboss/unobin-library-kubernetes": root},
 				Stdout: io.Discard, Stderr: io.Discard,

@@ -226,7 +226,8 @@ func limitRangeExecutor(t *testing.T) (*runtime.Executor, *limitRangePlanAPI, st
 	require.NoError(t, err)
 	r := LimitRangeResource{}
 	library := &runtime.Library{
-		Name: "kubernetes-core-v1", Configuration: config.LibraryConfiguration(),
+		Name: "kubernetes-core-v1", Compatibility: config.Library().Compatibility,
+		Configuration: config.LibraryConfiguration(),
 		Resources: map[string]runtime.ResourceRegistration{
 			"limit-range": runtime.MakeResource[
 				LimitRangeResource, *LimitRangeResourceOutput, *config.Configuration,

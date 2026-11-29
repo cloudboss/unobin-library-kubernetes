@@ -33,7 +33,9 @@ type pdbPlanner struct {
 
 func newPDBPlanner(t *testing.T, c *config.Configuration) *pdbPlanner {
 	t.Helper()
-	lib := &runtime.Library{Name: "kubernetes-policy-v1", Configuration: config.LibraryConfiguration(),
+	lib := &runtime.Library{
+		Name: "kubernetes-policy-v1", Compatibility: config.Library().Compatibility,
+		Configuration: config.LibraryConfiguration(),
 		Resources: map[string]runtime.ResourceRegistration{"pod-disruption-budget": runtime.MakeResource[
 			PodDisruptionBudgetResource, *PodDisruptionBudgetResourceOutput, *config.Configuration,
 		]((&PodDisruptionBudgetResource{}).ResourceDefinition())},

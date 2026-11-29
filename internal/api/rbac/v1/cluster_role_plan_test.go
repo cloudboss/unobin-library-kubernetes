@@ -85,6 +85,7 @@ func TestClusterRoleStateBackedPlanning(t *testing.T) {
 			inputs := map[string]any{"server": *c.Server, "token": "first", "namespace": "unused",
 				"identity": identity, "verb": "get", "label": "initial"}
 			libs := map[string]*runtime.Library{"rbac": {Name: "kubernetes-rbac-v1",
+				Compatibility: config.Library().Compatibility,
 				Configuration: config.LibraryConfiguration(),
 				Constraints:   map[string][]lang.ConstraintSpec{"resource.cluster-role": constraints},
 				Resources: map[string]runtime.ResourceRegistration{
@@ -241,6 +242,7 @@ func TestClusterRoleDeferredConstraints(t *testing.T) {
 				parsed, err := syntax.ParseSource("factory.ub", body)
 				require.NoError(t, err)
 				libs := map[string]*runtime.Library{"rbac": {Name: "kubernetes-rbac-v1",
+					Compatibility: config.Library().Compatibility,
 					Configuration: config.LibraryConfiguration(),
 					Constraints:   map[string][]lang.ConstraintSpec{"resource.cluster-role": constraints},
 					Resources: map[string]runtime.ResourceRegistration{

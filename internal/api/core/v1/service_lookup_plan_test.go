@@ -35,7 +35,8 @@ func TestServiceInfoPlanApply(t *testing.T) {
 			parsed, err := syntax.ParseSource("factory.ub", source)
 			require.NoError(t, err)
 			libs := map[string]*runtime.Library{"core": {
-				Name: "kubernetes-core-v1", Configuration: config.LibraryConfiguration(),
+				Name: "kubernetes-core-v1", Compatibility: config.Library().Compatibility,
+				Configuration: config.LibraryConfiguration(),
 				DataSources: map[string]runtime.DataSourceRegistration{
 					"service": runtime.MakeDataSource[
 						ServiceDataSource, *ServiceDataSourceOutput, *config.Configuration,

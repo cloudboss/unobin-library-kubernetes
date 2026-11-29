@@ -68,7 +68,8 @@ func TestClusterRoleBindingStateBackedPlanApply(t *testing.T) {
 	parsed, err := syntax.ParseSource("factory.ub", body)
 	require.NoError(t, err)
 	lib := &runtime.Library{
-		Name: "kubernetes-rbac-v1", Configuration: config.LibraryConfiguration(),
+		Name: "kubernetes-rbac-v1", Compatibility: config.Library().Compatibility,
+		Configuration: config.LibraryConfiguration(),
 		Resources: map[string]runtime.ResourceRegistration{
 			"cluster-role-binding": clusterRoleBindingResourceRegistration(),
 		},
@@ -198,8 +199,9 @@ func TestClusterRoleBindingStateBackedNameRestoration(t *testing.T) {
 	require.NoError(t, err)
 	reg := clusterRoleBindingResourceRegistration()
 	libs := map[string]*runtime.Library{"rbac": {
-		Name: "kubernetes-rbac-v1", Configuration: config.LibraryConfiguration(),
-		Resources: map[string]runtime.ResourceRegistration{"cluster-role-binding": reg},
+		Name: "kubernetes-rbac-v1", Compatibility: config.Library().Compatibility,
+		Configuration: config.LibraryConfiguration(),
+		Resources:     map[string]runtime.ResourceRegistration{"cluster-role-binding": reg},
 	}}
 	addNativeRBACConstraints(t, libs["rbac"])
 	dir := t.TempDir()

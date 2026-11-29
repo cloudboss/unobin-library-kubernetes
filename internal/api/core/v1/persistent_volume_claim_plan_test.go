@@ -38,6 +38,7 @@ func pvcTestDirectory(t *testing.T) string {
 func pvcLibraries(t *testing.T) map[string]*runtime.Library {
 	t.Helper()
 	libs := map[string]*runtime.Library{"core": {Name: "kubernetes-core-v1",
+		Compatibility: config.Library().Compatibility,
 		Configuration: config.LibraryConfiguration(), Resources: map[string]runtime.ResourceRegistration{
 			"persistent-volume-claim": pvcResourceRegistration()}}}
 	addNativeCoreConstraints(t, libs["core"])

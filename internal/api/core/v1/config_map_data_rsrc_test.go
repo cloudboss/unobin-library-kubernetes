@@ -376,6 +376,7 @@ func TestConfigMapDataMissingAndDenied(t *testing.T) {
 		getError = err
 	}
 	libraries := map[string]*runtime.Library{"core": {
+		Compatibility: config.Library().Compatibility,
 		Configuration: config.LibraryConfiguration(),
 		Resources: map[string]runtime.ResourceRegistration{
 			"config-map-data": runtime.MakeResource[

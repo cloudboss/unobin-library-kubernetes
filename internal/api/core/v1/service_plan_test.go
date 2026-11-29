@@ -85,6 +85,7 @@ func TestServiceStateBackedPlanApply(t *testing.T) {
 	parsed, err := syntax.ParseSource("factory.ub", source)
 	require.NoError(t, err)
 	libs := map[string]*runtime.Library{"core": {Name: "kubernetes-core-v1",
+		Compatibility: config.Library().Compatibility,
 		Configuration: config.LibraryConfiguration(), Resources: map[string]runtime.ResourceRegistration{
 			"service": runtime.MakeResource[ServiceResource, *ServiceResourceOutput, *config.Configuration](
 				(&ServiceResource{}).ResourceDefinition()),
@@ -237,7 +238,8 @@ func TestServiceClassRemovalReplacement(t *testing.T) {
 			parsed, err := syntax.ParseSource("factory.ub", source)
 			require.NoError(t, err)
 			libs := map[string]*runtime.Library{"core": {
-				Name: "kubernetes-core-v1", Configuration: config.LibraryConfiguration(),
+				Name: "kubernetes-core-v1", Compatibility: config.Library().Compatibility,
+				Configuration: config.LibraryConfiguration(),
 				Resources: map[string]runtime.ResourceRegistration{
 					"service": runtime.MakeResource[
 						ServiceResource, *ServiceResourceOutput, *config.Configuration,
@@ -312,6 +314,7 @@ func TestServiceNativeChecksHistoricalNoOp(t *testing.T) {
 	parsed, err := syntax.ParseSource("factory.ub", source)
 	require.NoError(t, err)
 	library := &runtime.Library{Name: "kubernetes-core-v1",
+		Compatibility: config.Library().Compatibility,
 		Configuration: config.LibraryConfiguration(), Resources: map[string]runtime.ResourceRegistration{
 			"service": runtime.MakeResource[ServiceResource, *ServiceResourceOutput, *config.Configuration](
 				(&ServiceResource{}).ResourceDefinition()),
@@ -383,6 +386,7 @@ func TestServiceNativeDeferredName(t *testing.T) {
 			parsed, err := syntax.ParseSource("factory.ub", source)
 			require.NoError(t, err)
 			library := &runtime.Library{Name: "kubernetes-core-v1",
+				Compatibility: config.Library().Compatibility,
 				Configuration: config.LibraryConfiguration(),
 				Resources: map[string]runtime.ResourceRegistration{
 					"service": runtime.MakeResource[

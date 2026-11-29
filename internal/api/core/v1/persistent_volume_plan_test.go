@@ -112,8 +112,9 @@ func pvLibraries(t *testing.T) map[string]*runtime.Library {
 		PersistentVolumeResource, *PersistentVolumeResourceOutput,
 	](base, base.Read, base.KnownReplacementReasons)
 	lib := &runtime.Library{
-		Name: "core", Configuration: config.LibraryConfiguration(),
-		Resources: map[string]runtime.ResourceRegistration{"persistent-volume": registration},
+		Name: "core", Compatibility: config.Library().Compatibility,
+		Configuration: config.LibraryConfiguration(),
+		Resources:     map[string]runtime.ResourceRegistration{"persistent-volume": registration},
 		Actions: map[string]runtime.ActionRegistration{
 			"seed": runtime.MakeAction[pvTestSeed, any, any](),
 		},

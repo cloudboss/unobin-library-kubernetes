@@ -340,7 +340,7 @@ func scaleInvalidInputs() []scaleInvalid {
 		{"name", nil, "constraints[1]"}, {"name", "", "constraints[1]"},
 		{"name", "BAD", "constraints[1]"}, {"name", "bad/name", "constraints[1]"},
 		{"name", strings.Repeat("a", 254), "constraints[1]"},
-		{"replicas", nil, "constraints[2]"}, {"replicas", -1, "constraints[2]"},
+		{"replicas", nil, "constraints[2]"}, {"replicas", int64(-1), "constraints[2]"},
 		{"replicas", 1.5, "constraints[2]"}, {"replicas", int64(2147483648), "constraints[2]"},
 		{"namespace", "", "constraints[3]"}, {"namespace", "BAD", "constraints[3]"},
 		{"namespace", "bad.namespace", "constraints[3]"},
