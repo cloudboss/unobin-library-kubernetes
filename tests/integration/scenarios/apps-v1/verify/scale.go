@@ -19,6 +19,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 	typedappsv1 "k8s.io/client-go/kubernetes/typed/apps/v1"
+	"k8s.io/client-go/util/retry"
 
 	svc "github.com/cloudboss/unobin-library-kubernetes/internal/api/apps/v1"
 	"github.com/cloudboss/unobin-library-kubernetes/internal/client"
@@ -136,7 +137,12 @@ func checkScaleTarget(ctx context.Context, api typedappsv1.AppsV1Interface,
 	}
 	a.ExpectedUID = new(string(before.UID))
 	a.Replicas = 0
-	out, err := a.Run(ctx, nil)
+	var out *svc.ScaleActionOutput
+	err = retry.RetryOnConflict(retry.DefaultRetry, func() error {
+		var err error
+		out, err = a.Run(ctx, nil)
+		return err
+	})
 	if err != nil {
 		return err
 	}
