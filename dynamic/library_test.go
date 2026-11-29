@@ -1,14 +1,9 @@
 package dynamic
 
 import (
-	"os"
-	"os/exec"
-	"path/filepath"
 	"reflect"
-	"strings"
 	"testing"
 
-	"github.com/cloudboss/unobin/pkg/goschema"
 	"github.com/cloudboss/unobin/pkg/runtime"
 	"github.com/cloudboss/unobin/pkg/sdk/cfg"
 	"github.com/cloudboss/unobin/pkg/typecheck"
@@ -16,6 +11,7 @@ import (
 
 	"github.com/cloudboss/unobin-library-kubernetes/config"
 	svc "github.com/cloudboss/unobin-library-kubernetes/internal/object"
+	"github.com/cloudboss/unobin-library-kubernetes/internal/testutil"
 )
 
 func TestLibrary(t *testing.T) {
@@ -42,18 +38,7 @@ func TestLibrary(t *testing.T) {
 }
 
 func TestLibrarySchema(t *testing.T) {
-	out, err := exec.Command("go", "list", "-m", "-f", "{{.Dir}}",
-		"github.com/cloudboss/unobin").Output()
-	require.NoError(t, err)
-	root, err := filepath.Abs("..")
-	require.NoError(t, err)
-	schema, warnings, err := goschema.Read(".", goschema.ModuleRoot{
-		Path: "github.com/cloudboss/unobin-library-kubernetes", Dir: root,
-	}, goschema.ModuleRoot{
-		Path: "github.com/cloudboss/unobin", Dir: strings.TrimSpace(string(out)),
-	})
-	require.NoError(t, err)
-	require.Empty(t, warnings)
+	schema := testutil.ReadLibrarySchema(t, ".")
 	view, err := cfg.View(config.LibraryConfiguration())
 	require.NoError(t, err)
 	require.Equal(t, view.SchemaDigest, schema.ConfigurationDigest)
@@ -68,18 +53,6 @@ func TestLibrarySchema(t *testing.T) {
 	require.NotContains(t, schema.Resources["object"].Outputs, "apiVersion")
 	require.ElementsMatch(t, []string{"fields", "values"},
 		schema.Resources["object"].SensitiveOutputs)
-}
-
-func dynamicCompileDirectory(t *testing.T) string {
-	t.Helper()
-	root, err := filepath.Abs("..")
-	require.NoError(t, err)
-	base := filepath.Join(root, "_output/tests/dynamic")
-	require.NoError(t, os.MkdirAll(base, 0o700))
-	work, err := os.MkdirTemp(base, "compile-")
-	require.NoError(t, err)
-	t.Cleanup(func() { require.NoError(t, os.RemoveAll(work)) })
-	return work
 }
 
 func TestObjectManifestComparison(t *testing.T) {

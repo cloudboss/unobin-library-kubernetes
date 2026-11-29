@@ -1,12 +1,8 @@
 package api_test
 
 import (
-	"os/exec"
-	"path/filepath"
-	"strings"
 	"testing"
 
-	"github.com/cloudboss/unobin/pkg/goschema"
 	"github.com/cloudboss/unobin/pkg/runtime"
 	"github.com/cloudboss/unobin/pkg/sdk/cfg"
 	"github.com/stretchr/testify/require"
@@ -24,14 +20,10 @@ import (
 	rbac "github.com/cloudboss/unobin-library-kubernetes/api/rbac/v1"
 	storage "github.com/cloudboss/unobin-library-kubernetes/api/storage/v1"
 	"github.com/cloudboss/unobin-library-kubernetes/config"
+	"github.com/cloudboss/unobin-library-kubernetes/internal/testutil"
 )
 
 func TestLibraryConfiguration(t *testing.T) {
-	root, err := filepath.Abs("..")
-	require.NoError(t, err)
-	out, err := exec.Command("go", "list", "-m", "-f", "{{.Dir}}",
-		"github.com/cloudboss/unobin").Output()
-	require.NoError(t, err)
 	view, err := cfg.View(config.LibraryConfiguration())
 	require.NoError(t, err)
 	for _, entry := range []struct {
@@ -61,13 +53,7 @@ func TestLibraryConfiguration(t *testing.T) {
 			require.Equal(t, &config.Configuration{
 				Server: new("https://cluster.example"), TokenFile: new("/run/token"),
 			}, decoded)
-			schema, warnings, err := goschema.Read(entry.path, goschema.ModuleRoot{
-				Path: "github.com/cloudboss/unobin-library-kubernetes", Dir: root,
-			}, goschema.ModuleRoot{
-				Path: "github.com/cloudboss/unobin", Dir: strings.TrimSpace(string(out)),
-			})
-			require.NoError(t, err)
-			require.Empty(t, warnings)
+			schema := testutil.ReadLibrarySchema(t, entry.path)
 			require.Equal(t, view.Identity, schema.ConfigurationIdentity)
 			require.Equal(t, view.SchemaDigest, schema.ConfigurationDigest)
 		})

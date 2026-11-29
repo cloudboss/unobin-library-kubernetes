@@ -5,19 +5,7 @@ import (
 	"slices"
 
 	"github.com/cloudboss/unobin/pkg/runtime"
-
-	"github.com/cloudboss/unobin-library-kubernetes/config"
 )
-
-func clusterRoleBindingResourceRegistration() runtime.ResourceRegistration {
-	base := runtime.MakeResource[
-		ClusterRoleBindingResource, *ClusterRoleBindingResourceOutput, *config.Configuration,
-	]((&ClusterRoleBindingResource{}).ResourceDefinition())
-	return ClusterRoleBindingRegistration[
-		ClusterRoleBindingResource, *ClusterRoleBindingResourceOutput,
-	](
-		base, base.Read, base.KnownReplacementReasons)
-}
 
 // ClusterRoleBindingRegistration keeps the input and output models explicit for schema discovery.
 func ClusterRoleBindingRegistration[

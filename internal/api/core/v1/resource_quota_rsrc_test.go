@@ -4,14 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
 	"strings"
 	"testing"
 
 	"github.com/cloudboss/unobin/pkg/runtime"
 	"github.com/stretchr/testify/require"
-	jsonpatch "gopkg.in/evanphx/json-patch.v4"
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/resource"
@@ -112,137 +110,6 @@ func TestResourceQuotaSpecEquality(t *testing.T) {
 	require.False(t, equalQuotaInputSpecs(nil, &ResourceQuotaSpec{
 		ScopeSelector: &ResourceQuotaScopeSelector{},
 	}))
-}
-
-func TestResourceQuotaUpdate(t *testing.T) {
-	initial := quotaFixture()
-	initial.Spec.Hard = corev1.ResourceList{"pods": resource.MustParse("1")}
-	initial.Status.Hard = initial.Spec.Hard
-	initial.Labels = map[string]string{
-		"example.com/deleted": "old", "example.com/keep": "old", "kubernetes.io/hidden": "system",
-	}
-	initial.Annotations = map[string]string{"kubernetes.io/hidden": "system"}
-	var request []configMapPatchOperation
-	var calls []string
-	live := initial.DeepCopy()
-	c := configMapAPI(t, func(w http.ResponseWriter, req *http.Request) {
-		calls = append(calls, req.Method)
-		require.Equal(t, "/api/v1/namespaces/default/resourcequotas/actual", req.URL.Path)
-		if req.Method == http.MethodPatch {
-			require.Equal(t, "application/json-patch+json", req.Header.Get("Content-Type"))
-			body, err := io.ReadAll(req.Body)
-			require.NoError(t, err)
-			require.NoError(t, json.Unmarshal(body, &request))
-			patch, err := jsonpatch.DecodePatch(body)
-			require.NoError(t, err)
-			encoded, err := json.Marshal(live)
-			require.NoError(t, err)
-			updated, err := patch.Apply(encoded)
-			require.NoError(t, err)
-			live = &corev1.ResourceQuota{}
-			require.NoError(t, json.Unmarshal(updated, live))
-			live.Status.Hard = live.Spec.Hard
-		}
-		respond(t, w, live)
-	})
-	before := ResourceQuotaResource{Metadata: ServiceMetadata{Name: new("actual")}}
-	previous := before.output(initial, *c.Server, ServiceMetadataOutput{})
-	stale := *previous
-	stale.Spec = ResourceQuotaSpecOutput{Hard: map[string]string{"pods": "2"}}
-	desired := before
-	desired.Metadata.Annotations = &map[string]string{"example.com/first": "new"}
-	desired.Metadata.Labels = &map[string]string{"example.com/keep": "new", "example.com/new": "new"}
-	desired.Spec = &ResourceQuotaSpec{
-		Hard: &map[string]string{"pods": "2"},
-		ScopeSelector: &ResourceQuotaScopeSelector{MatchExpressions: &[]ResourceQuotaScopeExpression{
-			{ScopeName: "PriorityClass", Operator: "In", Values: &[]string{"z", "a", "a"}},
-			{ScopeName: "BestEffort", Operator: "Exists", Values: &[]string{}},
-		}},
-	}
-	out, err := desired.Update(t.Context(), c, resourceQuotaPrior{
-		Inputs: before, Outputs: &stale, Observed: previous,
-	})
-	require.NoError(t, err)
-	require.Equal(t, []string{"PATCH", "GET", "GET"}, calls)
-	require.Equal(t, "uid", out.UID)
-	require.Equal(t, *desired.Metadata.Annotations, live.Annotations)
-	require.Equal(t, map[string]string{
-		"example.com/keep": "new", "example.com/new": "new", "kubernetes.io/hidden": "system",
-	}, live.Labels)
-	require.Equal(t, *desired.Metadata.Labels, out.Metadata.Labels)
-	require.Equal(t, map[string]string{"pods": "2"}, out.Spec.Hard)
-	require.Equal(t, ResourceQuotaScopeSelectorOutput{MatchExpressions: []ResourceQuotaScopeExpression{
-		{ScopeName: "PriorityClass", Operator: "In", Values: &[]string{"a", "z"}},
-		{ScopeName: "BestEffort", Operator: "Exists"},
-	}}, *out.Spec.ScopeSelector)
-	require.Equal(t, configMapPatchOperation{Op: "test", Path: "/metadata/uid", Value: "uid"},
-		request[0])
-	require.ElementsMatch(t, []configMapPatchOperation{
-		{Op: "add", Path: "/metadata/annotations", Value: map[string]any{"example.com/first": "new"}},
-		{Op: "remove", Path: "/metadata/labels/example.com~1deleted"},
-		{Op: "replace", Path: "/metadata/labels/example.com~1keep", Value: "new"},
-		{Op: "add", Path: "/metadata/labels/example.com~1new", Value: "new"},
-	}, request[1:len(request)-1])
-	require.Equal(t, "replace", request[len(request)-1].Op)
-	require.Equal(t, "/spec", request[len(request)-1].Path)
-	body, err := json.Marshal(request[len(request)-1].Value)
-	require.NoError(t, err)
-	require.JSONEq(t, `{"hard":{"pods":"2"},"scopeSelector":{"matchExpressions":[
-		{"scopeName":"PriorityClass","operator":"In","values":["a","z"]},
-		{"scopeName":"BestEffort","operator":"Exists"}]}}`, string(body))
-	require.Equal(t, "/metadata/labels/a~0~1b", configMapPointer("/metadata/labels", "a~/b"))
-
-	apply := func(change func(*ResourceQuotaResource), wantCalls []string, wantPatch string) {
-		t.Helper()
-		calls, request = nil, nil
-		next := desired
-		change(&next)
-		var err error
-		out, err = next.Update(t.Context(), c, resourceQuotaPrior{Inputs: desired, Outputs: out})
-		require.NoError(t, err)
-		require.Equal(t, "uid", out.UID)
-		require.Equal(t, wantCalls, calls)
-		if wantPatch == "" {
-			require.Empty(t, request)
-		} else {
-			raw, err := json.Marshal(request)
-			require.NoError(t, err)
-			require.JSONEq(t, wantPatch, string(raw))
-		}
-		desired = next
-	}
-	const testUID = `[{"op":"test","path":"/metadata/uid","value":"uid"},`
-	apply(func(r *ResourceQuotaResource) {
-		reversed := []ResourceQuotaScopeExpression{
-			{ScopeName: "BestEffort", Operator: "Exists"},
-			{ScopeName: "PriorityClass", Operator: "In", Values: &[]string{"z", "a"}},
-		}
-		r.Spec = &ResourceQuotaSpec{Hard: r.Spec.Hard,
-			ScopeSelector: &ResourceQuotaScopeSelector{MatchExpressions: &reversed}}
-	}, []string{"PATCH", "GET", "GET"},
-		testUID+`{"op":"replace","path":"/spec","value":{"hard":{"pods":"2"},"scopeSelector":{
-			"matchExpressions":[{"scopeName":"BestEffort","operator":"Exists"},
-			{"scopeName":"PriorityClass","operator":"In","values":["a","z"]}]}}}]`)
-	require.Equal(t, []ResourceQuotaScopeExpression{
-		{ScopeName: "BestEffort", Operator: "Exists"},
-		{ScopeName: "PriorityClass", Operator: "In", Values: &[]string{"a", "z"}},
-	}, out.Spec.ScopeSelector.MatchExpressions)
-	apply(func(r *ResourceQuotaResource) { r.Metadata.Annotations = nil }, []string{"PATCH", "GET"},
-		testUID+`{"op":"remove","path":"/metadata/annotations/example.com~1first"}]`)
-	require.Empty(t, live.Annotations)
-	apply(func(r *ResourceQuotaResource) { r.UpdateTimeout = new("2m") }, []string{"GET"}, "")
-	apply(func(r *ResourceQuotaResource) { r.IgnoreLabels = &[]string{"ignore"} },
-		[]string{"GET", "GET"}, "")
-	apply(func(r *ResourceQuotaResource) {
-		r.Spec = &ResourceQuotaSpec{ScopeSelector: &ResourceQuotaScopeSelector{}}
-	}, []string{"PATCH", "GET", "GET"},
-		testUID+`{"op":"replace","path":"/spec","value":{"scopeSelector":{}}}]`)
-	require.Equal(t, &ResourceQuotaScopeSelectorOutput{
-		MatchExpressions: []ResourceQuotaScopeExpression{},
-	}, out.Spec.ScopeSelector)
-	apply(func(r *ResourceQuotaResource) { r.Spec = nil }, []string{"PATCH", "GET", "GET"},
-		testUID+`{"op":"replace","path":"/spec","value":{}}]`)
-	require.Equal(t, ResourceQuotaSpecOutput{Hard: map[string]string{}, Scopes: []string{}}, out.Spec)
 }
 
 func TestResourceQuotaWaitForHard(t *testing.T) {

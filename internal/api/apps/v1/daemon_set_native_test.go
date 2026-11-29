@@ -1,62 +1,24 @@
 package v1
 
 import (
-	"fmt"
 	"strconv"
 	"strings"
-	"sync"
 	"testing"
 
 	"github.com/cloudboss/unobin/pkg/encoding/ub"
-	"github.com/cloudboss/unobin/pkg/goschema"
-	"github.com/cloudboss/unobin/pkg/lang"
-	"github.com/cloudboss/unobin/pkg/runtime"
 	"github.com/stretchr/testify/require"
+
+	"github.com/cloudboss/unobin-library-kubernetes/internal/testutil"
 )
-
-var nativeDaemonSetSchema = sync.OnceValues(func() (*runtime.LibrarySchema, error) {
-	schema, warnings, err := goschema.Read("../../../../api/apps/v1")
-	if err != nil {
-		return nil, err
-	}
-	if len(warnings) != 0 {
-		return nil, fmt.Errorf("library extraction: %v", warnings)
-	}
-	return schema, nil
-})
-
-var nativeDaemonSetRules = sync.OnceValues(func() ([]lang.ConstraintEntry, error) {
-	schema, err := nativeDaemonSetSchema()
-	if err != nil {
-		return nil, err
-	}
-	entries, errors := lang.ParseSpecs(schema.Resources["daemon-set"].Constraints)
-	return entries, errors.Err()
-})
 
 func checkNativeDaemonSetInputs(t *testing.T, input any) []string {
 	t.Helper()
-	entries, err := nativeDaemonSetRules()
-	require.NoError(t, err)
+	schema := testutil.ReadLibrarySchema(t, "../../../../api/apps/v1")
 	encoded, err := ub.Marshal(input)
 	require.NoError(t, err)
 	var values map[string]any
 	require.NoError(t, ub.Unmarshal(encoded, &values))
-	eval := func(expr lang.Expr, binds []lang.EachBinding) (any, error) {
-		ctx := &runtime.EvalContext{Inputs: values, MissingAsNull: true}
-		runtime.ApplyBindings(ctx, binds)
-		return runtime.Eval(expr, ctx)
-	}
-	return lang.CheckConstraintEntries(entries, values, eval, lang.DisplayNodeRelative).Messages()
-}
-
-func addNativeDaemonSetConstraints(t *testing.T, library *runtime.Library) {
-	t.Helper()
-	schema, err := nativeDaemonSetSchema()
-	require.NoError(t, err)
-	library.Constraints = map[string][]lang.ConstraintSpec{
-		"resource.daemon-set": schema.Resources["daemon-set"].Constraints,
-	}
+	return testutil.CheckConstraints(t, schema.Resources["daemon-set"], values)
 }
 
 func TestDaemonSetNullableIntegers(t *testing.T) {

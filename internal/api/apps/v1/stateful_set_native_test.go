@@ -4,38 +4,19 @@ import (
 	"testing"
 
 	"github.com/cloudboss/unobin/pkg/encoding/ub"
-	"github.com/cloudboss/unobin/pkg/lang"
-	"github.com/cloudboss/unobin/pkg/runtime"
 	"github.com/stretchr/testify/require"
+
+	"github.com/cloudboss/unobin-library-kubernetes/internal/testutil"
 )
 
 func checkNativeStatefulSetInputs(t *testing.T, input any) []string {
 	t.Helper()
-	schema, err := nativeDeploymentSchema()
-	require.NoError(t, err)
-	specs := schema.Resources["stateful-set"].Constraints
-	require.NotEmpty(t, specs)
-	entries, problems := lang.ParseSpecs(specs)
-	require.NoError(t, problems.Err())
+	schema := testutil.ReadLibrarySchema(t, "../../../../api/apps/v1")
 	encoded, err := ub.Marshal(input)
 	require.NoError(t, err)
 	var values map[string]any
 	require.NoError(t, ub.Unmarshal(encoded, &values))
-	eval := func(expr lang.Expr, binds []lang.EachBinding) (any, error) {
-		ctx := &runtime.EvalContext{Inputs: values, MissingAsNull: true}
-		runtime.ApplyBindings(ctx, binds)
-		return runtime.Eval(expr, ctx)
-	}
-	return lang.CheckConstraintEntries(entries, values, eval, lang.DisplayNodeRelative).Messages()
-}
-
-func addNativeStatefulSetConstraints(t *testing.T, library *runtime.Library) {
-	t.Helper()
-	schema, err := nativeDeploymentSchema()
-	require.NoError(t, err)
-	library.Constraints = map[string][]lang.ConstraintSpec{
-		"resource.stateful-set": schema.Resources["stateful-set"].Constraints,
-	}
+	return testutil.CheckConstraints(t, schema.Resources["stateful-set"], values)
 }
 
 func TestNativeStatefulSetRules(t *testing.T) {

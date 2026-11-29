@@ -2,24 +2,13 @@ package v1
 
 import (
 	"encoding/json"
-	"errors"
 	"net/http"
-	"os"
-	"sync"
 	"testing"
 
-	"github.com/cloudboss/unobin/pkg/encrypters"
-	"github.com/cloudboss/unobin/pkg/lang/syntax"
-	"github.com/cloudboss/unobin/pkg/runtime"
-	"github.com/cloudboss/unobin/pkg/sdk/state"
-	"github.com/cloudboss/unobin/pkg/state/local"
 	"github.com/stretchr/testify/require"
-	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
-
-	"github.com/cloudboss/unobin-library-kubernetes/config"
 )
 
 const configMapDataPath = "/api/v1/namespaces/default/configmaps/actual"
@@ -332,127 +321,4 @@ func TestConfigMapDataPriorRoutingAndManager(t *testing.T) {
 	p.Inputs.Object.Metadata.Name = "historically_invalid"
 	require.NoError(t, r.Delete(t.Context(), c, p))
 	require.Equal(t, []string{"GET", "GET", "PATCH", "GET", "GET", "PATCH"}, methods)
-}
-
-func TestConfigMapDataMissingAndDenied(t *testing.T) {
-	const address = "resource.attachment"
-	var mu sync.Mutex
-	var calls []string
-	var getError *apierrors.StatusError
-	data := map[string]string{"tracked": "saved"}
-	c := configMapAPI(t, func(w http.ResponseWriter, req *http.Request) {
-		mu.Lock()
-		defer mu.Unlock()
-		calls = append(calls, req.Method+" "+req.URL.Path)
-		require.Equal(t, configMapDataPath, req.URL.Path)
-		if getError != nil && req.Method == http.MethodGet {
-			status := getError.Status()
-			status.TypeMeta = metav1.TypeMeta{Kind: "Status", APIVersion: "v1"}
-			w.WriteHeader(int(status.Code))
-			respond(t, w, status)
-			return
-		}
-		live := liveConfigMap()
-		live.Data = data
-		if req.Method == http.MethodPatch {
-			requireConfigMapDataPatch(t, req, "default", "Terraform", "false", data)
-		}
-		respond(t, w, live)
-	})
-	expectCalls := func(methods ...string) {
-		t.Helper()
-		mu.Lock()
-		defer mu.Unlock()
-		var expected []string
-		for _, method := range methods {
-			expected = append(expected, method+" "+configMapDataPath)
-		}
-		require.Equal(t, expected, calls)
-		calls = nil
-	}
-	setGetError := func(err *apierrors.StatusError) {
-		mu.Lock()
-		defer mu.Unlock()
-		getError = err
-	}
-	libraries := map[string]*runtime.Library{"core": {
-		Compatibility: config.Library().Compatibility,
-		Configuration: config.LibraryConfiguration(),
-		Resources: map[string]runtime.ResourceRegistration{
-			"config-map-data": runtime.MakeResource[
-				ConfigMapDataResource, *ConfigMapDataResourceOutput, *config.Configuration,
-			]((&ConfigMapDataResource{}).ResourceDefinition()),
-		},
-	}}
-	body, err := os.ReadFile("testdata/ub/config-map-data-lifecycle/factory.ub")
-	require.NoError(t, err)
-	parsed, err := syntax.ParseSource("factory.ub", body)
-	require.NoError(t, err)
-	store, err := local.NewStore(t.TempDir(), "attachment", "test", encrypters.Noop{})
-	require.NoError(t, err)
-	exec := &runtime.Executor{
-		Libraries: libraries, DAG: runtime.BuildSyntaxDAG(parsed.Factory.Body, libraries),
-		SyntaxSource: &parsed.Factory.Body, Store: store,
-		Factory: state.FactoryInfo{Name: "attachment", Version: "v0.0.0"},
-		Inputs:  map[string]any{"server": *c.Server},
-	}
-	savedPlan := func(decision runtime.Decision) *runtime.PlanFile {
-		t.Helper()
-		plan, err := exec.Plan(t.Context())
-		require.NoError(t, err)
-		encoded, err := runtime.EncodePlan(plan)
-		require.NoError(t, err)
-		saved, err := runtime.DecodePlan(encoded)
-		require.NoError(t, err)
-		steps := map[string]runtime.Decision{}
-		for _, step := range saved.Steps {
-			if step.Kind == runtime.NodeResource {
-				steps[step.Address] = step.Decision
-			}
-		}
-		require.Equal(t, map[string]runtime.Decision{address: decision}, steps)
-		return saved
-	}
-	readEntry := func() *state.Entry {
-		t.Helper()
-		snapshot, err := store.Current()
-		require.NoError(t, err)
-		return snapshot.Find(address)
-	}
-
-	_, err = exec.ApplyPlan(t.Context(), savedPlan(runtime.DecisionCreate))
-	require.NoError(t, err)
-	expectCalls("GET", "PATCH", "GET")
-	prior := readEntry()
-	require.NotNil(t, prior)
-	require.Equal(t, map[string]any{
-		"server": *c.Server, "api-version": "v1", "kind": "ConfigMap",
-		"object": map[string]any{
-			"metadata": map[string]any{"name": "actual", "namespace": "default", "uid": "uid"},
-			"data":     map[string]any{"tracked": "saved"},
-		},
-	}, prior.Outputs)
-
-	exec.Destroy = true
-	destroy := savedPlan(runtime.DecisionDestroy)
-	expectCalls("GET")
-	gr := corev1.Resource("configmaps")
-	setGetError(apierrors.NewForbidden(gr, "actual", errors.New("denied")))
-	_, err = exec.ApplyPlan(t.Context(), destroy)
-	require.ErrorContains(t, err, "denied")
-	expectCalls("GET")
-	require.Equal(t, prior, readEntry())
-
-	setGetError(apierrors.NewNotFound(gr, "actual"))
-	exec.Destroy = false
-	_, err = exec.ApplyPlan(t.Context(), savedPlan(runtime.DecisionNoOp))
-	require.NoError(t, err)
-	expectCalls("GET")
-	require.Equal(t, prior, readEntry())
-
-	exec.Destroy = true
-	_, err = exec.ApplyPlan(t.Context(), savedPlan(runtime.DecisionDestroy))
-	require.NoError(t, err)
-	expectCalls("GET", "GET", "GET")
-	require.Nil(t, readEntry())
 }

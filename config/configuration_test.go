@@ -1,10 +1,8 @@
 package config_test
 
 import (
-	"os/exec"
 	"path/filepath"
 	"reflect"
-	"strings"
 	"testing"
 
 	"github.com/cloudboss/unobin/pkg/golibrary"
@@ -15,6 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/cloudboss/unobin-library-kubernetes/config"
+	"github.com/cloudboss/unobin-library-kubernetes/internal/testutil"
 )
 
 func TestLibraryConfiguration(t *testing.T) {
@@ -36,17 +35,9 @@ func TestLibraryConfiguration(t *testing.T) {
 }
 
 func TestConfigurationSchema(t *testing.T) {
-	out, err := exec.Command("go", "list", "-m", "-f", "{{.Dir}}",
-		"github.com/cloudboss/unobin").Output()
-	require.NoError(t, err)
-	root, err := filepath.Abs("..")
-	require.NoError(t, err)
+	root := testutil.LibraryModuleRoot(t).Dir
 	schema, warnings, err := goschema.ReadLibraryConfiguration(filepath.Join(root, "config"),
-		goschema.ModuleRoot{
-			Path: "github.com/cloudboss/unobin-library-kubernetes", Dir: root,
-		}, goschema.ModuleRoot{
-			Path: "github.com/cloudboss/unobin", Dir: strings.TrimSpace(string(out)),
-		})
+		testutil.LibraryModuleRoot(t), testutil.UnobinModuleRoot(t))
 	require.NoError(t, err)
 	require.Empty(t, warnings)
 	view, err := cfg.View(config.LibraryConfiguration())

@@ -1,55 +1,23 @@
 package v1
 
 import (
-	"fmt"
 	"strings"
-	"sync"
 	"testing"
 
 	"github.com/cloudboss/unobin/pkg/encoding/ub"
-	"github.com/cloudboss/unobin/pkg/goschema"
-	"github.com/cloudboss/unobin/pkg/lang"
-	"github.com/cloudboss/unobin/pkg/runtime"
 	"github.com/stretchr/testify/require"
-)
 
-var nativePDBSchema = sync.OnceValues(func() (*runtime.LibrarySchema, error) {
-	schema, warnings, err := goschema.Read("../../../../api/policy/v1")
-	if err != nil {
-		return nil, err
-	}
-	if len(warnings) != 0 {
-		return nil, fmt.Errorf("library extraction: %v", warnings)
-	}
-	return schema, nil
-})
+	"github.com/cloudboss/unobin-library-kubernetes/internal/testutil"
+)
 
 func checkNativePDBInputs(t *testing.T, resource string, input any) []string {
 	t.Helper()
-	schema, err := nativePDBSchema()
-	require.NoError(t, err)
-	entries, errors := lang.ParseSpecs(schema.Resources[resource].Constraints)
-	require.Empty(t, errors.Errors())
+	schema := testutil.ReadLibrarySchema(t, "../../../../api/policy/v1")
 	encoded, err := ub.Marshal(input)
 	require.NoError(t, err)
 	var values map[string]any
 	require.NoError(t, ub.Unmarshal(encoded, &values))
-	eval := func(expr lang.Expr, binds []lang.EachBinding) (any, error) {
-		ctx := &runtime.EvalContext{Inputs: values, MissingAsNull: true}
-		runtime.ApplyBindings(ctx, binds)
-		return runtime.Eval(expr, ctx)
-	}
-	return lang.CheckConstraintEntries(entries, values, eval, lang.DisplayNodeRelative).Messages()
-}
-
-func addNativePDBConstraints(t *testing.T, library *runtime.Library) {
-	t.Helper()
-	schema, err := nativePDBSchema()
-	require.NoError(t, err)
-	library.Constraints = make(map[string][]lang.ConstraintSpec, len(library.Resources))
-	for name := range library.Resources {
-		library.Constraints["resource."+name] = schema.Resources[name].Constraints
-	}
+	return testutil.CheckConstraints(t, schema.Resources[resource], values)
 }
 
 func TestPDBNativeIdentity(t *testing.T) {

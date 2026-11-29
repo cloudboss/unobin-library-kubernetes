@@ -1,11 +1,7 @@
 package v1
 
 import (
-	"os"
-	"os/exec"
-	"path/filepath"
 	"reflect"
-	"strings"
 	"testing"
 
 	"github.com/cloudboss/unobin/pkg/runtime"
@@ -132,24 +128,4 @@ func TestConfigMapNormalizedPlanning(t *testing.T) {
 	}
 	require.Empty(t, replacementReasons(t, reg, before, before, nil, nil,
 		map[string]any{"namespace": "old"}, &config.Configuration{Namespace: new("new")}))
-}
-
-func unobinSource(t *testing.T) string {
-	t.Helper()
-	module, err := exec.Command("go", "list", "-m", "-f", "{{.Dir}}",
-		"github.com/cloudboss/unobin").Output()
-	require.NoError(t, err)
-	return strings.TrimSpace(string(module))
-}
-
-func coreCompileDirectory(t *testing.T) string {
-	t.Helper()
-	root, err := filepath.Abs("../../..")
-	require.NoError(t, err)
-	base := filepath.Join(root, "_output/tests/core-v1")
-	require.NoError(t, os.MkdirAll(base, 0o700))
-	work, err := os.MkdirTemp(base, "compile-")
-	require.NoError(t, err)
-	t.Cleanup(func() { require.NoError(t, os.RemoveAll(work)) })
-	return work
 }

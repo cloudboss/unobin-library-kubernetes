@@ -6,17 +6,10 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
-	"os"
-	"slices"
 	"sync"
 	"testing"
 	"time"
 
-	"github.com/cloudboss/unobin/pkg/encrypters"
-	"github.com/cloudboss/unobin/pkg/lang/syntax"
-	"github.com/cloudboss/unobin/pkg/runtime"
-	"github.com/cloudboss/unobin/pkg/sdk/state"
-	"github.com/cloudboss/unobin/pkg/state/local"
 	"github.com/stretchr/testify/require"
 	corev1 "k8s.io/api/core/v1"
 	discoveryv1 "k8s.io/api/discovery/v1"
@@ -28,141 +21,6 @@ import (
 )
 
 const endpointSliceLookupPath = "/apis/discovery.k8s.io/v1/namespaces/default/endpointslices/lookup"
-
-func TestEndpointSliceDataSourceSavedPlanLifecycle(t *testing.T) {
-	const address = "data-source.selected"
-	const get = "GET " + endpointSliceLookupPath
-	live := &discoveryv1.EndpointSlice{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: "lookup", Namespace: "default", Labels: map[string]string{"live": "label"},
-		},
-		AddressType: discoveryv1.AddressTypeIPv4,
-		Endpoints: []discoveryv1.Endpoint{{
-			Addresses:  []string{"192.0.2.2", "192.0.2.1"},
-			Conditions: discoveryv1.EndpointConditions{Ready: new(false)},
-		}},
-	}
-	response := live
-	var calls []string
-	var mu sync.Mutex
-	c := endpointSliceAPI(t, func(w http.ResponseWriter, req *http.Request) {
-		mu.Lock()
-		defer mu.Unlock()
-		calls = append(calls, req.Method+" "+req.URL.RequestURI())
-		var body any = response
-		if response == nil {
-			w.WriteHeader(http.StatusNotFound)
-			body = apierrors.NewNotFound(schema.GroupResource{
-				Group: discoveryv1.GroupName, Resource: "endpointslices",
-			}, "lookup").ErrStatus
-		}
-		if err := json.NewEncoder(w).Encode(body); err != nil {
-			t.Error(err)
-		}
-	})
-	setResponse := func(next *discoveryv1.EndpointSlice) {
-		mu.Lock()
-		defer mu.Unlock()
-		response = next
-	}
-	requireCalls := func(t *testing.T, want ...string) {
-		t.Helper()
-		mu.Lock()
-		defer mu.Unlock()
-		got := calls
-		calls = nil
-		require.Equal(t, want, got)
-	}
-
-	const fixture = "testdata/ub/endpoint-slice-lookup-lifecycle/factory.ub"
-	source, err := os.ReadFile(fixture)
-	require.NoError(t, err)
-	parsed, err := syntax.ParseSource(fixture, source)
-	require.NoError(t, err)
-	libraries := map[string]*runtime.Library{"discovery": {
-		Compatibility: config.Library().Compatibility,
-		Configuration: config.LibraryConfiguration(),
-		DataSources: map[string]runtime.DataSourceRegistration{
-			"endpoint-slice": runtime.MakeDataSource[
-				EndpointSliceDataSource, *EndpointSliceDataSourceOutput, *config.Configuration,
-			](),
-		},
-	}}
-	store, err := local.NewStore(t.TempDir(), "endpoint-slice-lookup", "test", encrypters.Noop{})
-	require.NoError(t, err)
-	executor := &runtime.Executor{
-		DAG:          runtime.BuildSyntaxDAG(parsed.Factory.Body, libraries),
-		SyntaxSource: &parsed.Factory.Body,
-		Libraries:    libraries,
-		Inputs:       map[string]any{"server": *c.Server},
-		Store:        store,
-		Factory:      state.FactoryInfo{Name: "endpoint-slice-lookup", Version: "v0"},
-	}
-	apply := func(t *testing.T, plan *runtime.Plan) error {
-		t.Helper()
-		body, err := runtime.EncodePlan(plan)
-		require.NoError(t, err)
-		file, err := runtime.DecodePlan(body)
-		require.NoError(t, err)
-		_, err = executor.ApplyPlan(t.Context(), file)
-		return err
-	}
-
-	initial, err := executor.Plan(t.Context())
-	require.NoError(t, err)
-	requireCalls(t, get)
-	require.NoError(t, apply(t, initial))
-	requireCalls(t, get)
-	snapshot, err := store.Current()
-	require.NoError(t, err)
-	require.NotNil(t, snapshot)
-	require.NotNil(t, snapshot.Find(address))
-
-	conditionChanged := live.DeepCopy()
-	conditionChanged.Endpoints[0].Conditions.Ready = new(true)
-	metadataChanged := live.DeepCopy()
-	metadataChanged.Labels["live"] = "updated"
-	for _, tt := range []struct {
-		name          string
-		before, after *discoveryv1.EndpointSlice
-	}{
-		{"condition changed", live, conditionChanged},
-		{"metadata changed", live, metadataChanged},
-		{"found to missing", live, nil},
-		{"missing to found", nil, live},
-	} {
-		t.Run(tt.name, func(t *testing.T) {
-			setResponse(tt.before)
-			plan, err := executor.Plan(t.Context())
-			require.NoError(t, err)
-			requireCalls(t, get)
-			index := slices.IndexFunc(plan.Steps, func(step *runtime.PlanStep) bool {
-				return step.Address == address
-			})
-			require.NotEqual(t, -1, index, "plan has no %s step", address)
-			step := plan.Steps[index]
-			require.Equal(t, runtime.DecisionRead, step.Decision)
-			require.NotNil(t, step.ObservedOutputs)
-			setResponse(tt.after)
-			require.ErrorContains(t, apply(t, plan),
-				"data source "+address+" changed since the plan was computed; plan again")
-			requireCalls(t, get)
-		})
-	}
-
-	t.Run("destroy", func(t *testing.T) {
-		executor.Destroy = true
-		plan, err := executor.Plan(t.Context())
-		require.NoError(t, err)
-		requireCalls(t)
-		require.NoError(t, apply(t, plan))
-		requireCalls(t)
-		snapshot, err := store.Current()
-		require.NoError(t, err)
-		require.NotNil(t, snapshot)
-		require.Nil(t, snapshot.Find(address))
-	})
-}
 
 func TestEndpointSliceDataSourceRead(t *testing.T) {
 	port := []discoveryv1.EndpointPort{

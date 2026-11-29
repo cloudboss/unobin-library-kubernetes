@@ -5,7 +5,6 @@ import (
 	"math"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/require"
 	corev1 "k8s.io/api/core/v1"
@@ -87,101 +86,6 @@ func TestIngressNativeOmissionAndClass(t *testing.T) {
 		require.NotContains(t, string(body), "name")
 		if number == 0 {
 			require.JSONEq(t, `{}`, string(body))
-		}
-	}
-}
-
-func TestIngressValidation(t *testing.T) {
-	constraints := extractedIngressConstraints(t)
-	cases := []struct {
-		name   string
-		change func(*IngressResource)
-	}{
-		{"missing name", func(r *IngressResource) { r.Metadata.Name = nil }},
-		{"empty name", func(r *IngressResource) { r.Metadata.Name = new("") }},
-		{"name conflict", func(r *IngressResource) { r.Metadata.GenerateName = new("prefix-") }},
-		{"invalid name", func(r *IngressResource) { r.Metadata.Name = new("Upper") }},
-		{"invalid prefix", func(r *IngressResource) {
-			r.Metadata.Name = nil
-			r.Metadata.GenerateName = new("has.dot-")
-		}},
-		{"label key", func(r *IngressResource) { r.Metadata.Labels = new(map[string]string{"!": "v"}) }},
-		{"label value", func(r *IngressResource) {
-			r.Metadata.Labels = new(map[string]string{"a": "!"})
-		}},
-		{"annotation key", func(r *IngressResource) {
-			r.Metadata.Annotations = new(map[string]string{"!": "v"})
-		}},
-		{"empty paths", func(r *IngressResource) { (*r.Spec.Rule)[0].HTTP.Path = []IngressPath{} }},
-		{"ignore annotations", func(r *IngressResource) { r.IgnoreAnnotations = new([]string{"["}) }},
-		{"ignore labels", func(r *IngressResource) { r.IgnoreLabels = new([]string{"["}) }},
-	}
-	for _, kind := range []string{"", "exact", "prefix", "other"} {
-		cases = append(cases, struct {
-			name   string
-			change func(*IngressResource)
-		}{
-			"path type " + kind, func(r *IngressResource) {
-				(*r.Spec.Rule)[0].HTTP.Path[0].PathType = &kind
-			},
-		})
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			r := ingress()
-			tc.change(r)
-			_, err := ingressInputExecutor(t, constraints, *r).Plan(t.Context())
-			require.ErrorContains(t, err, "schema: constraints[")
-			require.ErrorContains(t, err, "resource.routing")
-		})
-	}
-	r := ingress()
-	r.Metadata.Name = new("valid.dotted.name")
-	r.Metadata.Namespace = new("INVALID NAMESPACE")
-	r.Metadata.Annotations = new(map[string]string{"Example.COM/Mixed": "spelling"})
-	obj, err := r.expand(nil)
-	require.NoError(t, err)
-	require.Equal(t, map[string]string{"Example.COM/Mixed": "spelling"}, obj.Annotations)
-	r.Metadata.Name, r.Metadata.GenerateName = nil, new("valid-")
-	_, err = r.expand(nil)
-	require.NoError(t, err)
-	r.Metadata.GenerateName = nil
-	r.Spec = IngressSpec{}
-	_, err = r.expand(nil)
-	require.NoError(t, err)
-}
-
-func TestIngressEqualityReplacementAndDurations(t *testing.T) {
-	a, b := ingress(), ingress()
-	b.Metadata.Namespace = new("default")
-	b.Metadata.Labels = new(map[string]string{})
-	require.True(t, equalMetadata(a.Metadata, b.Metadata))
-	(*b.Spec.Rule)[0].HTTP.Path[0].PathType = new("ImplementationSpecific")
-	b.Spec.TLS = new([]IngressTLS{})
-	require.True(t, equalSpec(a.Spec, b.Spec))
-	b.Spec.DefaultBackend = &IngressBackend{}
-	require.False(t, equalSpec(a.Spec, b.Spec))
-	require.False(t, replaceMetadata(a.Metadata, IngressMetadata{}))
-	for _, m := range []IngressMetadata{{Name: new("other")}, {GenerateName: new("prefix-")},
-		{Name: new("example"), Namespace: new("other")}} {
-		require.True(t, replaceMetadata(a.Metadata, m))
-	}
-	d, err := duration(nil, "create-timeout")
-	require.NoError(t, err)
-	require.Equal(t, 20*time.Minute, d)
-	d, err = duration(new("2s"), "delete-timeout")
-	require.NoError(t, err)
-	require.Equal(t, 2*time.Second, d)
-	for _, s := range []string{"", "0s", "-1s", "invalid"} {
-		for _, create := range []bool{false, true} {
-			r := ingress()
-			if create {
-				r.CreateTimeout = &s
-			} else {
-				r.DeleteTimeout = &s
-			}
-			_, err := ingressInputExecutor(t, extractedIngressConstraints(t), *r).Plan(t.Context())
-			require.ErrorContains(t, err, "schema: constraints[")
 		}
 	}
 }

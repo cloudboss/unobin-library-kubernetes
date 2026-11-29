@@ -556,15 +556,6 @@ func TestMutatingWebhookCanceledRequests(t *testing.T) {
 	require.Empty(t, server.takeCalls())
 }
 
-func requireMutatingPatch(t *testing.T, server *mutatingHTTP, expected []webhookPatchOperation) {
-	t.Helper()
-	var got []webhookPatchOperation
-	require.NoError(t, json.Unmarshal([]byte(server.patchBody()), &got))
-	require.Equal(t, append([]webhookPatchOperation{{
-		Op: "test", Path: "/metadata/uid", Value: "uid-original",
-	}}, expected...), got)
-}
-
 func TestMutatingWebhookRefreshAndFinalizer(t *testing.T) {
 	server, cfg := newMutatingHTTP(t)
 	input := testMutatingInput()

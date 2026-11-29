@@ -1,55 +1,26 @@
 package v1
 
 import (
-	"fmt"
 	"math/rand/v2"
 	"reflect"
 	"strconv"
 	"strings"
-	"sync"
 	"testing"
 
 	"github.com/cloudboss/unobin/pkg/encoding/ub"
-	"github.com/cloudboss/unobin/pkg/goschema"
-	"github.com/cloudboss/unobin/pkg/lang"
-	"github.com/cloudboss/unobin/pkg/runtime"
 	"github.com/stretchr/testify/require"
+
+	"github.com/cloudboss/unobin-library-kubernetes/internal/testutil"
 )
-
-var nativeDeploymentSchema = sync.OnceValues(func() (*runtime.LibrarySchema, error) {
-	schema, warnings, err := goschema.Read("../../../../api/apps/v1")
-	if err != nil {
-		return nil, err
-	}
-	if len(warnings) != 0 {
-		return nil, fmt.Errorf("library extraction: %v", warnings)
-	}
-	return schema, nil
-})
-
-var nativeDeploymentRules = sync.OnceValues(func() ([]lang.ConstraintEntry, error) {
-	schema, err := nativeDeploymentSchema()
-	if err != nil {
-		return nil, err
-	}
-	entries, errors := lang.ParseSpecs(schema.Resources["deployment"].Constraints)
-	return entries, errors.Err()
-})
 
 func checkNativeDeploymentInputs(t *testing.T, input any) []string {
 	t.Helper()
-	entries, err := nativeDeploymentRules()
-	require.NoError(t, err)
+	schema := testutil.ReadLibrarySchema(t, "../../../../api/apps/v1")
 	encoded, err := ub.Marshal(input)
 	require.NoError(t, err)
 	var values map[string]any
 	require.NoError(t, ub.Unmarshal(encoded, &values))
-	eval := func(expr lang.Expr, binds []lang.EachBinding) (any, error) {
-		ctx := &runtime.EvalContext{Inputs: values, MissingAsNull: true}
-		runtime.ApplyBindings(ctx, binds)
-		return runtime.Eval(expr, ctx)
-	}
-	return lang.CheckConstraintEntries(entries, values, eval, lang.DisplayNodeRelative).Messages()
+	return testutil.CheckConstraints(t, schema.Resources["deployment"], values)
 }
 
 func TestNativeDeploymentNullableIntegers(t *testing.T) {
@@ -162,15 +133,6 @@ func TestQuantityParserMapping(t *testing.T) {
 				})
 			}
 		})
-	}
-}
-
-func addNativeDeploymentConstraints(t *testing.T, library *runtime.Library) {
-	t.Helper()
-	schema, err := nativeDeploymentSchema()
-	require.NoError(t, err)
-	library.Constraints = map[string][]lang.ConstraintSpec{
-		"resource.deployment": schema.Resources["deployment"].Constraints,
 	}
 }
 

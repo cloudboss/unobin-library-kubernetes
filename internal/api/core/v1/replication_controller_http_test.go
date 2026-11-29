@@ -6,18 +6,13 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"os"
 	"path"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
 	"testing"
 
-	"github.com/cloudboss/unobin/pkg/lang"
-	"github.com/cloudboss/unobin/pkg/lang/syntax"
 	"github.com/cloudboss/unobin/pkg/runtime"
-	"github.com/cloudboss/unobin/pkg/sdk/state"
 	"github.com/stretchr/testify/require"
 	jsonpatch "gopkg.in/evanphx/json-patch.v4"
 	corev1 "k8s.io/api/core/v1"
@@ -166,58 +161,6 @@ func replicationControllerTestDiscovery(t *testing.T, w http.ResponseWriter,
 		return false
 	}
 	return true
-}
-
-func replicationControllerExecutor(
-	t *testing.T, server *replicationControllerTestServer, store state.Backend, fixture string,
-	inputs map[string]any,
-) *runtime.Executor {
-	t.Helper()
-	source, err := os.ReadFile(filepath.Join("testdata/ub/replication-controller", fixture,
-		"factory.ub"))
-	require.NoError(t, err)
-	parsed, err := syntax.ParseSource("factory.ub", source)
-	require.NoError(t, err)
-	base := runtime.MakeResource[
-		ReplicationControllerResource, *ReplicationControllerResourceOutput, *config.Configuration,
-	]((&ReplicationControllerResource{}).ResourceDefinition())
-	extracted, err := nativeCoreSchema()
-	require.NoError(t, err)
-	pod := *extracted.Resources["replication-controller"]
-	pod.EvaluatedInputs = pod.Inputs
-	library := &runtime.Library{
-		Name: "kubernetes-core-v1", Compatibility: config.Library().Compatibility,
-		Configuration: config.LibraryConfiguration(),
-		Resources: map[string]runtime.ResourceRegistration{
-			"replication-controller": ReplicationControllerRegistration[ReplicationControllerResource,
-				*ReplicationControllerResourceOutput](
-				base, base.Read, base.KnownReplacementReasons),
-		},
-		Schema: &runtime.LibrarySchema{Resources: map[string]*runtime.TypeSchema{
-			"replication-controller": &pod}},
-		Defaults:    map[string][]lang.DefaultSpec{"resource.replication-controller": pod.Defaults},
-		Constraints: map[string][]lang.ConstraintSpec{"resource.replication-controller": pod.Constraints},
-	}
-	libraries := make(map[string]*runtime.Library, len(parsed.Factory.Body.Imports))
-	for _, imp := range parsed.Factory.Body.Imports {
-		libraries[imp.Alias.Name] = library
-	}
-	for _, field := range []string{"create-timeout", "update-timeout", "delete-timeout"} {
-		if inputs[field] == nil {
-			inputs[field] = "10m"
-		}
-	}
-	for _, field := range []string{"ignore-labels", "ignore-annotations"} {
-		if inputs[field] == nil {
-			inputs[field] = []any{}
-		}
-	}
-	inputs["server"] = *server.config.Server
-	return &runtime.Executor{
-		DAG: runtime.BuildSyntaxDAG(parsed.Factory.Body, libraries), SyntaxSource: &parsed.Factory.Body,
-		Libraries: libraries, Inputs: inputs, Store: store,
-		Factory: state.FactoryInfo{Name: "replication-controller", Version: "v0", ContentRevision: "v0"},
-	}
 }
 
 func TestReplicationControllerLifecycle(t *testing.T) {

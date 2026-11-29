@@ -2,16 +2,15 @@ package v1
 
 import (
 	"fmt"
-	"path/filepath"
 	"strings"
 	"testing"
 
-	"github.com/cloudboss/unobin/pkg/goschema"
 	"github.com/cloudboss/unobin/pkg/lang"
 	"github.com/cloudboss/unobin/pkg/runtime"
 	"github.com/stretchr/testify/require"
 
 	"github.com/cloudboss/unobin-library-kubernetes/config"
+	"github.com/cloudboss/unobin-library-kubernetes/internal/testutil"
 )
 
 func TestServiceStableID(t *testing.T) {
@@ -88,15 +87,7 @@ func TestServiceReplacementAndEquality(t *testing.T) {
 }
 
 func TestServiceIntegerRegistrationValidation(t *testing.T) {
-	root, err := filepath.Abs("../../..")
-	require.NoError(t, err)
-	schema, warnings, err := goschema.Read(".", goschema.ModuleRoot{
-		Path: "github.com/cloudboss/unobin-library-kubernetes", Dir: root,
-	}, goschema.ModuleRoot{
-		Path: "github.com/cloudboss/unobin", Dir: unobinSource(t),
-	})
-	require.NoError(t, err)
-	require.Empty(t, warnings)
+	schema := testutil.ReadLibrarySchema(t, ".")
 	entries, parseErrors := lang.ParseSpecs(schema.Resources["service"].Constraints)
 	require.Empty(t, parseErrors.Errors())
 	for _, field := range []string{"port", "node-port", "health-check-node-port", "timeout-seconds"} {

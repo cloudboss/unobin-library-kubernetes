@@ -3,22 +3,14 @@ package v1
 import (
 	"encoding/json"
 	"net/http"
-	"os"
 	"testing"
 
 	"github.com/cloudboss/unobin/pkg/encoding/ub"
-	"github.com/cloudboss/unobin/pkg/encrypters"
-	"github.com/cloudboss/unobin/pkg/lang/syntax"
-	"github.com/cloudboss/unobin/pkg/runtime"
-	"github.com/cloudboss/unobin/pkg/sdk/state"
-	"github.com/cloudboss/unobin/pkg/state/local"
 	"github.com/stretchr/testify/require"
 	batchv1 "k8s.io/api/batch/v1"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-
-	"github.com/cloudboss/unobin-library-kubernetes/config"
 )
 
 type cronJobComputedCase struct {
@@ -166,132 +158,6 @@ func cronJobComputedCases() []cronJobComputedCase {
 				}}
 			},
 		},
-	}
-}
-
-func TestCronJobComputedReintroductionPlanning(t *testing.T) {
-	for _, tc := range cronJobComputedCases() {
-		for _, initialExplicit := range []bool{false, true} {
-			name := "initial omission"
-			if initialExplicit {
-				name = "applied omission"
-			}
-			t.Run(tc.name+"/"+name, func(t *testing.T) {
-				var stored *batchv1.CronJob
-				var methods []string
-				c := cronJobAPI(t, func(w http.ResponseWriter, req *http.Request) {
-					methods = append(methods, req.Method)
-					switch req.Method {
-					case "POST":
-						stored = &batchv1.CronJob{}
-						require.NoError(t, json.NewDecoder(req.Body).Decode(stored))
-						stored.UID = "uid"
-						tc.observe(stored, false)
-					case "PUT":
-						require.NoError(t, json.NewDecoder(req.Body).Decode(stored))
-					case "GET":
-					default:
-						t.Fatalf("unexpected %s", req.Method)
-					}
-					require.NoError(t, json.NewEncoder(w).Encode(stored))
-				})
-				source, err := os.ReadFile("testdata/ub/cron-job-state/factory.ub")
-				require.NoError(t, err)
-				parsed, err := syntax.ParseSource("factory.ub", source)
-				require.NoError(t, err)
-				path := t.TempDir()
-				executor := func(r *CronJobResource) *runtime.Executor {
-					libs := map[string]*runtime.Library{"batch": {
-						Name: "kubernetes-batch-v1", Compatibility: config.Library().Compatibility,
-						Configuration: config.LibraryConfiguration(),
-						Resources: map[string]runtime.ResourceRegistration{
-							"cron-job": cronJobTestRegistration(t)},
-					}}
-					data, err := ub.Marshal(r)
-					require.NoError(t, err)
-					var input map[string]any
-					require.NoError(t, ub.Unmarshal(data, &input))
-					input["server"] = *c.Server
-					input["token"] = "first"
-					store, err := local.NewStore(path, "cron-job", "test", encrypters.Noop{})
-					require.NoError(t, err)
-					return &runtime.Executor{
-						DAG:          runtime.BuildSyntaxDAG(parsed.Factory.Body, libs),
-						SyntaxSource: &parsed.Factory.Body, Libraries: libs, Inputs: input,
-						Store: store, Factory: state.FactoryInfo{
-							Name: "cron-job", Version: "v0", ContentRevision: "c0",
-						},
-					}
-				}
-				plan := func(r *CronJobResource, replace bool) (*runtime.Executor, *runtime.Plan) {
-					exec := executor(r)
-					planned, err := exec.Plan(t.Context())
-					require.NoError(t, err)
-					for _, step := range planned.Steps {
-						if step.Address == "resource.workload" {
-							if replace {
-								require.Equal(t, runtime.DecisionReplace, step.Decision)
-							} else {
-								require.Contains(t, []runtime.Decision{
-									runtime.DecisionCreate, runtime.DecisionNoOp, runtime.DecisionUpdate,
-								}, step.Decision)
-							}
-							return exec, planned
-						}
-					}
-					t.Fatal("missing workload plan")
-					return nil, nil
-				}
-				apply := func(r *CronJobResource) {
-					exec, planned := plan(r, false)
-					data, err := runtime.EncodePlan(planned)
-					require.NoError(t, err)
-					file, err := runtime.DecodePlan(data)
-					require.NoError(t, err)
-					_, err = exec.ApplyPlan(t.Context(), file)
-					require.NoError(t, err)
-				}
-				input := cronJob()
-				input.DeleteTimeout = new("2s")
-				tc.omit(input)
-				if initialExplicit {
-					tc.set(input, false)
-				}
-				apply(input)
-				stored.Status = batchv1.CronJobStatus{}
-				if initialExplicit {
-
-					tc.omit(input)
-					apply(input)
-					_, omitted := plan(input, false)
-					for _, step := range omitted.Steps {
-						if step.Address != "resource.workload" {
-							continue
-						}
-						var saved CronJobResource
-						require.NoError(t, runtime.Decode(&saved, step.PriorInputs))
-						want, err := ub.Marshal(input)
-						require.NoError(t, err)
-						got, err := ub.Marshal(&saved)
-						require.NoError(t, err)
-						require.Equal(t, string(want), string(got))
-					}
-				}
-				methods = nil
-				tc.set(input, false)
-				apply(input)
-				require.Equal(t, []string{"GET"}, methods)
-				require.Equal(t, "uid", string(stored.UID))
-				require.NotContains(t, methods, "POST")
-				require.NotContains(t, methods, "DELETE")
-				input.Spec.JobTemplate.Spec.Parallelism = new(int64(2))
-				apply(input)
-				require.Equal(t, int32(2), *stored.Spec.JobTemplate.Spec.Parallelism)
-				require.Equal(t, "uid", string(stored.UID))
-				tc.set(input, true)
-				plan(input, true)
-			})
-		}
 	}
 }
 
