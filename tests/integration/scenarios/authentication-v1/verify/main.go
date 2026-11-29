@@ -6,13 +6,15 @@ import (
 	"fmt"
 	"log"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"reflect"
 	"slices"
 	"time"
 
+	"github.com/cloudboss/unobin/pkg/encrypters"
 	"github.com/cloudboss/unobin/pkg/runtime"
+	"github.com/cloudboss/unobin/pkg/sdk/encrypt"
+	"github.com/cloudboss/unobin/pkg/state/local"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	typedcorev1 "k8s.io/client-go/kubernetes/typed/core/v1"
@@ -81,13 +83,13 @@ func run() error {
 	if phase == "destroyed" {
 		return verifyFixtures(ctx, api.CoreV1(), initial, "")
 	}
-	configPath, revision := "config.ub", "initial"
+	planName, revision := "plan.ubp", "initial"
 	var wantAudiences []string
 	if phase == "updated" {
-		configPath, revision = "update/config.ub", "updated"
+		planName, revision = "plan-update.ubp", "updated"
 		wantAudiences = []string{"unobin-test-audience"}
 	}
-	current, err := loadOutputs(ctx, dir, configPath)
+	current, err := loadOutputs(dir, planName)
 	if err != nil {
 		return err
 	}
@@ -117,24 +119,36 @@ func run() error {
 	return nil
 }
 
-func loadOutputs(ctx context.Context, dir, configPath string) (outputs, error) {
-	cmd := exec.CommandContext(ctx, filepath.Join(dir, "authentication-v1"),
-		"output", "-c", configPath, "--format", "json")
-	cmd.Dir = dir
-	body, err := cmd.Output()
+func loadOutputs(dir, planName string) (outputs, error) {
+	body, err := os.ReadFile(filepath.Join(dir, planName))
+	if err != nil {
+		return outputs{}, fmt.Errorf("read factory plan: %w", err)
+	}
+	plan, err := runtime.OpenPlan(body, func(*runtime.StateRef) (encrypt.Encrypter, error) {
+		return encrypters.Noop{}, nil
+	})
+	if err != nil {
+		return outputs{}, fmt.Errorf("open factory plan: %w", err)
+	}
+	store, err := local.NewStore(filepath.Join(dir, ".unobin/state"), plan.Factory.Name,
+		plan.Stack, encrypters.Noop{})
+	if err != nil {
+		return outputs{}, fmt.Errorf("open factory state: %w", err)
+	}
+	snapshot, err := store.Current()
 	if err != nil {
 		return outputs{}, fmt.Errorf("read factory outputs: %w", err)
 	}
-	var result struct{ Outputs outputs }
-	if err := json.Unmarshal(body, &result); err != nil {
+	var result outputs
+	if err := runtime.Decode(&result, snapshot.Outputs); err != nil {
 		return outputs{}, fmt.Errorf("decode factory outputs: %w", err)
 	}
-	for _, id := range []identity{result.Outputs.Fixtures.Account, result.Outputs.Fixtures.Binding} {
+	for _, id := range []identity{result.Fixtures.Account, result.Fixtures.Binding} {
 		if id.Name == "" || id.UID == "" {
 			return outputs{}, fmt.Errorf("missing factory fixture identity")
 		}
 	}
-	return result.Outputs, nil
+	return result, nil
 }
 
 func verifyIssuance(ctx context.Context, current outputs) error {
