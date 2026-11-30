@@ -3,7 +3,6 @@ package object
 import (
 	"bufio"
 	"context"
-	"encoding/json"
 	"fmt"
 	"io"
 	"maps"
@@ -14,7 +13,6 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	metavalidation "k8s.io/apimachinery/pkg/apis/meta/v1/validation"
 	"k8s.io/apimachinery/pkg/runtime/schema"
-	kjson "k8s.io/apimachinery/pkg/util/json"
 	"k8s.io/apimachinery/pkg/util/validation/field"
 	yamlreader "k8s.io/apimachinery/pkg/util/yaml"
 	"sigs.k8s.io/yaml"
@@ -138,24 +136,6 @@ func (r *ObjectResource) deleteTimeout() (time.Duration, error) {
 		return 0, fmt.Errorf("delete-timeout must be a positive Go duration")
 	}
 	return duration, nil
-}
-
-func structuredManifest(manifest any) (*unstructured.Unstructured, error) {
-	if _, ok := manifest.(map[string]any); !ok || manifest == nil {
-		return nil, fmt.Errorf("manifest must be one structured Kubernetes object")
-	}
-	encoded, err := json.Marshal(manifest)
-	if err != nil {
-		return nil, fmt.Errorf("encode Kubernetes manifest: %w", err)
-	}
-	var value map[string]any
-	if err := kjson.Unmarshal(encoded, &value); err != nil {
-		return nil, fmt.Errorf("decode Kubernetes manifest: %w", err)
-	}
-	if value == nil {
-		return nil, fmt.Errorf("manifest must be one structured Kubernetes object")
-	}
-	return &unstructured.Unstructured{Object: value}, nil
 }
 
 func migrateObject(version int, prior runtime.MigrationState) (runtime.MigrationState, error) {
