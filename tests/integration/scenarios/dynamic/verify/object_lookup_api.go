@@ -90,18 +90,24 @@ func checkCustomObjectInfo(ctx context.Context) (result error) {
 	if err != nil {
 		return fmt.Errorf("API check: %w", err)
 	}
-	if !reflect.DeepEqual(&svc.ObjectDataSourceOutput{Object: &live.Object}, output) {
+	if output.Object == nil || output.Object.APIVersion != version || output.Object.Kind != "Widget" ||
+		output.Object.Metadata.Name != "example" ||
+		output.Object.Metadata.Extra["uid"] != string(live.GetUID()) {
 		return fmt.Errorf("unexpected output")
 	}
-	if !reflect.DeepEqual(spec, (*output.Object)["spec"]) {
-		return fmt.Errorf("unexpected (*output.Object)[\"spec\"]")
+	if !reflect.DeepEqual(spec, output.Object.Extra["spec"]) {
+		return fmt.Errorf("unexpected object spec")
 	}
 
 	return nil
 }
 
 func createLookupObject(ctx context.Context, manifest map[string]any) (func() error, error) {
-	resource := svc.ObjectResource{Manifest: manifest, DeleteTimeout: new("20s")}
+	decoded, err := svc.DecodeManifest(manifest)
+	if err != nil {
+		return nil, err
+	}
+	resource := svc.ObjectResource{Manifest: decoded, DeleteTimeout: new("20s")}
 	out, err := resource.Create(ctx, nil)
 	if err != nil {
 		return nil, err

@@ -42,8 +42,16 @@ func TestLibrarySchema(t *testing.T) {
 	view, err := cfg.View(config.LibraryConfiguration())
 	require.NoError(t, err)
 	require.Equal(t, view.SchemaDigest, schema.ConfigurationDigest)
+	manifest := typecheck.TOpenObject([]typecheck.ObjectField{
+		{Name: "apiVersion", Type: typecheck.TString()},
+		{Name: "kind", Type: typecheck.TString()},
+		{Name: "metadata", Type: typecheck.TOpenObject([]typecheck.ObjectField{
+			{Name: "name", Type: typecheck.TString()},
+			{Name: "namespace", Type: typecheck.TString(), Optional: true},
+		})},
+	})
 	require.Equal(t, map[string]typecheck.Type{
-		"manifest":        typecheck.TOpaque(),
+		"manifest":        manifest,
 		"field-manager":   typecheck.TOptional(typecheck.TString()),
 		"force-conflicts": typecheck.TOptional(typecheck.TBoolean()),
 		"delete-timeout":  typecheck.TOptional(typecheck.TString()),
@@ -53,6 +61,17 @@ func TestLibrarySchema(t *testing.T) {
 	require.NotContains(t, schema.Resources["object"].Outputs, "apiVersion")
 	require.ElementsMatch(t, []string{"fields", "values"},
 		schema.Resources["object"].SensitiveOutputs)
+	require.Equal(t, typecheck.TOptional(manifest), schema.DataSources["object"].Outputs["object"])
+	require.Equal(t, typecheck.TOptional(typecheck.TList(manifest)),
+		schema.DataSources["objects"].Outputs["objects"])
+	require.Equal(t, []string{"object"}, schema.DataSources["object"].SensitiveOutputs)
+	require.Equal(t, []string{"objects"}, schema.DataSources["objects"].SensitiveOutputs)
+	require.Equal(t, map[string]typecheck.Type{"value": typecheck.TOpaque()},
+		schema.DataSources["manifest"].Inputs)
+	require.Equal(t, map[string]typecheck.Type{"manifest": manifest},
+		schema.DataSources["manifest"].Outputs)
+	require.Equal(t, []string{"value"}, schema.DataSources["manifest"].SensitiveInputs)
+	require.Equal(t, []string{"manifest"}, schema.DataSources["manifest"].SensitiveOutputs)
 }
 
 func TestObjectManifestComparison(t *testing.T) {
@@ -106,8 +125,23 @@ func TestObjectManifestComparison(t *testing.T) {
 			} else {
 				changed[key] = "other"
 			}
-			receiver.Manifest = changed
+			require.NoError(t, runtime.Decode(receiver, map[string]any{"manifest": changed}))
 			require.Contains(t, call(), "manifest")
 		})
+	}
+}
+
+func TestObjectManifestInputTypes(t *testing.T) {
+	reg := Library().Resources["object"]
+	for _, value := range []any{
+		"apiVersion: v1\nkind: ConfigMap", true, 1, []any{},
+		map[string]any{"apiVersion": 1},
+		map[string]any{"kind": true},
+		map[string]any{"metadata": "example"},
+		map[string]any{"metadata": map[string]any{"name": 1}},
+		map[string]any{"metadata": map[string]any{"namespace": true}},
+	} {
+		require.Error(t, runtime.Decode(reg.NewReceiver(), map[string]any{"manifest": value}),
+			"%#v", value)
 	}
 }

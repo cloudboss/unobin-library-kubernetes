@@ -17,17 +17,20 @@ import (
 	"github.com/cloudboss/unobin-library-kubernetes/config"
 )
 
-func manifest() map[string]any {
-	return map[string]any{
-		"apiVersion": "v1", "kind": "ConfigMap",
-		"metadata": map[string]any{"name": "example"},
-		"data":     map[string]any{"value": "first"},
+func manifest() Manifest {
+	return Manifest{
+		APIVersion: "v1", Kind: "ConfigMap", Metadata: ManifestMetadata{Name: "example"},
+		Extra: map[string]any{"data": map[string]any{"value": "first"}},
 	}
 }
 
 func changeManifest(t *testing.T, r *ObjectResource, change func(map[string]any)) {
 	t.Helper()
-	change(r.Manifest.(map[string]any))
+	obj, err := r.Manifest.object()
+	require.NoError(t, err)
+	change(obj.Object)
+	r.Manifest, err = DecodeManifest(obj.Object)
+	require.NoError(t, err)
 }
 
 func testAPI(t *testing.T, handle http.HandlerFunc) *config.Configuration {
@@ -118,7 +121,7 @@ func TestObjectLifecycle(t *testing.T) {
 	updated, err := r.Update(t.Context(), c, p)
 	require.NoError(t, err)
 	require.Equal(t, map[string]any{`["f:data","f:value"]`: "updated"}, updated.Values)
-	require.Equal(t, map[string]any{"name": "example"}, r.Manifest.(map[string]any)["metadata"])
+	require.Equal(t, ManifestMetadata{Name: "example"}, r.Manifest.Metadata)
 	stored.SetUID("replacement-uid")
 	_, err = r.Read(t.Context(), c, p)
 	require.ErrorContains(t, err, "UID")
@@ -134,7 +137,7 @@ func TestObjectValidation(t *testing.T) {
 		name   string
 		change func(*ObjectResource)
 	}{
-		{name: "empty", change: func(r *ObjectResource) { r.Manifest = "" }},
+		{name: "empty", change: func(r *ObjectResource) { r.Manifest = Manifest{} }},
 		{name: "kind", change: func(r *ObjectResource) {
 			changeManifest(t, r, func(m map[string]any) { delete(m, "kind") })
 		}},
@@ -151,17 +154,6 @@ func TestObjectValidation(t *testing.T) {
 		}},
 		{name: "manager", change: func(r *ObjectResource) { r.FieldManager = new("") }},
 		{name: "timeout", change: func(r *ObjectResource) { r.DeleteTimeout = new("0s") }},
-		{name: "multiple documents", change: func(r *ObjectResource) {
-			r.Manifest = "apiVersion: v1\n---\nkind: Pod"
-		}},
-		{name: "duplicate keys", change: func(r *ObjectResource) {
-			r.Manifest = "apiVersion: v1\nkind: ConfigMap\nkind: Pod\nmetadata:\n  name: example\n"
-		}},
-		{name: "namespace type", change: func(r *ObjectResource) {
-			changeManifest(t, r, func(m map[string]any) {
-				m["metadata"].(map[string]any)["namespace"] = true
-			})
-		}},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			r := &ObjectResource{Manifest: manifest()}

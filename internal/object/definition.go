@@ -23,6 +23,7 @@ import (
 func (r *ObjectResource) ResourceDefinition() runtime.ResourceDefinition[
 	ObjectResource, *ObjectResourceOutput, *config.Configuration,
 ] {
+	manifest := runtime.InputField(func(r *ObjectResource) *Manifest { return &r.Manifest })
 	return runtime.ResourceDefinition[ObjectResource, *ObjectResourceOutput, *config.Configuration]{
 		SchemaVersion: 2,
 		Migrate:       migrateObject,
@@ -36,7 +37,15 @@ func (r *ObjectResource) ResourceDefinition() runtime.ResourceDefinition[
 			}
 			return output.Server + "/" + output.UID, nil
 		},
+		Equality: []runtime.InputEqualityRule[ObjectResource]{
+			runtime.EqualBy(manifest, equalManifests),
+		},
 		Replace: runtime.Replacement[ObjectResource, *ObjectResourceOutput, *config.Configuration]{
+			Rules: []runtime.ReplacementRule[ObjectResource]{
+				runtime.ReplaceWhen(manifest, func(before, after Manifest) bool {
+					return manifestIdentity(before) != manifestIdentity(after)
+				}),
+			},
 			Fields: []runtime.AnyInputField[ObjectResource]{
 				runtime.InputField(func(r *ObjectResource) **string { return &r.FieldManager }),
 			},
@@ -54,16 +63,16 @@ func (r *ObjectResource) ResourceDefinition() runtime.ResourceDefinition[
 	}
 }
 
-func manifestIdentity(manifest any) [4]string {
-	obj, err := structuredManifest(manifest)
-	if err != nil {
-		return [4]string{}
+func manifestIdentity(manifest Manifest) [4]string {
+	namespace := ""
+	if manifest.Metadata.Namespace != nil {
+		namespace = *manifest.Metadata.Namespace
 	}
-	return [4]string{obj.GetAPIVersion(), obj.GetKind(), obj.GetNamespace(), obj.GetName()}
+	return [4]string{manifest.APIVersion, manifest.Kind, namespace, manifest.Metadata.Name}
 }
 
 func (r *ObjectResource) object() (*unstructured.Unstructured, error) {
-	obj, err := structuredManifest(r.Manifest)
+	obj, err := r.Manifest.object()
 	if err != nil {
 		return nil, err
 	}
@@ -152,7 +161,11 @@ func migrateObject(version int, prior runtime.MigrationState) (runtime.Migration
 	if err != nil {
 		return runtime.MigrationState{}, fmt.Errorf("migrate object manifest: %w", err)
 	}
-	if _, err := (&ObjectResource{Manifest: obj.Object}).object(); err != nil {
+	manifest, err := DecodeManifest(obj.Object)
+	if err != nil {
+		return runtime.MigrationState{}, fmt.Errorf("migrate object manifest: %w", err)
+	}
+	if _, err := (&ObjectResource{Manifest: manifest}).object(); err != nil {
 		return runtime.MigrationState{}, fmt.Errorf("migrate object manifest: %w", err)
 	}
 	inputs := maps.Clone(prior.Inputs)

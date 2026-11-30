@@ -136,6 +136,10 @@ func checkCompiledObjectsOnKubernetes(ctx context.Context) (result error) {
 	if err != nil {
 		return err
 	}
+	if !reflect.DeepEqual(snapshot.Outputs["selected-names"], []any{"edge-second"}) ||
+		!reflect.DeepEqual(snapshot.Outputs["custom-kinds"], []any{"Mouse"}) {
+		return fmt.Errorf("compiled objects lookup lost typed fields")
+	}
 	for name, items := range map[string][]any{
 		"selected": {second.Object}, "limited": {first.Object}, "empty": {}, "custom": {mouse.Object},
 	} {

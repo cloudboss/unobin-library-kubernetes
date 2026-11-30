@@ -57,7 +57,7 @@ func TestObjectsDiscoveryAndScope(t *testing.T) {
 			original := *c
 			out, err := readObjects(t, c, tc.version, tc.kind, tc.options)
 			require.NoError(t, err)
-			require.Equal(t, &ObjectsDataSourceOutput{Objects: &items}, out)
+			requireManifests(t, items, out.Objects)
 			require.Equal(t, original, *c)
 			require.Equal(t, "configured", *c.Namespace)
 			requireLookupCalls(t, calls(), "GET "+tc.path)
@@ -98,7 +98,7 @@ func TestObjectsListOptions(t *testing.T) {
 			})
 			out, err := readObjects(t, c, "v1", "ConfigMap", tc.options)
 			require.NoError(t, err)
-			require.Equal(t, &ObjectsDataSourceOutput{Objects: &items}, out)
+			requireManifests(t, items, out.Objects)
 			path := configMapsPath
 			if len(tc.want) != 0 {
 				path += "?" + tc.want.Encode()
@@ -157,7 +157,7 @@ func TestObjectsPreservesFirstPage(t *testing.T) {
 					"metadata": zebra["metadata"], "spec": zebra["spec"], "status": zebra["status"],
 				}
 			}
-			require.Equal(t, &ObjectsDataSourceOutput{Objects: &want}, out)
+			requireManifests(t, want, out.Objects)
 			requireLookupCalls(t, calls(), "GET "+micePath+tc.query)
 		})
 	}
@@ -254,7 +254,7 @@ func TestObjectsDiscoveryFailures(t *testing.T) {
 			var wantCalls []string
 			if tc.wantError == "" {
 				require.NoError(t, err)
-				require.Equal(t, &ObjectsDataSourceOutput{Objects: &items}, out)
+				requireManifests(t, items, out.Objects)
 				wantCalls = []string{"GET " + micePath}
 			} else {
 				require.ErrorContains(t, err, tc.wantError)

@@ -11,15 +11,12 @@ func Library() *runtime.Library {
 	env := runtime.MakeResource[
 		svc.EnvResource, *svc.EnvResourceOutput, *config.Configuration,
 	]((&svc.EnvResource{}).ResourceDefinition())
-	object := runtime.MakeResource[
-		svc.ObjectResource, *svc.ObjectResourceOutput, *config.Configuration,
-	]((&svc.ObjectResource{}).ResourceDefinition())
 	return &runtime.Library{
 		Name:        "kubernetes-dynamic",
 		Description: "Kubernetes objects for Unobin.",
 		Compatibility: runtime.LibraryCompatibility{
 			RequiredAPI:            "1.2",
-			SuggestedUnobinVersion: "v0.14.0-a.1",
+			SuggestedUnobinVersion: "v0.14.0-a.4",
 		},
 		Configuration: config.LibraryConfiguration(),
 		Actions: map[string]runtime.ActionRegistration{
@@ -28,6 +25,9 @@ func Library() *runtime.Library {
 			](),
 		},
 		DataSources: map[string]runtime.DataSourceRegistration{
+			"manifest": runtime.MakeDataSource[
+				svc.ManifestDataSource, *svc.ManifestDataSourceOutput, *config.Configuration,
+			](),
 			"api-resources": runtime.MakeDataSource[
 				svc.APIResourcesDataSource, *svc.APIResourcesDataSourceOutput, *config.Configuration,
 			](),
@@ -47,8 +47,9 @@ func Library() *runtime.Library {
 			"labels": runtime.MakeResource[
 				svc.LabelsResource, *svc.LabelsResourceOutput, *config.Configuration,
 			]((&svc.LabelsResource{}).ResourceDefinition()),
-			"object": svc.ObjectRegistration[svc.ObjectResource, *svc.ObjectResourceOutput](
-				object, object.Read, object.KnownReplacementReasons),
+			"object": runtime.MakeResource[
+				svc.ObjectResource, *svc.ObjectResourceOutput, *config.Configuration,
+			]((&svc.ObjectResource{}).ResourceDefinition()),
 		},
 	}
 }

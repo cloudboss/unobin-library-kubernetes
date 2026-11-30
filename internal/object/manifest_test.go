@@ -11,10 +11,12 @@ import (
 
 func TestStructuredManifest(t *testing.T) {
 	for _, value := range []any{nil, "{}", true, 42, []any{}, map[string]any(nil)} {
-		_, err := (&ObjectResource{Manifest: value}).object()
+		_, err := structuredManifest(value)
 		require.Error(t, err, "%#v", value)
 	}
-	input := manifest()
+	fixture, err := manifest().object()
+	require.NoError(t, err)
+	input := fixture.Object
 	input["spec"] = map[string]any{
 		"serial": int64(9007199254740993), "replicas": float64(2),
 		"nested": []any{true, nil, "text", json.Number("3.5")},
@@ -48,7 +50,9 @@ func TestObjectMigration(t *testing.T) {
 		require.Equal(t, text, prior.Inputs["manifest"])
 		require.Equal(t, "custom", migrated.Inputs["field-manager"])
 		require.Equal(t, prior.Outputs, migrated.Outputs)
-		obj, err := (&ObjectResource{Manifest: migrated.Inputs["manifest"]}).object()
+		var resource ObjectResource
+		require.NoError(t, runtime.Decode(&resource, migrated.Inputs))
+		obj, err := resource.object()
 		require.NoError(t, err)
 		require.Equal(t, "example", obj.GetName())
 	}

@@ -32,4 +32,12 @@ factory: {
       namespace:   input.namespace
     }
   }
+  outputs: {
+    selected-names: {
+      value: [ for object in data-source.selected.objects ?? [] : object.metadata.name ]
+    }
+    custom-kinds: {
+      value: [ for object in data-source.custom.objects ?? [] : object.kind ]
+    }
+  }
 }

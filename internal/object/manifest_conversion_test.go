@@ -6,6 +6,26 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func requireManifest(t *testing.T, want map[string]any, got *Manifest) {
+	t.Helper()
+	require.NotNil(t, got)
+	obj, err := got.object()
+	require.NoError(t, err)
+	require.Equal(t, want, obj.Object)
+}
+
+func requireManifests(t *testing.T, want []map[string]any, got *[]Manifest) {
+	t.Helper()
+	require.NotNil(t, got)
+	objects := make([]map[string]any, 0, len(*got))
+	for _, manifest := range *got {
+		obj, err := manifest.object()
+		require.NoError(t, err)
+		objects = append(objects, obj.Object)
+	}
+	require.Equal(t, want, objects)
+}
+
 func TestManifestConversion(t *testing.T) {
 	input := map[string]any{
 		"apiVersion": "example.test/v1", "kind": "Widget",

@@ -23,7 +23,7 @@ type ObjectLookupMetadata struct {
 }
 
 type ObjectDataSourceOutput struct {
-	Object *map[string]any `ub:",sensitive"`
+	Object *Manifest `ub:",sensitive"`
 }
 
 func (d ObjectDataSource) Constraints() []constraint.Constraint {
@@ -51,5 +51,9 @@ func (d *ObjectDataSource) Read(
 	if err != nil {
 		return nil, fmt.Errorf("get Kubernetes %s %s: %w", d.Kind, d.Metadata.Name, err)
 	}
-	return &ObjectDataSourceOutput{Object: &obj.Object}, nil
+	manifest, err := DecodeManifest(obj.Object)
+	if err != nil {
+		return nil, err
+	}
+	return &ObjectDataSourceOutput{Object: &manifest}, nil
 }

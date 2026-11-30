@@ -21,6 +21,28 @@ factory: {
     updated: { type: boolean, default: false }
   }
   locals: {
+    parsed-manifest: {
+      apiVersion: 'v1'
+      kind:       'ConfigMap'
+      metadata: {
+        name:      'unobin-it-parsed-one'
+        namespace: 'default'
+        labels:    { 'example.com/open': 'retained' }
+      }
+      data: { value: input.value }
+    }
+    yaml-documents: @core.join(
+      [
+        @core.to-yaml(local.parsed-manifest),
+        @core.to-yaml({
+          apiVersion: 'v1'
+          kind:       'ConfigMap'
+          metadata:   { name: 'unobin-it-parsed-two', namespace: 'default' }
+          data:       { value: input.value }
+        }),
+      ],
+      '\n---\n',
+    )
     deployment-name:  'unobin-it-dynamic-env'
     replacement-name: 'unobin-it-dynamic-env-next'
     cron-name:        'unobin-it-dynamic-env-cron'
@@ -51,6 +73,10 @@ factory: {
     }
   }
   resources: {
+    parsed: dynamic.object {
+      @for-each: data-source.documents
+      manifest: @each.value.manifest
+    }
     open-object: dynamic.object {
       manifest: input.manifest
     }
@@ -183,6 +209,18 @@ factory: {
     }
   }
   data-sources: {
+    json-manifest: dynamic.manifest {
+      value: @core.from-json(@core.to-json(local.parsed-manifest))
+    }
+    yaml-manifest: dynamic.manifest {
+      value: @core.from-yaml(@core.to-yaml(local.parsed-manifest))
+    }
+    documents: dynamic.manifest {
+      @for-each: {
+        for i, value in @core.from-yaml-all(local.yaml-documents): @core.to-string(i) => value
+      }
+      value: @each.value
+    }
     config-map: dynamic.object {
       api-version: 'v1'
       kind:        'ConfigMap'
@@ -200,7 +238,13 @@ factory: {
     }
   }
   outputs: {
-    requested-name: { value: input.manifest.metadata.name }
+    json-manifest: { value: data-source.json-manifest.manifest }
+    yaml-manifest: { value: data-source.yaml-manifest.manifest }
+    parsed-names: {
+      value: { for key, item in resource.parsed : key => item.name }
+    }
+    requested-name: { value: resource.open-object.manifest.metadata.name }
+    lookup-name:    { value: data-source.config-map.object?.metadata.name }
     config-map:     { value: data-source.config-map.object }
     namespace:      { value: data-source.namespace.object }
     absent:         { value: data-source.absent.object }

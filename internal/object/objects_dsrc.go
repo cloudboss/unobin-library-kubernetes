@@ -25,7 +25,7 @@ type ObjectsDataSource struct {
 }
 
 type ObjectsDataSourceOutput struct {
-	Objects *[]map[string]any `ub:",sensitive"`
+	Objects *[]Manifest `ub:",sensitive"`
 }
 
 func (d ObjectsDataSource) Constraints() []constraint.Constraint {
@@ -86,9 +86,13 @@ func (d *ObjectsDataSource) Read(
 	if err != nil {
 		return nil, fmt.Errorf("list Kubernetes %s: %w", d.Kind, err)
 	}
-	items := make([]map[string]any, 0, len(page.Items))
+	items := make([]Manifest, 0, len(page.Items))
 	for _, item := range page.Items {
-		items = append(items, item.Object)
+		manifest, err := DecodeManifest(item.Object)
+		if err != nil {
+			return nil, err
+		}
+		items = append(items, manifest)
 	}
 	return &ObjectsDataSourceOutput{Objects: &items}, nil
 }

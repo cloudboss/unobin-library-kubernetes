@@ -47,22 +47,22 @@ func objectAPI(ctx context.Context) (dynamic.ResourceInterface, string, error) {
 }
 
 func configMap(ctx context.Context) (*svc.ObjectResource, error) {
-	manifest := map[string]any{
-		"apiVersion": "v1", "kind": "ConfigMap",
-		"metadata": map[string]any{"name": "unobin-object-" + strings.ToLower(rand.Text()[:10])},
-		"data":     map[string]any{"value": "first", "removed": "initial"},
+	manifest := svc.Manifest{
+		APIVersion: "v1", Kind: "ConfigMap",
+		Metadata: svc.ManifestMetadata{Name: "unobin-object-" + strings.ToLower(rand.Text()[:10])},
+		Extra:    map[string]any{"data": map[string]any{"value": "first", "removed": "initial"}},
 	}
 	return &svc.ObjectResource{Manifest: manifest, DeleteTimeout: new("5s")}, nil
 }
 
-func editManifest(
-	ctx context.Context, r *svc.ObjectResource, change func(map[string]any),
-) (result error) {
-	manifest := (&unstructured.Unstructured{Object: r.Manifest.(map[string]any)}).DeepCopy().Object
-	change(manifest)
+func editManifest(r *svc.ObjectResource, change func(*svc.Manifest)) {
+	manifest := r.Manifest
+	manifest.Extra = (&unstructured.Unstructured{Object: manifest.Extra}).DeepCopy().Object
+	manifest.Metadata.Extra = (&unstructured.Unstructured{
+		Object: manifest.Metadata.Extra,
+	}).DeepCopy().Object
+	change(&manifest)
 	r.Manifest = manifest
-
-	return nil
 }
 
 func checkObjectLifecycle(ctx context.Context) (result error) {
@@ -112,11 +112,9 @@ func checkObjectLifecycle(ctx context.Context) (result error) {
 	if !reflect.DeepEqual(created, read) {
 		return fmt.Errorf("unexpected read")
 	}
-	if err := editManifest(ctx, r, func(m map[string]any) {
-		m["data"] = map[string]any{"value": "updated"}
-	}); err != nil {
-		return err
-	}
+	editManifest(r, func(m *svc.Manifest) {
+		m.Extra["data"] = map[string]any{"value": "updated"}
+	})
 	updated, err := r.Update(ctx, nil, p)
 	if err != nil {
 		return fmt.Errorf("API check: %w", err)
@@ -192,7 +190,10 @@ func checkReplacementUIDProtection(ctx context.Context) (result error) {
 	if err := r.Delete(ctx, nil, p); err != nil {
 		return fmt.Errorf("API check: %w", err)
 	}
-	replacement := (&unstructured.Unstructured{Object: r.Manifest.(map[string]any)}).DeepCopy()
+	replacement := (&unstructured.Unstructured{Object: r.Manifest.Extra}).DeepCopy()
+	replacement.SetAPIVersion(r.Manifest.APIVersion)
+	replacement.SetKind(r.Manifest.Kind)
+	replacement.SetName(r.Manifest.Metadata.Name)
 	replacement, err = api.Create(ctx, replacement, metav1.CreateOptions{})
 	if err != nil {
 		return fmt.Errorf("API check: %w", err)
@@ -217,11 +218,9 @@ func checkReplacementUIDProtection(ctx context.Context) (result error) {
 		return fmt.Errorf("expected error containing %q, got %v", "UID changed", err)
 	}
 	r.ForceConflicts = new(true)
-	if err := editManifest(ctx, r, func(m map[string]any) {
-		m["data"] = map[string]any{"value": "must-not-be-applied"}
-	}); err != nil {
-		return err
-	}
+	editManifest(r, func(m *svc.Manifest) {
+		m.Extra["data"] = map[string]any{"value": "must-not-be-applied"}
+	})
 	_, err = r.Update(ctx, nil, p)
 	if err == nil {
 		return fmt.Errorf("expected an error")
@@ -273,11 +272,9 @@ func checkDeletionWaitsForFinalizers(ctx context.Context) (result error) {
 	if err != nil {
 		return err
 	}
-	if err := editManifest(ctx, r, func(m map[string]any) {
-		m["metadata"].(map[string]any)["finalizers"] = []any{"unobin.cloudboss.io/test"}
-	}); err != nil {
-		return err
-	}
+	editManifest(r, func(m *svc.Manifest) {
+		m.Metadata.Extra = map[string]any{"finalizers": []any{"unobin.cloudboss.io/test"}}
+	})
 	created, err := r.Create(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("API check: %w", err)

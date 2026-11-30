@@ -118,7 +118,11 @@ func verifyCustomWaits(ctx context.Context, api dynamic.Interface) (result error
 		return err
 	}
 
-	resource := &svc.ObjectResource{Manifest: decoded}
+	typed, err := svc.DecodeManifest(decoded)
+	if err != nil {
+		return err
+	}
+	resource := &svc.ObjectResource{Manifest: typed}
 	definition, err := resource.Create(ctx, nil)
 	if err != nil {
 		return err

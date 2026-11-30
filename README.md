@@ -164,10 +164,13 @@ factory: {
 ```
 
 `manifest` accepts one structured object with `apiVersion`, `kind`, and
-`metadata.name`. The input is sensitive and has type `opaque`; JSON and YAML
-strings, lists, scalars, and null are rejected. Namespaced objects use
-`metadata.namespace`, or the configured
-namespace when it is absent. Cluster-scoped objects must omit the namespace.
+`metadata.name`. It is an open object with typed `apiVersion`, `kind`,
+`metadata.name`, and optional `metadata.namespace` fields. Other fields retain
+their native Kubernetes names and values. The complete input is sensitive.
+JSON and YAML strings, lists, scalars, and null are rejected. Server-side apply
+requires an explicit name; `metadata.generateName` is not supported. Namespaced
+objects use `metadata.namespace`, or the configured namespace when it is absent.
+Cluster-scoped objects must omit the namespace.
 CRDs must be established and discoverable before their custom objects are applied.
 
 The resource uses server-side apply. `field-manager` defaults to `unobin`, and
@@ -190,10 +193,52 @@ and other managers' fields are excluded. The saved selection also detects change
 when another manager takes ownership of a field. The manifest input is sensitive too;
 configure Unobin state encryption for manifests that contain secrets.
 
-Existing factories must pass object values directly: remove `@core.to-json(...)`
-from manifests built as objects and decode external text before use. Resource
-schema version 2 migrates saved JSON or YAML manifest inputs to objects without
-changing saved outputs. Regenerate saved plans after updating factory source.
+The `dynamic.object` and `dynamic.objects` data sources return the same open
+object contract. Declared fields can be selected, for example
+`data-source.settings.object?.metadata.name`. Arbitrary fields such as `spec`
+are preserved but cannot be selected through this contract.
+
+For external JSON or YAML, pass the decoded value through `dynamic.manifest`.
+It converts an opaque value to the open manifest contract without contacting
+Kubernetes. Its input and output are sensitive.
+
+```ub
+data-sources: {
+  document: kubernetes.manifest {
+    value: @core.from-yaml(input.manifest-yaml)
+  }
+}
+resources: {
+  settings: kubernetes.object {
+    manifest: data-source.document.manifest
+  }
+}
+```
+
+Use `@core.from-json` for JSON. For multiple YAML documents, convert
+`@core.from-yaml-all` to a map and use one converter and resource per document:
+
+```ub
+data-sources: {
+  documents: kubernetes.manifest {
+    @for-each: {
+      for i, value in @core.from-yaml-all(input.manifests-yaml): @core.to-string(i) => value
+    }
+    value: @each.value
+  }
+}
+resources: {
+  objects: kubernetes.object {
+    @for-each: data-source.documents
+    manifest: @each.value.manifest
+  }
+}
+```
+
+Factories that pass structured objects directly keep the same syntax. Resource
+schema version 2 still reads saved structured inputs and migrates saved JSON or
+YAML manifest strings without changing saved outputs. Rebuild factories and
+regenerate saved plans after upgrading.
 
 ## Development
 

@@ -37,8 +37,12 @@ func checkCustomObject(ctx context.Context) (result error) {
 		return err
 	}
 
+	crdManifest, err := svc.DecodeManifest(decoded)
+	if err != nil {
+		return err
+	}
 	crd := &svc.ObjectResource{
-		Manifest: decoded, DeleteTimeout: new("10s"),
+		Manifest: crdManifest, DeleteTimeout: new("10s"),
 	}
 	definition, err := crd.Create(ctx, nil)
 	if err != nil {
@@ -90,12 +94,12 @@ func checkCustomObject(ctx context.Context) (result error) {
 	if err != nil {
 		return fmt.Errorf("API check: %w", err)
 	}
-	instance := map[string]any{
-		"apiVersion": group + "/v1", "kind": "Widget",
-		"metadata": map[string]any{"name": "example"},
-		"spec": map[string]any{"value": "first", "members": []any{
+	instance := svc.Manifest{
+		APIVersion: group + "/v1", Kind: "Widget",
+		Metadata: svc.ManifestMetadata{Name: "example"},
+		Extra: map[string]any{"spec": map[string]any{"value": "first", "members": []any{
 			map[string]any{"name": "app", "value": "managed"},
-		}},
+		}}},
 	}
 	r := &svc.ObjectResource{Manifest: instance, DeleteTimeout: new("5s")}
 	created, err := r.Create(ctx, nil)
@@ -157,11 +161,9 @@ func checkCustomObject(ctx context.Context) (result error) {
 	if !reflect.DeepEqual(created, read) {
 		return fmt.Errorf("unexpected read")
 	}
-	if err := editManifest(ctx, r, func(m map[string]any) {
-		m["spec"].(map[string]any)["value"] = "updated"
-	}); err != nil {
-		return err
-	}
+	editManifest(r, func(m *svc.Manifest) {
+		m.Extra["spec"].(map[string]any)["value"] = "updated"
+	})
 	updated, err := r.Update(ctx, nil, p)
 	if err != nil {
 		return fmt.Errorf("API check: %w", err)

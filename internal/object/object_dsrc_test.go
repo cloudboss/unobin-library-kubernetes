@@ -67,7 +67,7 @@ func TestObjectInfoDiscoveryAndScope(t *testing.T) {
 			}}
 			out, err := d.Read(t.Context(), c)
 			require.NoError(t, err)
-			require.Equal(t, &ObjectDataSourceOutput{Object: &observed}, out)
+			requireManifest(t, observed, out.Object)
 			require.Equal(t, original, *c)
 			require.Equal(t, "configured", *c.Namespace)
 			requireLookupCalls(t, calls(), "GET "+tc.path)
@@ -90,7 +90,8 @@ func TestObjectInfoFailuresAndAbsence(t *testing.T) {
 		{name: "absent", kind: "ConfigMap", wantCalls: []string{"GET " + target},
 			status: apierrors.NewNotFound(schema.GroupResource{Resource: "configmaps"}, "example")},
 		{name: "empty members", kind: "ConfigMap", wantCalls: []string{"GET " + target},
-			response: map[string]any{"apiVersion": "v1", "kind": "ConfigMap", "data": map[string]any{}}},
+			response: map[string]any{"apiVersion": "v1", "kind": "ConfigMap",
+				"metadata": map[string]any{"name": "example"}, "data": map[string]any{}}},
 		{name: "forbidden", kind: "ConfigMap", wantCalls: []string{"GET " + target},
 			status:    apierrors.NewForbidden(schema.GroupResource{Resource: "configmaps"}, "example", nil),
 			wantError: "get Kubernetes ConfigMap example", checkError: apierrors.IsForbidden},
@@ -125,11 +126,11 @@ func TestObjectInfoFailuresAndAbsence(t *testing.T) {
 				}
 			} else {
 				require.NoError(t, err)
-				want := &ObjectDataSourceOutput{}
 				if tc.response != nil {
-					want.Object = &tc.response
+					requireManifest(t, tc.response, out.Object)
+				} else {
+					require.Equal(t, &ObjectDataSourceOutput{}, out)
 				}
-				require.Equal(t, want, out)
 			}
 			if tc.configError {
 				require.Empty(t, calls())
@@ -171,7 +172,7 @@ func TestObjectInfoDiscoveryFailure(t *testing.T) {
 			out, err := d.Read(t.Context(), c)
 			if tc.succeeds {
 				require.NoError(t, err)
-				require.Equal(t, &ObjectDataSourceOutput{Object: &observed}, out)
+				requireManifest(t, observed, out.Object)
 				requireLookupCalls(t, calls(), "GET "+widgetPath)
 				return
 			}

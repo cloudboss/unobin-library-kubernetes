@@ -84,10 +84,15 @@ documentation comments next to the implementation.
 
 ## Dynamic objects
 
-The [dynamic library](reference/dynamic/index.md) accepts a structured manifest
+The [dynamic library](reference/dynamic/index.md) accepts an open manifest object
 for a built-in or custom Kubernetes object. It uses server-side apply with field
 ownership, conflict controls, and UID protection. CRDs must be established and
 discoverable before their custom objects are applied.
+
+The manifest contract provides typed identity fields and preserves other
+Kubernetes fields. Use the [manifest data source](reference/dynamic/data-sources/manifest.md)
+to convert values from `@core.from-json`, `@core.from-yaml`, or
+`@core.from-yaml-all` to this contract.
 
 Use the [object reference](reference/dynamic/resources/object.md) for its schema
 and lifecycle controls. See [architecture](architecture.md) for implementation

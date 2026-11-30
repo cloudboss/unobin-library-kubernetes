@@ -141,7 +141,11 @@ func verifyChangingDiscovery(ctx context.Context, dir string) (result error) {
 		return err
 	}
 
-	resource := &svc.ObjectResource{Manifest: decoded}
+	typed, err := svc.DecodeManifest(decoded)
+	if err != nil {
+		return err
+	}
+	resource := &svc.ObjectResource{Manifest: typed}
 	created, err := resource.Create(ctx, nil)
 	if err != nil {
 		return err
