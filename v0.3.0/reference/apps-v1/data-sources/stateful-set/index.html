@@ -1,0 +1,5390 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://cloudboss.co/docs/unobin-library-kubernetes/v0.3.0/reference/apps-v1/data-sources/stateful-set/">
+      
+      
+        <link rel="prev" href="../deployment/">
+      
+      
+        <link rel="next" href="../../actions/rollout-restart/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../assets/logo.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>stateful-set - unobin Kubernetes library</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Cantarell:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Cantarell";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+    
+  
+  
+  
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-MZGMN4NWS2"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag("js", new Date());
+      gtag("config", "G-MZGMN4NWS2");
+    </script>
+  
+  <style>/* The cloudboss look: cloudboss.co palette and typography over Material. */
+
+:root {
+  --md-text-font: "Cantarell";
+  --md-code-font: "SFMono-Regular", "Consolas", "Liberation Mono", "Menlo";
+}
+
+[data-md-color-scheme="default"] {
+  --md-default-fg-color: #1a1a1a;
+  --md-default-fg-color--light: #555555;
+  --md-default-fg-color--lighter: #888888;
+  --md-default-fg-color--lightest: #ebebeb;
+  --md-default-bg-color: #ffffff;
+  --md-typeset-color: #1a1a1a;
+
+  /* White header with dark text, like cloudboss.co. */
+  --md-primary-fg-color: #ffffff;
+  --md-primary-fg-color--light: #ffffff;
+  --md-primary-fg-color--dark: #f5f5f5;
+  --md-primary-bg-color: #1a1a1a;
+  --md-primary-bg-color--light: #555555;
+
+  /* The one accent: cloudboss link blue. */
+  --md-accent-fg-color: #2a7ab5;
+  --md-typeset-a-color: #2a7ab5;
+
+  --md-code-bg-color: #f5f5f5;
+  --md-code-fg-color: #1a1a1a;
+}
+
+.md-header {
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+  box-shadow: none;
+}
+
+/* A bit larger than Material's default 1.2rem logo. */
+.md-header__button.md-logo img,
+.md-header__button.md-logo svg {
+  height: 1.8rem;
+  width: auto;
+}
+
+.md-typeset {
+  line-height: 1.6;
+}
+
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3 {
+  letter-spacing: -0.01em;
+  font-weight: 700;
+}
+
+.md-typeset h2 {
+  margin-top: 1.8em;
+  padding-bottom: 0.2em;
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+}
+
+.md-typeset pre > code {
+  border-radius: 9px;
+}
+
+.md-nav__link--active,
+.md-nav__item .md-nav__link--active {
+  font-weight: 700;
+}
+
+/* Admonitions styled like the cloudboss mockup callout: a soft-tinted box with a
+   left accent bar and an uppercase title, no icon and no tinted title bar. Each type
+   sets --cb-admon to its own color; the box, bar, and title all read from it. */
+.md-typeset .admonition,
+.md-typeset details {
+  --cb-admon: var(--md-accent-fg-color);
+  margin: 1.5em 0;
+  padding: 0;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-left: 4px solid var(--cb-admon);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--cb-admon) 9%, #ffffff);
+  box-shadow: none;
+  font-size: 0.8rem;
+}
+
+/* Informational types all share one blue. */
+.md-typeset .note,
+.md-typeset .info,
+.md-typeset .todo,
+.md-typeset .abstract,
+.md-typeset .summary,
+.md-typeset .tldr,
+.md-typeset .tip,
+.md-typeset .hint,
+.md-typeset .important,
+.md-typeset .success,
+.md-typeset .check,
+.md-typeset .done,
+.md-typeset .question,
+.md-typeset .help,
+.md-typeset .faq {
+  --cb-admon: #2a7ab5;
+}
+
+.md-typeset .warning,
+.md-typeset .caution,
+.md-typeset .attention {
+  --cb-admon: #b8730a;
+}
+
+.md-typeset .danger,
+.md-typeset .error,
+.md-typeset .failure,
+.md-typeset .fail,
+.md-typeset .missing,
+.md-typeset .bug {
+  --cb-admon: #c0392b;
+}
+
+.md-typeset .example {
+  --cb-admon: #6a5acd;
+}
+
+.md-typeset .quote,
+.md-typeset .cite {
+  --cb-admon: #6b7280;
+}
+
+.md-typeset .admonition-title {
+  margin: 0;
+  padding: 0.65rem 0.85rem 0;
+  background: transparent;
+  border: 0;
+  color: var(--cb-admon);
+  font-weight: 700;
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.md-typeset .admonition-title::before {
+  display: none;
+}
+
+.md-typeset .admonition > :not(.admonition-title) {
+  margin: 0;
+  padding: 0.2rem 0.85rem 0;
+}
+
+.md-typeset .admonition > :last-child {
+  padding-bottom: 0.7rem;
+}</style>
+  
+    <style>:root {
+  --md-grid-width: 88rem;
+  --ub-reference-font-size: 0.78rem;
+  --ub-reference-small-font-size: 0.72rem;
+  --ub-reference-field-name-font-size: 0.86rem;
+}
+
+.md-grid {
+  max-width: var(--md-grid-width);
+}
+
+.md-typeset :not(pre) > code {
+  background-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  color: inherit;
+  font-size: 0.9em;
+  padding: 0;
+}
+
+.md-typeset table:not([class]),
+.md-typeset .ub-fields,
+.md-typeset .ub-constraints {
+  font-size: var(--ub-reference-font-size);
+}
+
+.md-typeset table:not([class]) th:first-child,
+.md-typeset table:not([class]) td:first-child,
+.md-typeset table:not([class]) td:first-child code {
+  white-space: nowrap;
+}
+
+.md-typeset > p,
+.md-typeset > ul,
+.md-typeset > ol {
+  max-width: 48rem;
+}
+
+.md-typeset .ub-field {
+  border-top: 0.05rem solid var(--md-default-fg-color--lightest);
+  padding: 0.55rem 0;
+}
+
+.md-typeset .ub-field:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.md-typeset .ub-field-header {
+  align-items: baseline;
+  display: grid;
+  gap: 0.25rem 1rem;
+  grid-template-columns: minmax(10rem, 0.85fr) minmax(14rem, 1.15fr);
+}
+
+.md-typeset .ub-field p,
+.md-typeset .ub-constraint p {
+  line-height: 1.42;
+  margin: 0.25em 0;
+}
+
+.md-typeset .ub-field-name {
+  font-size: var(--ub-reference-field-name-font-size);
+  font-weight: 700;
+}
+
+.md-typeset .ub-field-type,
+.md-typeset .ub-field-type-details {
+  color: var(--md-default-fg-color--light);
+  min-width: 0;
+}
+
+.md-typeset .ub-field-type code {
+  white-space: nowrap;
+}
+
+.md-typeset .ub-field-meta {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.md-typeset .ub-badge,
+.md-typeset .ub-default-label {
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 999px;
+  color: var(--md-default-fg-color--light);
+  display: inline-flex;
+  font-size: var(--ub-reference-small-font-size);
+  line-height: 1.2;
+  padding: 0.08rem 0.38rem;
+}
+
+.md-typeset .ub-badge--required {
+  border-color: color-mix(in srgb, var(--md-accent-fg-color) 35%, #ffffff);
+  color: var(--md-accent-fg-color);
+  font-weight: 700;
+}
+
+.md-typeset .ub-badge--sensitive {
+  border-color: color-mix(in srgb, #c0392b 35%, #ffffff);
+  color: #9f2f24;
+  font-weight: 700;
+}
+
+.md-typeset .ub-field-default {
+  align-items: baseline;
+  display: grid;
+  gap: 0.3rem 0.45rem;
+  grid-template-columns: max-content minmax(0, 1fr);
+  margin: 0.25em 0;
+}
+
+.md-typeset .ub-default-value,
+.md-typeset .ub-default-value-block {
+  justify-self: start;
+}
+
+.md-typeset .ub-default-value-block {
+  font-size: var(--ub-reference-small-font-size);
+  margin: 0;
+}
+
+.md-typeset .ub-default-value-block code {
+  font-size: inherit;
+}
+
+.md-typeset details.ub-field-type-details,
+.md-typeset details.ub-constraint-logic {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-size: inherit;
+  margin: 0;
+  padding: 0 !important;
+}
+
+.md-typeset details.ub-field-type-details {
+  display: inline-block;
+}
+
+.md-typeset details.ub-constraint-logic {
+  color: inherit;
+  display: block;
+  margin-top: 0.3rem;
+}
+
+.md-typeset details.ub-field-type-details > summary,
+.md-typeset details.ub-constraint-logic > summary {
+  align-items: baseline;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  display: inline-flex !important;
+  gap: 0.3rem;
+  list-style: none;
+  margin: 0;
+  min-height: 0;
+  padding: 0 !important;
+  width: fit-content;
+}
+
+.md-typeset details.ub-field-type-details > summary {
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset details.ub-constraint-logic > summary {
+  color: var(--md-accent-fg-color);
+  font-size: var(--ub-reference-small-font-size);
+  font-weight: 700;
+}
+
+.md-typeset details.ub-field-type-details > summary::-webkit-details-marker,
+.md-typeset details.ub-constraint-logic > summary::-webkit-details-marker {
+  display: none;
+}
+
+.md-typeset details.ub-field-type-details > summary::before,
+.md-typeset details.ub-constraint-logic > summary::before {
+  -webkit-mask-image: none !important;
+  background: transparent !important;
+  color: var(--md-default-fg-color--lighter);
+  content: "▸" !important;
+  display: inline-block !important;
+  flex: none;
+  font-size: 0.65rem;
+  height: auto !important;
+  margin: 0;
+  mask-image: none !important;
+  position: static !important;
+  transform: translateY(-0.02rem);
+  width: auto !important;
+}
+
+.md-typeset details.ub-field-type-details > summary::after,
+.md-typeset details.ub-constraint-logic > summary::after {
+  content: none !important;
+  display: none !important;
+}
+
+.md-typeset details.ub-field-type-details[open] > summary::before,
+.md-typeset details.ub-constraint-logic[open] > summary::before {
+  transform: rotate(90deg) translateX(0.02rem);
+}
+
+.md-typeset .ub-field-type-block {
+  font-size: var(--ub-reference-small-font-size);
+  margin: 0.25rem 0 0;
+}
+
+.md-typeset details.ub-field-type-details[open] .ub-field-type-block {
+  background: color-mix(in srgb, var(--md-accent-fg-color) 7%, #ffffff);
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-left: 3px solid var(--md-accent-fg-color);
+  border-radius: 7px;
+  padding: 0.45rem 0.6rem;
+}
+
+.md-typeset .ub-field-type-block code {
+  font-size: inherit;
+}
+
+.md-typeset .ub-field-description {
+  color: var(--md-default-fg-color--light);
+  margin-top: 0.35rem;
+}
+
+.md-typeset .ub-constraints {
+  margin-top: 0.4rem;
+}
+
+.md-typeset .ub-constraint-group {
+  margin: 1rem 0 1.15rem;
+}
+
+.md-typeset .ub-constraint-group-title {
+  border: 0;
+  font-size: 0.92rem;
+  letter-spacing: -0.005em;
+  margin: 0 0 0.35rem;
+  padding: 0;
+}
+
+.md-typeset .ub-constraint {
+  background: transparent;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 7px;
+  margin: 0.35rem 0;
+  padding: 0.5rem 0.65rem;
+}
+
+.md-typeset .ub-constraint-summary {
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.md-typeset .ub-constraint-summary strong {
+  font-weight: 700;
+}
+
+.md-typeset .ub-constraint-logic dl {
+  display: grid;
+  gap: 0.18rem 0.7rem;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  margin: 0.35rem 0 0;
+}
+
+.md-typeset details.ub-constraint-logic[open] dl {
+  background: color-mix(in srgb, var(--md-accent-fg-color) 7%, #ffffff);
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-left: 3px solid var(--md-accent-fg-color);
+  border-radius: 7px;
+  padding: 0.45rem 0.6rem;
+}
+
+.md-typeset .ub-constraint-logic dt {
+  color: var(--md-default-fg-color--light);
+  font-weight: 700;
+  margin: 0;
+}
+
+.md-typeset .ub-constraint-logic dd {
+  margin: 0;
+  min-width: 0;
+}
+
+@media screen and (max-width: 44.984375em) {
+  .md-typeset .ub-field-header,
+  .md-typeset .ub-constraint-logic dl {
+    display: block;
+  }
+
+  .md-typeset .ub-field-type code {
+    white-space: normal;
+  }
+
+  .md-typeset .ub-constraint-logic dd {
+    margin-bottom: 0.35rem;
+  }
+}</style>
+  
+
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#stateful-set-data-source" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../../.." title="unobin Kubernetes library" class="md-header__button md-logo" aria-label="unobin Kubernetes library" data-md-component="logo">
+      
+  <img src="../../../../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            unobin Kubernetes library
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              stateful-set
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/cloudboss/unobin-library-kubernetes" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    cloudboss/unobin-library-kubernetes
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../.." title="unobin Kubernetes library" class="md-nav__button md-logo" aria-label="unobin Kubernetes library" data-md-component="logo">
+      
+  <img src="../../../../assets/logo.svg" alt="logo">
+
+    </a>
+    unobin Kubernetes library
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/cloudboss/unobin-library-kubernetes" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    cloudboss/unobin-library-kubernetes
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kubernetes libraries
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../core-v1/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Core v1
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../admissionregistration-v1/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Admission registration v1
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../authorization-v1/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Authorization v1
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Apps v1
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Apps v1
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../resources/daemon-set/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resources
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2_5_4" id="__nav_2_5_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data sources
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_5_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_5_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Data sources
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../daemon-set/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    daemon-set
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    stateful-set
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    stateful-set
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#inputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inputs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#input-constraints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Input Constraints
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#outputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Outputs
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../actions/rollout-restart/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Actions
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../batch-v1/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Batch v1
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../networking-v1/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Networking v1
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../rbac-v1/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RBAC v1
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../storage-v1/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Storage v1
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../autoscaling-v2/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Autoscaling v2
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../policy-v1/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policy v1
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../apiextensions-v1/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API extensions v1
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../coordination-v1/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coordination v1
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../dynamic/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dynamic objects
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#inputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inputs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#input-constraints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Input Constraints
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#outputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Outputs
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="stateful-set-data-source">stateful-set data source<a class="headerlink" href="#stateful-set-data-source" title="Permanent link">&para;</a></h1>
+<p>Source: <code>internal/api/apps/v1/stateful_set_dsrc.go:19</code></p>
+<p>Example usage:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>imports: {
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  kubernetes-apps-v1: &#39;github.com/cloudboss/unobin-library-kubernetes//api/apps/v1&#39;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>}
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>data-sources: {
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  example: kubernetes-apps-v1.stateful-set {
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    # Set input fields here.
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>  }
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>}
+</code></pre></div>
+<h2 id="inputs">Inputs<a class="headerlink" href="#inputs" title="Permanent link">&para;</a></h2>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>metadata</strong></p>
+<p class="ub-field-type"><code><a class="ub-type-link" href="#input-metadata">object</a></code></p>
+</div>
+<p class="ub-field-meta"><span class="ub-badge ub-badge--required">required</span></p>
+</section>
+</div>
+
+<div class="ub-nested-objects">
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="input-metadata"><code>metadata</code><a class="headerlink" href="#input-metadata" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>name</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+<p class="ub-field-meta"><span class="ub-badge ub-badge--required">required</span></p>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>namespace</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+</div>
+
+<h2 id="input-constraints">Input Constraints<a class="headerlink" href="#input-constraints" title="Permanent link">&para;</a></h2>
+<div class="ub-constraints">
+<section class="ub-constraint-group" data-constraint-group="metadata">
+<h3 class="ub-constraint-group-title">Metadata rules</h3>
+<div class="ub-constraint">
+<p class="ub-constraint-summary">Requirement.</p>
+<details class="ub-constraint-logic">
+<summary>Rule logic</summary>
+<dl>
+<dt>Require</dt>
+<dd><code>true</code><br>
+<code>&amp;&amp; @core.is-match(input.metadata.name, &#39;^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$&#39;)</code><br>
+<code>&amp;&amp; @core.length(input.metadata.name) &lt;= 253</code></dd>
+</dl>
+</details>
+</div>
+<div class="ub-constraint">
+<p class="ub-constraint-summary">Conditional requirement.</p>
+<details class="ub-constraint-logic">
+<summary>Rule logic</summary>
+<dl>
+<dt>When</dt>
+<dd><code>input.metadata.namespace != null</code></dd>
+<dt>Require</dt>
+<dd><code>@core.is-match(input.metadata.namespace, &#39;^[a-z0-9]([-a-z0-9]*[a-z0-9])?$&#39;)</code><br>
+<code>&amp;&amp; @core.length(input.metadata.namespace) &lt;= 63</code></dd>
+</dl>
+</details>
+</div>
+</section>
+</div>
+
+<h2 id="outputs">Outputs<a class="headerlink" href="#outputs" title="Permanent link">&para;</a></h2>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>metadata</strong></p>
+<p class="ub-field-type"><code><a class="ub-type-link" href="#output-metadata">object</a></code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>spec</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>status</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-status">object</a>)</code></p>
+</div>
+</section>
+</div>
+
+<div class="ub-nested-objects">
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-metadata"><code>metadata</code><a class="headerlink" href="#output-metadata" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>name</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>namespace</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>generate-name</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>uid</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>resource-version</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>generation</strong></p>
+<p class="ub-field-type"><code>integer</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>labels</strong></p>
+<p class="ub-field-type"><code>map(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>annotations</strong></p>
+<p class="ub-field-type"><code>map(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec"><code>spec</code><a class="headerlink" href="#output-spec" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>replicas</strong></p>
+<p class="ub-field-type"><code>optional(integer)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>revision-history-limit</strong></p>
+<p class="ub-field-type"><code>optional(integer)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>pod-management-policy</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>service-name</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>min-ready-seconds</strong></p>
+<p class="ub-field-type"><code>integer</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>selector</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-selector">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>template</strong></p>
+<p class="ub-field-type"><code><a class="ub-type-link" href="#output-spec-template">object</a></code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>update-strategy</strong></p>
+<p class="ub-field-type"><code><a class="ub-type-link" href="#output-spec-update-strategy">object</a></code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>volume-claim-template</strong></p>
+<p class="ub-field-type"><code>list(<a class="ub-type-link" href="#output-spec-volume-claim-template">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>persistent-volume-claim-retention-policy</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-persistent-volume-claim-retention-policy">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>ordinals</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-ordinals">object</a>)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-status"><code>status</code><a class="headerlink" href="#output-status" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>observed-generation</strong></p>
+<p class="ub-field-type"><code>integer</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>replicas</strong></p>
+<p class="ub-field-type"><code>integer</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>ready-replicas</strong></p>
+<p class="ub-field-type"><code>integer</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>current-replicas</strong></p>
+<p class="ub-field-type"><code>integer</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>updated-replicas</strong></p>
+<p class="ub-field-type"><code>integer</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>available-replicas</strong></p>
+<p class="ub-field-type"><code>integer</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>current-revision</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>update-revision</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>collision-count</strong></p>
+<p class="ub-field-type"><code>optional(integer)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>conditions</strong></p>
+<p class="ub-field-type"><code>list(<a class="ub-type-link" href="#output-status-conditions">object</a>)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-selector"><code>selector</code><a class="headerlink" href="#output-selector" title="Permanent link">&para;</a></h3>
+<p class="ub-nested-object-used-by">Used by: <a href="#output-spec"><code>spec.selector</code></a>, <a href="#output-claim-spec"><code>claim-spec.selector</code></a>, <a href="#output-spec-template-spec-topology-spread-constraint"><code>spec.template.spec.topology-spread-constraint.label-selector</code></a>, <a href="#output-pod-affinity-term"><code>pod-affinity-term.label-selector</code></a>, <a href="#output-pod-affinity-term"><code>pod-affinity-term.namespace-selector</code></a></p>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>match-labels</strong></p>
+<p class="ub-field-type"><code>optional(map(string))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>match-expressions</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-selector-match-expressions">object</a>))</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template"><code>spec.template</code><a class="headerlink" href="#output-spec-template" title="Permanent link">&para;</a></h3>
+<p class="ub-nested-object-description">StatefulSetPodTemplate requires metadata and permits an omitted pod spec.</p>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>metadata</strong></p>
+<p class="ub-field-type"><code><a class="ub-type-link" href="#output-metadata-2">object</a></code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>spec</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec">object</a>)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-update-strategy"><code>spec.update-strategy</code><a class="headerlink" href="#output-spec-update-strategy" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>type</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>rolling-update</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-update-strategy-rolling-update">object</a>)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-volume-claim-template"><code>spec.volume-claim-template</code> <span class="ub-nested-object-qualifier">element</span><a class="headerlink" href="#output-spec-volume-claim-template" title="Permanent link">&para;</a></h3>
+<p class="ub-nested-object-description">StatefulSetClaimTemplate has full metadata with namespace default default. Templates form an ordered immutable list; effective nested edits require replacement.</p>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>metadata</strong></p>
+<p class="ub-field-type"><code><a class="ub-type-link" href="#output-metadata-2">object</a></code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>spec</strong></p>
+<p class="ub-field-type"><code><a class="ub-type-link" href="#output-claim-spec">object</a></code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-persistent-volume-claim-retention-policy"><code>spec.persistent-volume-claim-retention-policy</code><a class="headerlink" href="#output-spec-persistent-volume-claim-retention-policy" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>when-deleted</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>when-scaled</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-ordinals"><code>spec.ordinals</code><a class="headerlink" href="#output-spec-ordinals" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>start</strong></p>
+<p class="ub-field-type"><code>integer</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-status-conditions"><code>status.conditions</code> <span class="ub-nested-object-qualifier">element</span><a class="headerlink" href="#output-status-conditions" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>type</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>status</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>reason</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>message</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>last-transition-time</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-selector-match-expressions"><code>selector.match-expressions</code> <span class="ub-nested-object-qualifier">element</span><a class="headerlink" href="#output-selector-match-expressions" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>key</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>operator</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>values</strong></p>
+<p class="ub-field-type"><code>optional(list(string))</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-metadata-2"><code>metadata</code><a class="headerlink" href="#output-metadata-2" title="Permanent link">&para;</a></h3>
+<p class="ub-nested-object-used-by">Used by: <a href="#output-spec-template"><code>spec.template.metadata</code></a>, <a href="#output-spec-volume-claim-template"><code>spec.volume-claim-template.metadata</code></a></p>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>annotations</strong></p>
+<p class="ub-field-type"><code>optional(map(string))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>labels</strong></p>
+<p class="ub-field-type"><code>optional(map(string))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>name</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>generate-name</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>namespace</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec"><code>spec.template.spec</code><a class="headerlink" href="#output-spec-template-spec" title="Permanent link">&para;</a></h3>
+<p class="ub-nested-object-description">StatefulSetPodSpec defines supported pod settings. Kubernetes validates workload compatibility, including accepted Always, OnFailure and Never restart policies.</p>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>active-deadline-seconds</strong></p>
+<p class="ub-field-type"><code>optional(integer)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>automount-service-account-token</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>dns-policy</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>enable-service-links</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>host-ipc</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>host-network</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>host-pid</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>hostname</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>node-name</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>node-selector</strong></p>
+<p class="ub-field-type"><code>optional(map(string))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>runtime-class-name</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>priority-class-name</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>restart-policy</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>scheduler-name</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>service-account-name</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>share-process-namespace</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>subdomain</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>termination-grace-period-seconds</strong></p>
+<p class="ub-field-type"><code>optional(integer)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>container</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-container">object</a>))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>init-container</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-container">object</a>))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>readiness-gate</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-spec-template-spec-readiness-gate">object</a>))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>image-pull-secrets</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-spec-template-spec-image-pull-secrets">object</a>))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>host-aliases</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-spec-template-spec-host-aliases">object</a>))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>dns-config</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-dns-config">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>security-context</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-security-context">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>os</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-os">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>toleration</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-spec-template-spec-toleration">object</a>))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>topology-spread-constraint</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-spec-template-spec-topology-spread-constraint">object</a>))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>affinity</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-affinity">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>volume</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-spec-template-spec-volume">object</a>))</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-update-strategy-rolling-update"><code>spec.update-strategy.rolling-update</code><a class="headerlink" href="#output-spec-update-strategy-rolling-update" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>partition</strong></p>
+<p class="ub-field-type"><code>optional(integer)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>max-unavailable</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-claim-spec"><code>claim-spec</code><a class="headerlink" href="#output-claim-spec" title="Permanent link">&para;</a></h3>
+<p class="ub-nested-object-used-by">Used by: <a href="#output-spec-volume-claim-template"><code>spec.volume-claim-template.spec</code></a>, <a href="#output-spec-template-spec-volume-ephemeral-volume-claim-template"><code>spec.template.spec.volume.ephemeral.volume-claim-template.spec</code></a></p>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>access-modes</strong></p>
+<p class="ub-field-type"><code>list(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>resources</strong></p>
+<p class="ub-field-type"><code><a class="ub-type-link" href="#output-claim-spec-resources">object</a></code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>selector</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-selector">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>volume-name</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>storage-class-name</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>volume-mode</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-container"><code>container</code><a class="headerlink" href="#output-container" title="Permanent link">&para;</a></h3>
+<p class="ub-nested-object-used-by">Used by: <a href="#output-spec-template-spec"><code>spec.template.spec.container</code></a>, <a href="#output-spec-template-spec"><code>spec.template.spec.init-container</code></a></p>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>name</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>image</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>args</strong></p>
+<p class="ub-field-type"><code>optional(list(string))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>command</strong></p>
+<p class="ub-field-type"><code>optional(list(string))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>env</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-container-env">object</a>))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>env-from</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-container-env-from">object</a>))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>image-pull-policy</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>lifecycle</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-container-lifecycle">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>liveness-probe</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-probe">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>readiness-probe</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-probe">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>startup-probe</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-probe">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>port</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-container-port">object</a>))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>resources</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-container-resources">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>security-context</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-container-security-context">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>restart-policy</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>stdin</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>stdin-once</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>tty</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>termination-message-path</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>termination-message-policy</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>volume-mount</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-container-volume-mount">object</a>))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>volume-device</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-container-volume-device">object</a>))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>working-dir</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-readiness-gate"><code>spec.template.spec.readiness-gate</code> <span class="ub-nested-object-qualifier">element</span><a class="headerlink" href="#output-spec-template-spec-readiness-gate" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>condition-type</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-image-pull-secrets"><code>spec.template.spec.image-pull-secrets</code> <span class="ub-nested-object-qualifier">element</span><a class="headerlink" href="#output-spec-template-spec-image-pull-secrets" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>name</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-host-aliases"><code>spec.template.spec.host-aliases</code> <span class="ub-nested-object-qualifier">element</span><a class="headerlink" href="#output-spec-template-spec-host-aliases" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>ip</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>hostnames</strong></p>
+<p class="ub-field-type"><code>list(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-dns-config"><code>spec.template.spec.dns-config</code><a class="headerlink" href="#output-spec-template-spec-dns-config" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>nameservers</strong></p>
+<p class="ub-field-type"><code>optional(list(string))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>searches</strong></p>
+<p class="ub-field-type"><code>optional(list(string))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>option</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-spec-template-spec-dns-config-option">object</a>))</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-security-context"><code>spec.template.spec.security-context</code><a class="headerlink" href="#output-spec-template-spec-security-context" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>fs-group</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>run-as-group</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>run-as-non-root</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>run-as-user</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>seccomp-profile</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-seccomp-profile">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>se-linux-options</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-se-linux-options">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>fs-group-change-policy</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>supplemental-groups</strong></p>
+<p class="ub-field-type"><code>optional(list(integer))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>windows-options</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-security-context-windows-options">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>sysctl</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-spec-template-spec-security-context-sysctl">object</a>))</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-os"><code>spec.template.spec.os</code><a class="headerlink" href="#output-spec-template-spec-os" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>name</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-toleration"><code>spec.template.spec.toleration</code> <span class="ub-nested-object-qualifier">element</span><a class="headerlink" href="#output-spec-template-spec-toleration" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>effect</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>key</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>operator</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>toleration-seconds</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>value</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-topology-spread-constraint"><code>spec.template.spec.topology-spread-constraint</code> <span class="ub-nested-object-qualifier">element</span><a class="headerlink" href="#output-spec-template-spec-topology-spread-constraint" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>match-label-keys</strong></p>
+<p class="ub-field-type"><code>optional(list(string))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>max-skew</strong></p>
+<p class="ub-field-type"><code>optional(integer)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>min-domains</strong></p>
+<p class="ub-field-type"><code>optional(integer)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>node-affinity-policy</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>node-taints-policy</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>topology-key</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>when-unsatisfiable</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>label-selector</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-selector">object</a>)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-affinity"><code>spec.template.spec.affinity</code><a class="headerlink" href="#output-spec-template-spec-affinity" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>node-affinity</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-affinity-node-affinity">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>pod-affinity</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-pod-affinity">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>pod-anti-affinity</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-pod-affinity">object</a>)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume"><code>spec.template.spec.volume</code> <span class="ub-nested-object-qualifier">element</span><a class="headerlink" href="#output-spec-template-spec-volume" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>name</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>config-map</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-config-map">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>secret</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-secret">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>downward-api</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-downward-api">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>empty-dir</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-empty-dir">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>git-repo</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-git-repo">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>persistent-volume-claim</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-persistent-volume-claim">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>projected</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-projected">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>csi</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-csi">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>ephemeral</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-ephemeral">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>host-path</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-host-path">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>aws-elastic-block-store</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-aws-elastic-block-store">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>azure-disk</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-azure-disk">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>azure-file</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-azure-file">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>cinder</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-cinder">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>fc</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-fc">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>flex-volume</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-flex-volume">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>flocker</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-flocker">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>gce-persistent-disk</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-gce-persistent-disk">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>glusterfs</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-glusterfs">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>iscsi</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-iscsi">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>nfs</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-nfs">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>photon-persistent-disk</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-photon-persistent-disk">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>quobyte</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-quobyte">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>rbd</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-rbd">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>vsphere-volume</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-vsphere-volume">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>local</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-local">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>ceph-fs</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-ceph-fs">object</a>)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-claim-spec-resources"><code>claim-spec.resources</code><a class="headerlink" href="#output-claim-spec-resources" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>limits</strong></p>
+<p class="ub-field-type"><code>optional(map(string))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>requests</strong></p>
+<p class="ub-field-type"><code>optional(map(string))</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-container-env"><code>container.env</code> <span class="ub-nested-object-qualifier">element</span><a class="headerlink" href="#output-container-env" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>name</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>value</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>value-from</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-container-env-value-from">object</a>)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-container-env-from"><code>container.env-from</code> <span class="ub-nested-object-qualifier">element</span><a class="headerlink" href="#output-container-env-from" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>prefix</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>config-map-ref</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-env-from-ref">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>secret-ref</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-env-from-ref">object</a>)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-container-lifecycle"><code>container.lifecycle</code><a class="headerlink" href="#output-container-lifecycle" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>post-start</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-handler">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>pre-stop</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-handler">object</a>)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-probe"><code>probe</code><a class="headerlink" href="#output-probe" title="Permanent link">&para;</a></h3>
+<p class="ub-nested-object-used-by">Used by: <a href="#output-container"><code>container.liveness-probe</code></a>, <a href="#output-container"><code>container.readiness-probe</code></a>, <a href="#output-container"><code>container.startup-probe</code></a></p>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>exec</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-exec">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>http-get</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-http-get">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>tcp-socket</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-tcp-socket">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>grpc</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-probe-grpc">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>failure-threshold</strong></p>
+<p class="ub-field-type"><code>optional(integer)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>initial-delay-seconds</strong></p>
+<p class="ub-field-type"><code>optional(integer)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>period-seconds</strong></p>
+<p class="ub-field-type"><code>optional(integer)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>success-threshold</strong></p>
+<p class="ub-field-type"><code>optional(integer)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>timeout-seconds</strong></p>
+<p class="ub-field-type"><code>optional(integer)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-container-port"><code>container.port</code> <span class="ub-nested-object-qualifier">element</span><a class="headerlink" href="#output-container-port" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>container-port</strong></p>
+<p class="ub-field-type"><code>integer</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>host-ip</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>host-port</strong></p>
+<p class="ub-field-type"><code>optional(integer)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>name</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>protocol</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-container-resources"><code>container.resources</code><a class="headerlink" href="#output-container-resources" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>limits</strong></p>
+<p class="ub-field-type"><code>optional(map(string))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>requests</strong></p>
+<p class="ub-field-type"><code>optional(map(string))</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-container-security-context"><code>container.security-context</code><a class="headerlink" href="#output-container-security-context" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>allow-privilege-escalation</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>capabilities</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-container-security-context-capabilities">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>privileged</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>read-only-root-filesystem</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>run-as-group</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>run-as-non-root</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>run-as-user</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>seccomp-profile</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-seccomp-profile">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>se-linux-options</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-se-linux-options">object</a>)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-container-volume-mount"><code>container.volume-mount</code> <span class="ub-nested-object-qualifier">element</span><a class="headerlink" href="#output-container-volume-mount" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>mount-path</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>name</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>read-only</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>sub-path</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>sub-path-expr</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>mount-propagation</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-container-volume-device"><code>container.volume-device</code> <span class="ub-nested-object-qualifier">element</span><a class="headerlink" href="#output-container-volume-device" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>device-path</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>name</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-dns-config-option"><code>spec.template.spec.dns-config.option</code> <span class="ub-nested-object-qualifier">element</span><a class="headerlink" href="#output-spec-template-spec-dns-config-option" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>name</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>value</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-seccomp-profile"><code>seccomp-profile</code><a class="headerlink" href="#output-seccomp-profile" title="Permanent link">&para;</a></h3>
+<p class="ub-nested-object-used-by">Used by: <a href="#output-spec-template-spec-security-context"><code>spec.template.spec.security-context.seccomp-profile</code></a>, <a href="#output-container-security-context"><code>container.security-context.seccomp-profile</code></a></p>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>type</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>localhost-profile</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-se-linux-options"><code>se-linux-options</code><a class="headerlink" href="#output-se-linux-options" title="Permanent link">&para;</a></h3>
+<p class="ub-nested-object-used-by">Used by: <a href="#output-spec-template-spec-security-context"><code>spec.template.spec.security-context.se-linux-options</code></a>, <a href="#output-container-security-context"><code>container.security-context.se-linux-options</code></a></p>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>level</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>role</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>type</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>user</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-security-context-windows-options"><code>spec.template.spec.security-context.windows-options</code><a class="headerlink" href="#output-spec-template-spec-security-context-windows-options" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>gmsa-credential-spec</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>gmsa-credential-spec-name</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>host-process</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>run-as-username</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-security-context-sysctl"><code>spec.template.spec.security-context.sysctl</code> <span class="ub-nested-object-qualifier">element</span><a class="headerlink" href="#output-spec-template-spec-security-context-sysctl" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>name</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>value</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-affinity-node-affinity"><code>spec.template.spec.affinity.node-affinity</code><a class="headerlink" href="#output-spec-template-spec-affinity-node-affinity" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>required-during-scheduling-ignored-during-execution</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-affinity-node-affinity-required-during-scheduling-ignored-during-execution">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>preferred-during-scheduling-ignored-during-execution</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-spec-template-spec-affinity-node-affinity-preferred-during-scheduling-ignored-during-execution">object</a>))</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-pod-affinity"><code>pod-affinity</code><a class="headerlink" href="#output-pod-affinity" title="Permanent link">&para;</a></h3>
+<p class="ub-nested-object-used-by">Used by: <a href="#output-spec-template-spec-affinity"><code>spec.template.spec.affinity.pod-affinity</code></a>, <a href="#output-spec-template-spec-affinity"><code>spec.template.spec.affinity.pod-anti-affinity</code></a></p>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>required-during-scheduling-ignored-during-execution</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-pod-affinity-term">object</a>))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>preferred-during-scheduling-ignored-during-execution</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-pod-affinity-preferred-during-scheduling-ignored-during-execution">object</a>))</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-config-map"><code>spec.template.spec.volume.config-map</code><a class="headerlink" href="#output-spec-template-spec-volume-config-map" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>name</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>optional</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>default-mode</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>items</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-items">object</a>))</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-secret"><code>spec.template.spec.volume.secret</code><a class="headerlink" href="#output-spec-template-spec-volume-secret" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>secret-name</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>optional</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>default-mode</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>items</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-items">object</a>))</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-downward-api"><code>spec.template.spec.volume.downward-api</code><a class="headerlink" href="#output-spec-template-spec-volume-downward-api" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>default-mode</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>items</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-spec-template-spec-volume-downward-api-items">object</a>))</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-empty-dir"><code>spec.template.spec.volume.empty-dir</code><a class="headerlink" href="#output-spec-template-spec-volume-empty-dir" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>medium</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>size-limit</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-git-repo"><code>spec.template.spec.volume.git-repo</code><a class="headerlink" href="#output-spec-template-spec-volume-git-repo" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>directory</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>repository</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>revision</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-persistent-volume-claim"><code>spec.template.spec.volume.persistent-volume-claim</code><a class="headerlink" href="#output-spec-template-spec-volume-persistent-volume-claim" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>claim-name</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>read-only</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-projected"><code>spec.template.spec.volume.projected</code><a class="headerlink" href="#output-spec-template-spec-volume-projected" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>default-mode</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>sources</strong></p>
+<p class="ub-field-type"><code>list(<a class="ub-type-link" href="#output-spec-template-spec-volume-projected-sources">object</a>)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-csi"><code>spec.template.spec.volume.csi</code><a class="headerlink" href="#output-spec-template-spec-volume-csi" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>driver</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>volume-attributes</strong></p>
+<p class="ub-field-type"><code>optional(map(string))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>fs-type</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>read-only</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>node-publish-secret-ref</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-csi-node-publish-secret-ref">object</a>)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-ephemeral"><code>spec.template.spec.volume.ephemeral</code><a class="headerlink" href="#output-spec-template-spec-volume-ephemeral" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>volume-claim-template</strong></p>
+<p class="ub-field-type"><code><a class="ub-type-link" href="#output-spec-template-spec-volume-ephemeral-volume-claim-template">object</a></code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-host-path"><code>spec.template.spec.volume.host-path</code><a class="headerlink" href="#output-spec-template-spec-volume-host-path" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>path</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>type</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-aws-elastic-block-store"><code>spec.template.spec.volume.aws-elastic-block-store</code><a class="headerlink" href="#output-spec-template-spec-volume-aws-elastic-block-store" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>volume-id</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>fs-type</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>partition</strong></p>
+<p class="ub-field-type"><code>optional(integer)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>read-only</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-azure-disk"><code>spec.template.spec.volume.azure-disk</code><a class="headerlink" href="#output-spec-template-spec-volume-azure-disk" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>caching-mode</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>data-disk-uri</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>disk-name</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>fs-type</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>kind</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>read-only</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-azure-file"><code>spec.template.spec.volume.azure-file</code><a class="headerlink" href="#output-spec-template-spec-volume-azure-file" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>secret-name</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>share-name</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>read-only</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>secret-namespace</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-cinder"><code>spec.template.spec.volume.cinder</code><a class="headerlink" href="#output-spec-template-spec-volume-cinder" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>volume-id</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>fs-type</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>read-only</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-fc"><code>spec.template.spec.volume.fc</code><a class="headerlink" href="#output-spec-template-spec-volume-fc" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>lun</strong></p>
+<p class="ub-field-type"><code>integer</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>target-ww-ns</strong></p>
+<p class="ub-field-type"><code>list(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>fs-type</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>read-only</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-flex-volume"><code>spec.template.spec.volume.flex-volume</code><a class="headerlink" href="#output-spec-template-spec-volume-flex-volume" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>driver</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>fs-type</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>options</strong></p>
+<p class="ub-field-type"><code>optional(map(string))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>read-only</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>secret-ref</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-secret-ref">object</a>)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-flocker"><code>spec.template.spec.volume.flocker</code><a class="headerlink" href="#output-spec-template-spec-volume-flocker" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>dataset-name</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>dataset-uuid</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-gce-persistent-disk"><code>spec.template.spec.volume.gce-persistent-disk</code><a class="headerlink" href="#output-spec-template-spec-volume-gce-persistent-disk" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>pd-name</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>fs-type</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>partition</strong></p>
+<p class="ub-field-type"><code>optional(integer)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>read-only</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-glusterfs"><code>spec.template.spec.volume.glusterfs</code><a class="headerlink" href="#output-spec-template-spec-volume-glusterfs" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>endpoints-name</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>path</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>read-only</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-iscsi"><code>spec.template.spec.volume.iscsi</code><a class="headerlink" href="#output-spec-template-spec-volume-iscsi" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>iqn</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>target-portal</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>iscsi-interface</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>lun</strong></p>
+<p class="ub-field-type"><code>optional(integer)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>fs-type</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>read-only</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-nfs"><code>spec.template.spec.volume.nfs</code><a class="headerlink" href="#output-spec-template-spec-volume-nfs" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>path</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>server</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>read-only</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-photon-persistent-disk"><code>spec.template.spec.volume.photon-persistent-disk</code><a class="headerlink" href="#output-spec-template-spec-volume-photon-persistent-disk" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>pdid</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>fs-type</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-quobyte"><code>spec.template.spec.volume.quobyte</code><a class="headerlink" href="#output-spec-template-spec-volume-quobyte" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>registry</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>volume</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>group</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>user</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>read-only</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-rbd"><code>spec.template.spec.volume.rbd</code><a class="headerlink" href="#output-spec-template-spec-volume-rbd" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>ceph-monitors</strong></p>
+<p class="ub-field-type"><code>list(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>rbd-image</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>fs-type</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>keyring</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>rados-user</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>rbd-pool</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>read-only</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>secret-ref</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-secret-ref">object</a>)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-vsphere-volume"><code>spec.template.spec.volume.vsphere-volume</code><a class="headerlink" href="#output-spec-template-spec-volume-vsphere-volume" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>volume-path</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>fs-type</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-local"><code>spec.template.spec.volume.local</code><a class="headerlink" href="#output-spec-template-spec-volume-local" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>path</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-ceph-fs"><code>spec.template.spec.volume.ceph-fs</code><a class="headerlink" href="#output-spec-template-spec-volume-ceph-fs" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>monitors</strong></p>
+<p class="ub-field-type"><code>list(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>path</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>read-only</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>secret-file</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>secret-ref</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-secret-ref">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>user</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-container-env-value-from"><code>container.env.value-from</code><a class="headerlink" href="#output-container-env-value-from" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>config-map-key-ref</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-key-ref">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>secret-key-ref</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-key-ref">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>field-ref</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-field-ref">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>resource-field-ref</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-container-env-value-from-resource-field-ref">object</a>)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-env-from-ref"><code>env-from-ref</code><a class="headerlink" href="#output-env-from-ref" title="Permanent link">&para;</a></h3>
+<p class="ub-nested-object-used-by">Used by: <a href="#output-container-env-from"><code>container.env-from.config-map-ref</code></a>, <a href="#output-container-env-from"><code>container.env-from.secret-ref</code></a></p>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>name</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>optional</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-handler"><code>handler</code><a class="headerlink" href="#output-handler" title="Permanent link">&para;</a></h3>
+<p class="ub-nested-object-used-by">Used by: <a href="#output-container-lifecycle"><code>container.lifecycle.post-start</code></a>, <a href="#output-container-lifecycle"><code>container.lifecycle.pre-stop</code></a></p>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>exec</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-exec">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>http-get</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-http-get">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>tcp-socket</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-tcp-socket">object</a>)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-exec"><code>exec</code><a class="headerlink" href="#output-exec" title="Permanent link">&para;</a></h3>
+<p class="ub-nested-object-used-by">Used by: <a href="#output-probe"><code>probe.exec</code></a>, <a href="#output-handler"><code>handler.exec</code></a></p>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>command</strong></p>
+<p class="ub-field-type"><code>optional(list(string))</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-http-get"><code>http-get</code><a class="headerlink" href="#output-http-get" title="Permanent link">&para;</a></h3>
+<p class="ub-nested-object-used-by">Used by: <a href="#output-probe"><code>probe.http-get</code></a>, <a href="#output-handler"><code>handler.http-get</code></a></p>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>host</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>path</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>scheme</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>port</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>http-header</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-http-get-http-header">object</a>))</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-tcp-socket"><code>tcp-socket</code><a class="headerlink" href="#output-tcp-socket" title="Permanent link">&para;</a></h3>
+<p class="ub-nested-object-used-by">Used by: <a href="#output-probe"><code>probe.tcp-socket</code></a>, <a href="#output-handler"><code>handler.tcp-socket</code></a></p>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>port</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-probe-grpc"><code>probe.grpc</code><a class="headerlink" href="#output-probe-grpc" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>port</strong></p>
+<p class="ub-field-type"><code>integer</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>service</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-container-security-context-capabilities"><code>container.security-context.capabilities</code><a class="headerlink" href="#output-container-security-context-capabilities" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>add</strong></p>
+<p class="ub-field-type"><code>optional(list(string))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>drop</strong></p>
+<p class="ub-field-type"><code>optional(list(string))</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-affinity-node-affinity-required-during-scheduling-ignored-during-execution"><code>spec.template.spec.affinity.node-affinity.required-during-scheduling-ignored-during-execution</code><a class="headerlink" href="#output-spec-template-spec-affinity-node-affinity-required-during-scheduling-ignored-during-execution" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>node-selector-term</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-node-term">object</a>))</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-affinity-node-affinity-preferred-during-scheduling-ignored-during-execution"><code>spec.template.spec.affinity.node-affinity.preferred-during-scheduling-ignored-during-execution</code> <span class="ub-nested-object-qualifier">element</span><a class="headerlink" href="#output-spec-template-spec-affinity-node-affinity-preferred-during-scheduling-ignored-during-execution" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>weight</strong></p>
+<p class="ub-field-type"><code>integer</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>preference</strong></p>
+<p class="ub-field-type"><code><a class="ub-type-link" href="#output-node-term">object</a></code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-pod-affinity-term"><code>pod-affinity-term</code><a class="headerlink" href="#output-pod-affinity-term" title="Permanent link">&para;</a></h3>
+<p class="ub-nested-object-used-by">Used by: <a href="#output-pod-affinity"><code>pod-affinity.required-during-scheduling-ignored-during-execution</code></a>, <a href="#output-pod-affinity-preferred-during-scheduling-ignored-during-execution"><code>pod-affinity.preferred-during-scheduling-ignored-during-execution.pod-affinity-term</code></a></p>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>label-selector</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-selector">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>namespace-selector</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-selector">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>namespaces</strong></p>
+<p class="ub-field-type"><code>optional(list(string))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>topology-key</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-pod-affinity-preferred-during-scheduling-ignored-during-execution"><code>pod-affinity.preferred-during-scheduling-ignored-during-execution</code> <span class="ub-nested-object-qualifier">element</span><a class="headerlink" href="#output-pod-affinity-preferred-during-scheduling-ignored-during-execution" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>weight</strong></p>
+<p class="ub-field-type"><code>integer</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>pod-affinity-term</strong></p>
+<p class="ub-field-type"><code><a class="ub-type-link" href="#output-pod-affinity-term">object</a></code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-items"><code>items</code> <span class="ub-nested-object-qualifier">element</span><a class="headerlink" href="#output-items" title="Permanent link">&para;</a></h3>
+<p class="ub-nested-object-used-by">Used by: <a href="#output-spec-template-spec-volume-config-map"><code>spec.template.spec.volume.config-map.items</code></a>, <a href="#output-spec-template-spec-volume-secret"><code>spec.template.spec.volume.secret.items</code></a>, <a href="#output-spec-template-spec-volume-projected-sources-secret"><code>spec.template.spec.volume.projected.sources.secret.items</code></a>, <a href="#output-spec-template-spec-volume-projected-sources-config-map"><code>spec.template.spec.volume.projected.sources.config-map.items</code></a></p>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>key</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>path</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>mode</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-downward-api-items"><code>spec.template.spec.volume.downward-api.items</code> <span class="ub-nested-object-qualifier">element</span><a class="headerlink" href="#output-spec-template-spec-volume-downward-api-items" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>field-ref</strong></p>
+<p class="ub-field-type"><code><a class="ub-type-link" href="#output-field-ref">object</a></code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>path</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>mode</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>resource-field-ref</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-resource-field-ref">object</a>)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-projected-sources"><code>spec.template.spec.volume.projected.sources</code> <span class="ub-nested-object-qualifier">element</span><a class="headerlink" href="#output-spec-template-spec-volume-projected-sources" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>secret</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-spec-template-spec-volume-projected-sources-secret">object</a>))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>config-map</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-spec-template-spec-volume-projected-sources-config-map">object</a>))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>downward-api</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-projected-sources-downward-api">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>service-account-token</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-projected-sources-service-account-token">object</a>)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-csi-node-publish-secret-ref"><code>spec.template.spec.volume.csi.node-publish-secret-ref</code><a class="headerlink" href="#output-spec-template-spec-volume-csi-node-publish-secret-ref" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>name</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-ephemeral-volume-claim-template"><code>spec.template.spec.volume.ephemeral.volume-claim-template</code><a class="headerlink" href="#output-spec-template-spec-volume-ephemeral-volume-claim-template" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>metadata</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-spec-template-spec-volume-ephemeral-volume-claim-template-metadata">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>spec</strong></p>
+<p class="ub-field-type"><code><a class="ub-type-link" href="#output-claim-spec">object</a></code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-secret-ref"><code>secret-ref</code><a class="headerlink" href="#output-secret-ref" title="Permanent link">&para;</a></h3>
+<p class="ub-nested-object-used-by">Used by: <a href="#output-spec-template-spec-volume-flex-volume"><code>spec.template.spec.volume.flex-volume.secret-ref</code></a>, <a href="#output-spec-template-spec-volume-rbd"><code>spec.template.spec.volume.rbd.secret-ref</code></a>, <a href="#output-spec-template-spec-volume-ceph-fs"><code>spec.template.spec.volume.ceph-fs.secret-ref</code></a></p>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>name</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>namespace</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-key-ref"><code>key-ref</code><a class="headerlink" href="#output-key-ref" title="Permanent link">&para;</a></h3>
+<p class="ub-nested-object-used-by">Used by: <a href="#output-container-env-value-from"><code>container.env.value-from.config-map-key-ref</code></a>, <a href="#output-container-env-value-from"><code>container.env.value-from.secret-key-ref</code></a></p>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>key</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>name</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>optional</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-field-ref"><code>field-ref</code><a class="headerlink" href="#output-field-ref" title="Permanent link">&para;</a></h3>
+<p class="ub-nested-object-used-by">Used by: <a href="#output-container-env-value-from"><code>container.env.value-from.field-ref</code></a>, <a href="#output-spec-template-spec-volume-downward-api-items"><code>spec.template.spec.volume.downward-api.items.field-ref</code></a>, <a href="#output-spec-template-spec-volume-projected-sources-downward-api-items"><code>spec.template.spec.volume.projected.sources.downward-api.items.field-ref</code></a></p>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>api-version</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>field-path</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-container-env-value-from-resource-field-ref"><code>container.env.value-from.resource-field-ref</code><a class="headerlink" href="#output-container-env-value-from-resource-field-ref" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>container-name</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>divisor</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>resource</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-http-get-http-header"><code>http-get.http-header</code> <span class="ub-nested-object-qualifier">element</span><a class="headerlink" href="#output-http-get-http-header" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>name</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>value</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-node-term"><code>node-term</code><a class="headerlink" href="#output-node-term" title="Permanent link">&para;</a></h3>
+<p class="ub-nested-object-used-by">Used by: <a href="#output-spec-template-spec-affinity-node-affinity-required-during-scheduling-ignored-during-execution"><code>spec.template.spec.affinity.node-affinity.required-during-scheduling-ignored-during-execution.node-selector-term</code></a>, <a href="#output-spec-template-spec-affinity-node-affinity-preferred-during-scheduling-ignored-during-execution"><code>spec.template.spec.affinity.node-affinity.preferred-during-scheduling-ignored-during-execution.preference</code></a></p>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>match-expressions</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-node-term-match-expressions">object</a>))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>match-fields</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-node-term-match-fields">object</a>))</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-resource-field-ref"><code>resource-field-ref</code><a class="headerlink" href="#output-resource-field-ref" title="Permanent link">&para;</a></h3>
+<p class="ub-nested-object-used-by">Used by: <a href="#output-spec-template-spec-volume-downward-api-items"><code>spec.template.spec.volume.downward-api.items.resource-field-ref</code></a>, <a href="#output-spec-template-spec-volume-projected-sources-downward-api-items"><code>spec.template.spec.volume.projected.sources.downward-api.items.resource-field-ref</code></a></p>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>container-name</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>divisor</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>resource</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-projected-sources-secret"><code>spec.template.spec.volume.projected.sources.secret</code> <span class="ub-nested-object-qualifier">element</span><a class="headerlink" href="#output-spec-template-spec-volume-projected-sources-secret" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>name</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>items</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-items">object</a>))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>optional</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-projected-sources-config-map"><code>spec.template.spec.volume.projected.sources.config-map</code> <span class="ub-nested-object-qualifier">element</span><a class="headerlink" href="#output-spec-template-spec-volume-projected-sources-config-map" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>name</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>items</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-items">object</a>))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>optional</strong></p>
+<p class="ub-field-type"><code>optional(boolean)</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-projected-sources-downward-api"><code>spec.template.spec.volume.projected.sources.downward-api</code><a class="headerlink" href="#output-spec-template-spec-volume-projected-sources-downward-api" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>items</strong></p>
+<p class="ub-field-type"><code>optional(list(<a class="ub-type-link" href="#output-spec-template-spec-volume-projected-sources-downward-api-items">object</a>))</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-projected-sources-service-account-token"><code>spec.template.spec.volume.projected.sources.service-account-token</code><a class="headerlink" href="#output-spec-template-spec-volume-projected-sources-service-account-token" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>audience</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>expiration-seconds</strong></p>
+<p class="ub-field-type"><code>optional(integer)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>path</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-ephemeral-volume-claim-template-metadata"><code>spec.template.spec.volume.ephemeral.volume-claim-template.metadata</code><a class="headerlink" href="#output-spec-template-spec-volume-ephemeral-volume-claim-template-metadata" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>annotations</strong></p>
+<p class="ub-field-type"><code>optional(map(string))</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>labels</strong></p>
+<p class="ub-field-type"><code>optional(map(string))</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-node-term-match-expressions"><code>node-term.match-expressions</code> <span class="ub-nested-object-qualifier">element</span><a class="headerlink" href="#output-node-term-match-expressions" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>key</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>operator</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>values</strong></p>
+<p class="ub-field-type"><code>optional(list(string))</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-node-term-match-fields"><code>node-term.match-fields</code> <span class="ub-nested-object-qualifier">element</span><a class="headerlink" href="#output-node-term-match-fields" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>key</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>operator</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>values</strong></p>
+<p class="ub-field-type"><code>optional(list(string))</code></p>
+</div>
+</section>
+</div>
+</section>
+<section class="ub-nested-object">
+<header class="ub-nested-object-header">
+<h3 class="ub-nested-object-title" id="output-spec-template-spec-volume-projected-sources-downward-api-items"><code>spec.template.spec.volume.projected.sources.downward-api.items</code> <span class="ub-nested-object-qualifier">element</span><a class="headerlink" href="#output-spec-template-spec-volume-projected-sources-downward-api-items" title="Permanent link">&para;</a></h3>
+</header>
+<div class="ub-fields">
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>field-ref</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-field-ref">object</a>)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>path</strong></p>
+<p class="ub-field-type"><code>string</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>mode</strong></p>
+<p class="ub-field-type"><code>optional(string)</code></p>
+</div>
+</section>
+<section class="ub-field ub-field--simple">
+<div class="ub-field-header">
+<p class="ub-field-name"><strong>resource-field-ref</strong></p>
+<p class="ub-field-type"><code>optional(<a class="ub-type-link" href="#output-resource-field-ref">object</a>)</code></p>
+</div>
+</section>
+</div>
+</section>
+</div>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright (c) 2026 cloudboss
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.prune", "navigation.sections", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="../../../../search/main.js"></script>
+      
+    
+  </body>
+</html>
