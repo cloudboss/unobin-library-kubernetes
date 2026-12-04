@@ -13,7 +13,7 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/util/wait"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	config "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 )
 
 // WaitAction observes one named Kubernetes object without changing it.

@@ -16,7 +16,7 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/client-go/discovery"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	config "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 )
 
 func TestDynamicDiscovery(t *testing.T) {

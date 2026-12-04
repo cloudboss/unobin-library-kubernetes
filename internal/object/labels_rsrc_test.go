@@ -17,7 +17,7 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/types"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	config "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 )
 
 const labelsConfigMapPath = "/api/v1/namespaces/default/configmaps/example"

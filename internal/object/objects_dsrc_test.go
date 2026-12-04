@@ -18,7 +18,7 @@ import (
 	"k8s.io/apimachinery/pkg/api/meta"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	config "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 )
 
 const (

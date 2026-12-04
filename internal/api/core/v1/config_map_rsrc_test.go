@@ -15,7 +15,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	config "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 )
 
 func configMapAPI(t *testing.T, handler http.HandlerFunc) *config.Configuration {

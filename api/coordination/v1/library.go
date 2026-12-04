@@ -3,7 +3,7 @@ package v1
 import (
 	"github.com/cloudboss/unobin/pkg/runtime"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	"github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 	coordinationv1 "github.com/cloudboss/unobin-library-kubernetes/internal/api/coordination/v1"
 )
 
@@ -14,10 +14,10 @@ func Library() *runtime.Library {
 		Compatibility: runtime.LibraryCompatibility{
 			RequiredAPI: "1.2", SuggestedUnobinVersion: "v0.14.0-a.1",
 		},
-		Configuration: config.LibraryConfiguration(),
+		Configuration: kubernetes.LibraryConfiguration(),
 		Resources: map[string]runtime.ResourceRegistration{
 			"lease": runtime.MakeResource[
-				coordinationv1.LeaseResource, *coordinationv1.LeaseResourceOutput, *config.Configuration,
+				coordinationv1.LeaseResource, *coordinationv1.LeaseResourceOutput, *kubernetes.Configuration,
 			]((&coordinationv1.LeaseResource{}).ResourceDefinition()),
 		},
 	}

@@ -3,7 +3,7 @@ package v1
 import (
 	"github.com/cloudboss/unobin/pkg/runtime"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	"github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 	svc "github.com/cloudboss/unobin-library-kubernetes/internal/api/authorization/v1"
 )
 
@@ -15,11 +15,11 @@ func Library() *runtime.Library {
 			RequiredAPI:            "1.2",
 			SuggestedUnobinVersion: "v0.14.0-a.1",
 		},
-		Configuration: config.LibraryConfiguration(),
+		Configuration: kubernetes.LibraryConfiguration(),
 		DataSources: map[string]runtime.DataSourceRegistration{
 			"self-subject-access-review": runtime.MakeDataSource[
 				svc.SelfSubjectAccessReviewDataSource, *svc.SelfSubjectAccessReviewDataSourceOutput,
-				*config.Configuration,
+				*kubernetes.Configuration,
 			](),
 		},
 	}

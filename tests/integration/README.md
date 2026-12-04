@@ -4,6 +4,11 @@ The `kind` and `live` tiers run the same scenarios. The configuration scenario
 uses the shared client loader to discover the server version, then create, read,
 update, and delete a temporary ConfigMap in the kubeconfig's namespace.
 
+The `helm-configuration` scenario checks Helm client context and namespace
+selection, discovery, REST mapping, and independent aliases with Secret and
+ConfigMap storage. It creates and deletes temporary namespaces and Helm storage
+entries through the Helm SDK. It does not install charts.
+
 Typed scenarios group constructs by Kubernetes API group and version, such as
 `apps-v1` and `rbac-v1`. Each group shares a factory, initial and updated
 configurations, and a Kubernetes verifier. The `core-v1-admission` scenario

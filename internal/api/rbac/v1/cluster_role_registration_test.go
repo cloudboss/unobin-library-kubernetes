@@ -12,7 +12,7 @@ import (
 	"github.com/cloudboss/unobin/pkg/encoding/ub"
 	"github.com/stretchr/testify/require"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	config "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 )
 
 func TestClusterRoleRegistrationSavedName(t *testing.T) {

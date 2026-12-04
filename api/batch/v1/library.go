@@ -3,16 +3,16 @@ package v1
 import (
 	"github.com/cloudboss/unobin/pkg/runtime"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	"github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 	svc "github.com/cloudboss/unobin-library-kubernetes/internal/api/batch/v1"
 )
 
 func Library() *runtime.Library {
 	base := runtime.MakeResource[
-		svc.JobResource, *svc.JobResourceOutput, *config.Configuration,
+		svc.JobResource, *svc.JobResourceOutput, *kubernetes.Configuration,
 	]((&svc.JobResource{}).ResourceDefinition())
 	cron := runtime.MakeResource[
-		svc.CronJobResource, *svc.CronJobResourceOutput, *config.Configuration,
+		svc.CronJobResource, *svc.CronJobResourceOutput, *kubernetes.Configuration,
 	]((&svc.CronJobResource{}).ResourceDefinition())
 	return &runtime.Library{
 		Name:        "kubernetes-batch-v1",
@@ -21,18 +21,18 @@ func Library() *runtime.Library {
 			RequiredAPI:            "1.2",
 			SuggestedUnobinVersion: "v0.14.0-a.1",
 		},
-		Configuration: config.LibraryConfiguration(),
+		Configuration: kubernetes.LibraryConfiguration(),
 		DataSources: map[string]runtime.DataSourceRegistration{
 			"cron-job": runtime.MakeDataSource[
-				svc.CronJobDataSource, *svc.CronJobDataSourceOutput, *config.Configuration,
+				svc.CronJobDataSource, *svc.CronJobDataSourceOutput, *kubernetes.Configuration,
 			](),
 			"job": runtime.MakeDataSource[
-				svc.JobDataSource, *svc.JobDataSourceOutput, *config.Configuration,
+				svc.JobDataSource, *svc.JobDataSourceOutput, *kubernetes.Configuration,
 			](),
 		},
 		Actions: map[string]runtime.ActionRegistration{
 			"run-cron-job": runtime.MakeAction[
-				svc.RunCronJobAction, *svc.RunCronJobActionOutput, *config.Configuration,
+				svc.RunCronJobAction, *svc.RunCronJobActionOutput, *kubernetes.Configuration,
 			](),
 		},
 		Resources: map[string]runtime.ResourceRegistration{

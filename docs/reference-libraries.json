@@ -1,6 +1,13 @@
 {
   "libraries": [
     {
+      "title": "Helm",
+      "slug": "helm",
+      "package": "helm",
+      "module": "github.com/cloudboss/unobin-library-kubernetes//helm",
+      "alias": "helm"
+    },
+    {
       "title": "Core v1",
       "slug": "core-v1",
       "package": "api/core/v1",

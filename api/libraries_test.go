@@ -19,7 +19,7 @@ import (
 	policy "github.com/cloudboss/unobin-library-kubernetes/api/policy/v1"
 	rbac "github.com/cloudboss/unobin-library-kubernetes/api/rbac/v1"
 	storage "github.com/cloudboss/unobin-library-kubernetes/api/storage/v1"
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	config "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 	"github.com/cloudboss/unobin-library-kubernetes/internal/testutil"
 )
 

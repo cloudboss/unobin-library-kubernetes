@@ -1,4 +1,4 @@
-package config_test
+package kubernetes_test
 
 import (
 	"path/filepath"
@@ -12,7 +12,7 @@ import (
 	"github.com/cloudboss/unobin/pkg/sdk/cfg"
 	"github.com/stretchr/testify/require"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	config "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 	"github.com/cloudboss/unobin-library-kubernetes/internal/testutil"
 )
 
@@ -36,7 +36,8 @@ func TestLibraryConfiguration(t *testing.T) {
 
 func TestConfigurationSchema(t *testing.T) {
 	root := testutil.LibraryModuleRoot(t).Dir
-	schema, warnings, err := goschema.ReadLibraryConfiguration(filepath.Join(root, "config"),
+	schema, warnings, err := goschema.ReadLibraryConfiguration(
+		filepath.Join(root, "config", "kubernetes"),
 		testutil.LibraryModuleRoot(t), testutil.UnobinModuleRoot(t))
 	require.NoError(t, err)
 	require.Empty(t, warnings)

@@ -15,7 +15,7 @@ import (
 	"k8s.io/apimachinery/pkg/util/wait"
 	typedstoragev1 "k8s.io/client-go/kubernetes/typed/storage/v1"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	config "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 	"github.com/cloudboss/unobin-library-kubernetes/internal/client"
 	"github.com/cloudboss/unobin-library-kubernetes/internal/object"
 )

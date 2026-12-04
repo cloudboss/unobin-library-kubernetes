@@ -12,7 +12,7 @@ import (
 	"github.com/cloudboss/unobin/pkg/defaults"
 	"github.com/cloudboss/unobin/pkg/runtime"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	config "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 	"github.com/cloudboss/unobin-library-kubernetes/internal/client"
 )
 

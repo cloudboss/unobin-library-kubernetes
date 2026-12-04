@@ -1,4 +1,4 @@
-package config
+package kubernetes
 
 import (
 	"github.com/cloudboss/unobin/pkg/runtime"

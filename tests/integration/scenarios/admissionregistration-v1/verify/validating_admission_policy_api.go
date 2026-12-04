@@ -12,7 +12,7 @@ import (
 	admissionv1 "k8s.io/api/admissionregistration/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	config "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 	svc "github.com/cloudboss/unobin-library-kubernetes/internal/api/admissionregistration/v1"
 	"github.com/cloudboss/unobin-library-kubernetes/internal/client"
 )

@@ -15,7 +15,7 @@ import (
 
 	"github.com/cloudboss/unobin-library-kubernetes/internal/object"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	config "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 	"github.com/cloudboss/unobin/pkg/runtime"
 )
 

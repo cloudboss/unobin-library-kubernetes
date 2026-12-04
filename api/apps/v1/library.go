@@ -3,13 +3,13 @@ package v1
 import (
 	"github.com/cloudboss/unobin/pkg/runtime"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	"github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 	svc "github.com/cloudboss/unobin-library-kubernetes/internal/api/apps/v1"
 )
 
 func Library() *runtime.Library {
 	statefulSet := runtime.MakeResource[
-		svc.StatefulSetResource, *svc.StatefulSetResourceOutput, *config.Configuration,
+		svc.StatefulSetResource, *svc.StatefulSetResourceOutput, *kubernetes.Configuration,
 	]((&svc.StatefulSetResource{}).ResourceDefinition())
 	return &runtime.Library{
 		Name:        "kubernetes-apps-v1",
@@ -18,27 +18,27 @@ func Library() *runtime.Library {
 			RequiredAPI:            "1.2",
 			SuggestedUnobinVersion: "v0.14.0-a.1",
 		},
-		Configuration: config.LibraryConfiguration(),
+		Configuration: kubernetes.LibraryConfiguration(),
 		DataSources: map[string]runtime.DataSourceRegistration{
 			"daemon-set": runtime.MakeDataSource[
-				svc.DaemonSetDataSource, *svc.DaemonSetDataSourceOutput, *config.Configuration,
+				svc.DaemonSetDataSource, *svc.DaemonSetDataSourceOutput, *kubernetes.Configuration,
 			](),
 			"stateful-set": runtime.MakeDataSource[
-				svc.StatefulSetDataSource, *svc.StatefulSetDataSourceOutput, *config.Configuration,
+				svc.StatefulSetDataSource, *svc.StatefulSetDataSourceOutput, *kubernetes.Configuration,
 			](),
 			"deployment": runtime.MakeDataSource[
-				svc.DeploymentDataSource, *svc.DeploymentDataSourceOutput, *config.Configuration,
+				svc.DeploymentDataSource, *svc.DeploymentDataSourceOutput, *kubernetes.Configuration,
 			](),
 		},
 		Actions: map[string]runtime.ActionRegistration{
 			"scale": runtime.MakeAction[
-				svc.ScaleAction, *svc.ScaleActionOutput, *config.Configuration,
+				svc.ScaleAction, *svc.ScaleActionOutput, *kubernetes.Configuration,
 			](),
 			"rollout-status": runtime.MakeAction[
-				svc.RolloutStatusAction, *svc.RolloutStatusActionOutput, *config.Configuration,
+				svc.RolloutStatusAction, *svc.RolloutStatusActionOutput, *kubernetes.Configuration,
 			](),
 			"rollout-restart": runtime.MakeAction[
-				svc.RolloutRestartAction, *svc.RolloutRestartActionOutput, *config.Configuration,
+				svc.RolloutRestartAction, *svc.RolloutRestartActionOutput, *kubernetes.Configuration,
 			](),
 		},
 		Resources: map[string]runtime.ResourceRegistration{
@@ -46,10 +46,10 @@ func Library() *runtime.Library {
 				svc.StatefulSetResource, *svc.StatefulSetResourceOutput,
 			](statefulSet, statefulSet.Read, statefulSet.KnownReplacementReasons),
 			"daemon-set": runtime.MakeResource[
-				svc.DaemonSetResource, *svc.DaemonSetResourceOutput, *config.Configuration,
+				svc.DaemonSetResource, *svc.DaemonSetResourceOutput, *kubernetes.Configuration,
 			]((&svc.DaemonSetResource{}).ResourceDefinition()),
 			"deployment": runtime.MakeResource[
-				svc.DeploymentResource, *svc.DeploymentResourceOutput, *config.Configuration,
+				svc.DeploymentResource, *svc.DeploymentResourceOutput, *kubernetes.Configuration,
 			]((&svc.DeploymentResource{}).ResourceDefinition()),
 		},
 	}

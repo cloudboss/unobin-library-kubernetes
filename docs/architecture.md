@@ -1,15 +1,17 @@
 # Kubernetes library architecture
 
 This repository contains a collection of importable Unobin libraries in one Go
-module. Public package paths follow Kubernetes API groups and versions. The
-module has one release version; a Kubernetes API version such as `apps/v1` is a
-separate part of the public contract.
+module. Typed Kubernetes package paths follow API groups and versions. Helm
+uses the `helm` package. The module has one release version; a Kubernetes API
+version such as `apps/v1` is a separate part of the public contract.
 
 ## Public libraries
 
 | Package | Purpose | Example exports |
 | --- | --- | --- |
-| `config` | Shared cluster and authentication configuration | Configuration schema |
+| `config/kubernetes` | Shared cluster and authentication configuration | Configuration schema |
+| `config/helm` | Helm settings with nested Kubernetes configuration | Configuration schema |
+| `helm` | Helm client configuration | No constructs registered |
 | `dynamic` | Generic manifest-based object management | `object` |
 | `api/core/v1` | Core API objects | `config-map`, `namespace`, `secret`, `service`, `pod` |
 | `api/apps/v1` | Workload controllers | `deployment`, `stateful-set`, `daemon-set` |
@@ -47,11 +49,20 @@ those instances without a typed binding for each operator.
 
 ## Configuration and naming
 
-Every public library uses `config.LibraryConfiguration()` and the same
-`config.Configuration` Go type. A factory can declare one
-`library-config('github.com/cloudboss/unobin-library-kubernetes//config')` input
+Every Kubernetes library uses `kubernetes.LibraryConfiguration()` and the same
+`kubernetes.Configuration` Go type. A factory can declare one
+`library-config('github.com/cloudboss/unobin-library-kubernetes//config/kubernetes')` input
 and bind it to several imported aliases in `library-configs`. Different aliases
 can use different cluster configurations.
+
+Helm uses `helm.LibraryConfiguration()` from `config/helm`. Its optional
+`kubernetes` field accepts the shared Kubernetes configuration input. Helm settings and client
+configuration belong to each imported alias. See [Helm configuration](helm.md)
+for supported settings and namespace precedence.
+
+Helm implementations use the getter in `internal/helm` for all Kubernetes
+access. Helm environment settings control Helm paths and options; the shared
+client loader controls cluster selection and authentication.
 
 All Unobin fields use strict kebab case. Let the SDK derive names from Go fields;
 use struct tags for sensitivity. Conversion to Kubernetes objects handles native
@@ -63,10 +74,13 @@ remain the configuration contract.
 ## Implementation ownership
 
 ```text
-config/                     Public configuration entry point
+config/kubernetes/          Kubernetes configuration entry point
+config/helm/                Helm configuration with nested Kubernetes settings
+helm/                       Public Helm registrations
 dynamic/                    Public generic-object entry point
 api/<group>/<version>/      Public typed registrations and schema tests
 internal/client/            Configuration loading, discovery, and dynamic clients
+internal/helm/              Helm settings, client adapter, and implementations
 internal/object/            Object identity, field selection, and deletion helpers
 internal/api/<group>/<version>/
                             Typed resource, data source, and action implementations
@@ -142,5 +156,5 @@ authorization.
 ## References
 
 - [Kubernetes API groups and versions](https://kubernetes.io/docs/reference/using-api/#api-groups)
-- [Pinned Kubernetes Go API packages](https://github.com/kubernetes/api/tree/v0.33.4)
+- [Pinned Kubernetes Go API packages](https://github.com/kubernetes/api/tree/v0.35.1)
 - [Custom resources](https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/)

@@ -1,21 +1,35 @@
 factory: {
   inputs: {
-    cluster: {
-      type:    library-config('github.com/cloudboss/unobin-library-kubernetes//config')
+    kubernetes: {
+      type:    library-config('github.com/cloudboss/unobin-library-kubernetes//config/kubernetes')
+      default: {}
+    }
+    helm: {
+      type:    library-config('github.com/cloudboss/unobin-library-kubernetes//config/helm')
       default: {}
     }
   }
   imports: {
-    authorization: 'github.com/cloudboss/unobin-library-kubernetes//api/authorization/v1'
-    core:          'github.com/cloudboss/unobin-library-kubernetes//api/core/v1'
-    coordination:  'github.com/cloudboss/unobin-library-kubernetes//api/coordination/v1'
-    dynamic:       'github.com/cloudboss/unobin-library-kubernetes//dynamic'
+    authorization:   'github.com/cloudboss/unobin-library-kubernetes//api/authorization/v1'
+    core:            'github.com/cloudboss/unobin-library-kubernetes//api/core/v1'
+    coordination:    'github.com/cloudboss/unobin-library-kubernetes//api/coordination/v1'
+    dynamic:         'github.com/cloudboss/unobin-library-kubernetes//dynamic'
+    helm:            'github.com/cloudboss/unobin-library-kubernetes//helm'
+    helm-configured: 'github.com/cloudboss/unobin-library-kubernetes//helm'
   }
   library-configs: {
-    authorization: input.cluster
-    core:          input.cluster
-    coordination:  input.cluster
-    dynamic:       input.cluster
+    authorization: input.kubernetes
+    core:          input.kubernetes
+    coordination:  input.kubernetes
+    dynamic:       input.kubernetes
+    helm: {
+      kubernetes:             input.kubernetes
+      helm-driver:            'secret'
+      repository-config-path: './helm/repositories.yaml'
+      repository-cache:       './_output/helm/repository'
+      registry-config-path:   './helm/registry.json'
+    }
+    helm-configured: input.helm
   }
   resources: {
     lease: coordination.lease {

@@ -3,22 +3,22 @@ package v1
 import (
 	"github.com/cloudboss/unobin/pkg/runtime"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	"github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 	svc "github.com/cloudboss/unobin-library-kubernetes/internal/api/rbac/v1"
 )
 
 func Library() *runtime.Library {
 	role := runtime.MakeResource[
-		svc.RoleResource, *svc.RoleResourceOutput, *config.Configuration,
+		svc.RoleResource, *svc.RoleResourceOutput, *kubernetes.Configuration,
 	]((&svc.RoleResource{}).ResourceDefinition())
 	roleBinding := runtime.MakeResource[
-		svc.RoleBindingResource, *svc.RoleBindingResourceOutput, *config.Configuration,
+		svc.RoleBindingResource, *svc.RoleBindingResourceOutput, *kubernetes.Configuration,
 	]((&svc.RoleBindingResource{}).ResourceDefinition())
 	clusterRole := runtime.MakeResource[
-		svc.ClusterRoleResource, *svc.ClusterRoleResourceOutput, *config.Configuration,
+		svc.ClusterRoleResource, *svc.ClusterRoleResourceOutput, *kubernetes.Configuration,
 	]((&svc.ClusterRoleResource{}).ResourceDefinition())
 	clusterRoleBinding := runtime.MakeResource[
-		svc.ClusterRoleBindingResource, *svc.ClusterRoleBindingResourceOutput, *config.Configuration,
+		svc.ClusterRoleBindingResource, *svc.ClusterRoleBindingResourceOutput, *kubernetes.Configuration,
 	]((&svc.ClusterRoleBindingResource{}).ResourceDefinition())
 	return &runtime.Library{
 		Name:        "kubernetes-rbac-v1",
@@ -27,20 +27,20 @@ func Library() *runtime.Library {
 			RequiredAPI:            "1.2",
 			SuggestedUnobinVersion: "v0.14.0-a.1",
 		},
-		Configuration: config.LibraryConfiguration(),
+		Configuration: kubernetes.LibraryConfiguration(),
 		DataSources: map[string]runtime.DataSourceRegistration{
 			"cluster-role-binding": runtime.MakeDataSource[
 				svc.ClusterRoleBindingDataSource, *svc.ClusterRoleBindingDataSourceOutput,
-				*config.Configuration,
+				*kubernetes.Configuration,
 			](),
 			"cluster-role": runtime.MakeDataSource[
-				svc.ClusterRoleDataSource, *svc.ClusterRoleDataSourceOutput, *config.Configuration,
+				svc.ClusterRoleDataSource, *svc.ClusterRoleDataSourceOutput, *kubernetes.Configuration,
 			](),
 			"role-binding": runtime.MakeDataSource[
-				svc.RoleBindingDataSource, *svc.RoleBindingDataSourceOutput, *config.Configuration,
+				svc.RoleBindingDataSource, *svc.RoleBindingDataSourceOutput, *kubernetes.Configuration,
 			](),
 			"role": runtime.MakeDataSource[
-				svc.RoleDataSource, *svc.RoleDataSourceOutput, *config.Configuration,
+				svc.RoleDataSource, *svc.RoleDataSourceOutput, *kubernetes.Configuration,
 			](),
 		},
 		Resources: map[string]runtime.ResourceRegistration{

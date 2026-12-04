@@ -3,14 +3,14 @@ package v1
 import (
 	"github.com/cloudboss/unobin/pkg/runtime"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	"github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 	svc "github.com/cloudboss/unobin-library-kubernetes/internal/api/admissionregistration/v1"
 )
 
 func Library() *runtime.Library {
 	policy := runtime.MakeResource[
 		svc.ValidatingAdmissionPolicyResource, *svc.ValidatingAdmissionPolicyResourceOutput,
-		*config.Configuration,
+		*kubernetes.Configuration,
 	]((&svc.ValidatingAdmissionPolicyResource{}).ResourceDefinition())
 	return &runtime.Library{
 		Name:        "kubernetes-admissionregistration-v1",
@@ -19,19 +19,19 @@ func Library() *runtime.Library {
 			RequiredAPI:            "1.2",
 			SuggestedUnobinVersion: "v0.14.0-a.1",
 		},
-		Configuration: config.LibraryConfiguration(),
+		Configuration: kubernetes.LibraryConfiguration(),
 		DataSources: map[string]runtime.DataSourceRegistration{
 			"mutating-webhook-configuration": runtime.MakeDataSource[
 				svc.MutatingWebhookConfigurationDataSource,
 				*svc.MutatingWebhookConfigurationDataSourceOutput,
-				*config.Configuration,
+				*kubernetes.Configuration,
 			](),
 		},
 		Resources: map[string]runtime.ResourceRegistration{
 			"validating-admission-policy-binding": runtime.MakeResource[
 				svc.ValidatingAdmissionPolicyBindingResource,
 				*svc.ValidatingAdmissionPolicyBindingResourceOutput,
-				*config.Configuration,
+				*kubernetes.Configuration,
 			]((&svc.ValidatingAdmissionPolicyBindingResource{}).ResourceDefinition()),
 			"validating-admission-policy": svc.ValidatingAdmissionPolicyRegistration[
 				svc.ValidatingAdmissionPolicyResource, *svc.ValidatingAdmissionPolicyResourceOutput,
@@ -39,12 +39,12 @@ func Library() *runtime.Library {
 			"validating-webhook-configuration": runtime.MakeResource[
 				svc.ValidatingWebhookConfigurationResource,
 				*svc.ValidatingWebhookConfigurationResourceOutput,
-				*config.Configuration,
+				*kubernetes.Configuration,
 			]((&svc.ValidatingWebhookConfigurationResource{}).ResourceDefinition()),
 			"mutating-webhook-configuration": runtime.MakeResource[
 				svc.MutatingWebhookConfigurationResource,
 				*svc.MutatingWebhookConfigurationResourceOutput,
-				*config.Configuration,
+				*kubernetes.Configuration,
 			]((&svc.MutatingWebhookConfigurationResource{}).ResourceDefinition()),
 		},
 	}

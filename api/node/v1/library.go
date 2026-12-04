@@ -3,7 +3,7 @@ package v1
 import (
 	"github.com/cloudboss/unobin/pkg/runtime"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	"github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 	nodev1 "github.com/cloudboss/unobin-library-kubernetes/internal/api/node/v1"
 )
 
@@ -15,10 +15,10 @@ func Library() *runtime.Library {
 			RequiredAPI:            "1.2",
 			SuggestedUnobinVersion: "v0.14.0-a.1",
 		},
-		Configuration: config.LibraryConfiguration(),
+		Configuration: kubernetes.LibraryConfiguration(),
 		Resources: map[string]runtime.ResourceRegistration{
 			"runtime-class": runtime.MakeResource[
-				nodev1.RuntimeClassResource, *nodev1.RuntimeClassResourceOutput, *config.Configuration,
+				nodev1.RuntimeClassResource, *nodev1.RuntimeClassResourceOutput, *kubernetes.Configuration,
 			]((&nodev1.RuntimeClassResource{}).ResourceDefinition()),
 		},
 	}

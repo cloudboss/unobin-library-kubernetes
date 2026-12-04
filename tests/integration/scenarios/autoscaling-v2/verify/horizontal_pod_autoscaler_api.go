@@ -11,7 +11,7 @@ import (
 	"github.com/cloudboss/unobin/pkg/runtime"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	config "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 	svc "github.com/cloudboss/unobin-library-kubernetes/internal/api/autoscaling/v2"
 	"github.com/cloudboss/unobin-library-kubernetes/internal/client"
 )

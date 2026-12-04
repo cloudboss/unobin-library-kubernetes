@@ -8,7 +8,7 @@ import (
 	"github.com/cloudboss/unobin/pkg/runtime"
 	"k8s.io/utils/ptr"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	config "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 )
 
 func (r *RuntimeClassResource) ResourceDefinition() runtime.ResourceDefinition[

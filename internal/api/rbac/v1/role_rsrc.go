@@ -14,7 +14,7 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	typedrbacv1 "k8s.io/client-go/kubernetes/typed/rbac/v1"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	config "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 	"github.com/cloudboss/unobin-library-kubernetes/internal/client"
 	"github.com/cloudboss/unobin-library-kubernetes/internal/object"
 )

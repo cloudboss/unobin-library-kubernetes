@@ -3,13 +3,13 @@ package v1
 import (
 	"github.com/cloudboss/unobin/pkg/runtime"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	"github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 	svc "github.com/cloudboss/unobin-library-kubernetes/internal/api/apiregistration/v1"
 )
 
 func Library() *runtime.Library {
 	service := runtime.MakeResource[
-		svc.APIServiceResource, *svc.APIServiceResourceOutput, *config.Configuration,
+		svc.APIServiceResource, *svc.APIServiceResourceOutput, *kubernetes.Configuration,
 	]((&svc.APIServiceResource{}).ResourceDefinition())
 	return &runtime.Library{
 		Name:        "kubernetes-apiregistration-v1",
@@ -18,7 +18,7 @@ func Library() *runtime.Library {
 			RequiredAPI:            "1.2",
 			SuggestedUnobinVersion: "v0.14.0-a.1",
 		},
-		Configuration: config.LibraryConfiguration(),
+		Configuration: kubernetes.LibraryConfiguration(),
 		Resources: map[string]runtime.ResourceRegistration{
 			"api-service": svc.APIServiceRegistration[
 				svc.APIServiceResource, *svc.APIServiceResourceOutput,

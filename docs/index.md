@@ -30,8 +30,8 @@ factory: {
 
 ## Configuration
 
-All packages use
-`library-config('github.com/cloudboss/unobin-library-kubernetes//config')`.
+Kubernetes packages use
+`library-config('github.com/cloudboss/unobin-library-kubernetes//config/kubernetes')`.
 Configuration follows client-go loading rules: `KUBECONFIG` selects kubeconfig
 files to merge, and `~/.kube/config` is the default when it is unset. An empty
 configuration also supports in-cluster ServiceAccount credentials.
@@ -48,7 +48,7 @@ Pass a configuration input to several aliases to use the same cluster:
 ```
 inputs: {
   kubernetes-config: {
-    type: library-config('github.com/cloudboss/unobin-library-kubernetes//config')
+    type: library-config('github.com/cloudboss/unobin-library-kubernetes//config/kubernetes')
     default: {}
   }
 }

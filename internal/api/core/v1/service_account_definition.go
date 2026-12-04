@@ -9,7 +9,7 @@ import (
 	"github.com/cloudboss/unobin/pkg/runtime"
 	corev1 "k8s.io/api/core/v1"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	config "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 )
 
 func (r *ServiceAccountResource) ResourceDefinition() runtime.ResourceDefinition[

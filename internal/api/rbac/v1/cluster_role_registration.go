@@ -6,7 +6,7 @@ import (
 
 	"github.com/cloudboss/unobin/pkg/runtime"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	config "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 )
 
 func clusterRoleResourceRegistration() runtime.ResourceRegistration {

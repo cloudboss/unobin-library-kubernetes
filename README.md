@@ -5,9 +5,12 @@ Kubernetes libraries for [Unobin](https://github.com/cloudboss/unobin).
 Read the [full documentation](https://cloudboss.co/docs/unobin-library-kubernetes/).
 
 The shared Kubernetes configuration is available at
-`github.com/cloudboss/unobin-library-kubernetes//config`.
+`github.com/cloudboss/unobin-library-kubernetes//config/kubernetes`.
 
 The Go module is `github.com/cloudboss/unobin-library-kubernetes`.
+
+The Helm library at `//helm` provides [Helm configuration](docs/helm.md) with
+the shared Kubernetes settings nested under `kubernetes`.
 
 See [Architecture](docs/architecture.md) for public package ownership and API
 group/version boundaries.

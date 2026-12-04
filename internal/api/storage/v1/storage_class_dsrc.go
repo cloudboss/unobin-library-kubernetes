@@ -11,7 +11,7 @@ import (
 
 	"github.com/cloudboss/unobin/pkg/constraint"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	config "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 	"github.com/cloudboss/unobin-library-kubernetes/internal/client"
 )
 

@@ -11,7 +11,7 @@ import (
 	"reflect"
 	"time"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	config "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 	svc "github.com/cloudboss/unobin-library-kubernetes/internal/api/authorization/v1"
 )
 

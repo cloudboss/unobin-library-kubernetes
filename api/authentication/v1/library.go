@@ -3,13 +3,13 @@ package v1
 import (
 	"github.com/cloudboss/unobin/pkg/runtime"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	"github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 	svc "github.com/cloudboss/unobin-library-kubernetes/internal/api/authentication/v1"
 )
 
 func Library() *runtime.Library {
 	tokenRequest := runtime.MakeResource[
-		svc.TokenRequestResource, *svc.TokenRequestResourceOutput, *config.Configuration,
+		svc.TokenRequestResource, *svc.TokenRequestResourceOutput, *kubernetes.Configuration,
 	]((&svc.TokenRequestResource{}).ResourceDefinition())
 	return &runtime.Library{
 		Name:        "kubernetes-authentication-v1",
@@ -18,7 +18,7 @@ func Library() *runtime.Library {
 			RequiredAPI:            "1.2",
 			SuggestedUnobinVersion: "v0.14.0-a.1",
 		},
-		Configuration: config.LibraryConfiguration(),
+		Configuration: kubernetes.LibraryConfiguration(),
 		Resources: map[string]runtime.ResourceRegistration{
 			"token-request": svc.TokenRequestRegistration[
 				svc.TokenRequestResource, *svc.TokenRequestResourceOutput,

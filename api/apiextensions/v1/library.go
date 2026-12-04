@@ -3,7 +3,7 @@ package v1
 import (
 	"github.com/cloudboss/unobin/pkg/runtime"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	"github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 	crd "github.com/cloudboss/unobin-library-kubernetes/internal/api/apiextensions/v1"
 )
 
@@ -15,17 +15,17 @@ func Library() *runtime.Library {
 			RequiredAPI:            "1.2",
 			SuggestedUnobinVersion: "v0.14.0-a.1",
 		},
-		Configuration: config.LibraryConfiguration(),
+		Configuration: kubernetes.LibraryConfiguration(),
 		DataSources: map[string]runtime.DataSourceRegistration{
 			"custom-resource-definition": runtime.MakeDataSource[
 				crd.CustomResourceDefinitionDataSource, *crd.CustomResourceDefinitionDataSourceOutput,
-				*config.Configuration,
+				*kubernetes.Configuration,
 			](),
 		},
 		Resources: map[string]runtime.ResourceRegistration{
 			"custom-resource-definition": runtime.MakeResource[
 				crd.CustomResourceDefinitionResource, *crd.CustomResourceDefinitionResourceOutput,
-				*config.Configuration,
+				*kubernetes.Configuration,
 			]((&crd.CustomResourceDefinitionResource{}).ResourceDefinition()),
 		},
 	}

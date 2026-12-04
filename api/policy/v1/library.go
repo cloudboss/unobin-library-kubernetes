@@ -3,7 +3,7 @@ package v1
 import (
 	"github.com/cloudboss/unobin/pkg/runtime"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	"github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 	policy "github.com/cloudboss/unobin-library-kubernetes/internal/api/policy/v1"
 )
 
@@ -15,15 +15,15 @@ func Library() *runtime.Library {
 			RequiredAPI:            "1.2",
 			SuggestedUnobinVersion: "v0.14.0-a.1",
 		},
-		Configuration: config.LibraryConfiguration(),
+		Configuration: kubernetes.LibraryConfiguration(),
 		Actions: map[string]runtime.ActionRegistration{
 			"evict-pod": runtime.MakeAction[policy.EvictPodAction,
-				*policy.EvictPodActionOutput, *config.Configuration](),
+				*policy.EvictPodActionOutput, *kubernetes.Configuration](),
 		},
 		Resources: map[string]runtime.ResourceRegistration{
 			"pod-disruption-budget": runtime.MakeResource[
 				policy.PodDisruptionBudgetResource, *policy.PodDisruptionBudgetResourceOutput,
-				*config.Configuration,
+				*kubernetes.Configuration,
 			]((&policy.PodDisruptionBudgetResource{}).ResourceDefinition()),
 		},
 	}

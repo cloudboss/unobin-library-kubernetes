@@ -11,7 +11,7 @@ import (
 	"github.com/cloudboss/unobin/pkg/runtime"
 	"k8s.io/apimachinery/pkg/api/resource"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	config "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 )
 
 func (r *DeploymentResource) ResourceDefinition() runtime.ResourceDefinition[

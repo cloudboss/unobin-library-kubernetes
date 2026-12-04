@@ -22,7 +22,7 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	api "k8s.io/kube-aggregator/pkg/apis/apiregistration/v1"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	config "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 )
 
 const (

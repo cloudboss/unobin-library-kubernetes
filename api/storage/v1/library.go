@@ -3,7 +3,7 @@ package v1
 import (
 	"github.com/cloudboss/unobin/pkg/runtime"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	"github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 	storagev1 "github.com/cloudboss/unobin-library-kubernetes/internal/api/storage/v1"
 )
 
@@ -15,20 +15,20 @@ func Library() *runtime.Library {
 			RequiredAPI:            "1.2",
 			SuggestedUnobinVersion: "v0.14.0-a.1",
 		},
-		Configuration: config.LibraryConfiguration(),
+		Configuration: kubernetes.LibraryConfiguration(),
 		Resources: map[string]runtime.ResourceRegistration{
 			"csi-driver": runtime.MakeResource[
-				storagev1.CSIDriverResource, *storagev1.CSIDriverResourceOutput, *config.Configuration,
+				storagev1.CSIDriverResource, *storagev1.CSIDriverResourceOutput, *kubernetes.Configuration,
 			]((&storagev1.CSIDriverResource{}).ResourceDefinition()),
 			"storage-class": runtime.MakeResource[
 				storagev1.StorageClassResource, *storagev1.StorageClassResourceOutput,
-				*config.Configuration,
+				*kubernetes.Configuration,
 			]((&storagev1.StorageClassResource{}).ResourceDefinition()),
 		},
 		DataSources: map[string]runtime.DataSourceRegistration{
 			"storage-class": runtime.MakeDataSource[
 				storagev1.StorageClassDataSource, *storagev1.StorageClassDataSourceOutput,
-				*config.Configuration,
+				*kubernetes.Configuration,
 			](),
 		},
 	}

@@ -16,7 +16,7 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	typeddiscoveryv1 "k8s.io/client-go/kubernetes/typed/discovery/v1"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	config "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 	"github.com/cloudboss/unobin-library-kubernetes/internal/client"
 	"github.com/cloudboss/unobin-library-kubernetes/internal/object"
 )

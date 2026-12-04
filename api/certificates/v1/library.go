@@ -3,7 +3,7 @@ package v1
 import (
 	"github.com/cloudboss/unobin/pkg/runtime"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	"github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 	certificatesv1 "github.com/cloudboss/unobin-library-kubernetes/internal/api/certificates/v1"
 )
 
@@ -15,11 +15,11 @@ func Library() *runtime.Library {
 			RequiredAPI:            "1.2",
 			SuggestedUnobinVersion: "v0.14.0-a.1",
 		},
-		Configuration: config.LibraryConfiguration(),
+		Configuration: kubernetes.LibraryConfiguration(),
 		Resources: map[string]runtime.ResourceRegistration{
 			"certificate-signing-request": runtime.MakeResource[
 				certificatesv1.CertificateSigningRequestResource,
-				*certificatesv1.CertificateSigningRequestResourceOutput, *config.Configuration,
+				*certificatesv1.CertificateSigningRequestResourceOutput, *kubernetes.Configuration,
 			]((&certificatesv1.CertificateSigningRequestResource{}).ResourceDefinition()),
 		},
 	}

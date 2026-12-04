@@ -18,7 +18,7 @@ import (
 	"k8s.io/client-go/rest"
 	"k8s.io/utils/ptr"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	config "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 	lease "github.com/cloudboss/unobin-library-kubernetes/internal/api/coordination/v1"
 	"github.com/cloudboss/unobin/pkg/runtime"
 )

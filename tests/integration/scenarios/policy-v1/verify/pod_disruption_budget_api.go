@@ -9,7 +9,7 @@ import (
 
 	"github.com/cloudboss/unobin/pkg/runtime"
 
-	"github.com/cloudboss/unobin-library-kubernetes/config"
+	config "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 	policy "github.com/cloudboss/unobin-library-kubernetes/internal/api/policy/v1"
 )
 
