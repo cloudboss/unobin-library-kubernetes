@@ -168,8 +168,7 @@ func TestIngressClassCreateUpdateAndRefresh(t *testing.T) {
 		{
 			"apiVersion": "networking.k8s.io/v1", "kind": "IngressClass",
 			"metadata": map[string]any{
-				"generateName": "example-", "creationTimestamp": nil,
-				"labels":      map[string]any{"ignore-tracked": "configured"},
+				"generateName": "example-", "labels": map[string]any{"ignore-tracked": "configured"},
 				"annotations": map[string]any{"internal.kubernetes.io/tracked": "configured"},
 			},
 			"spec": map[string]any{
@@ -197,7 +196,7 @@ func ingressClassPut(parameters map[string]any) map[string]any {
 		"apiVersion": "networking.k8s.io/v1", "kind": "IngressClass",
 		"metadata": map[string]any{
 			"name": "example-actual", "generateName": "example-", "namespace": "default",
-			"uid": "uid", "creationTimestamp": nil,
+			"uid": "uid",
 		},
 		"spec": spec,
 	}
@@ -216,7 +215,7 @@ func TestIngressClassOmittedSpecInputs(t *testing.T) {
 			require.NoError(t, json.NewDecoder(req.Body).Decode(&body))
 			require.Equal(t, map[string]any{
 				"apiVersion": "networking.k8s.io/v1", "kind": "IngressClass",
-				"metadata": map[string]any{"name": "explicit", "creationTimestamp": nil},
+				"metadata": map[string]any{"name": "explicit"},
 				"spec":     map[string]any{},
 			}, body)
 			obj := networkingv1.IngressClass{

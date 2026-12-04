@@ -4,7 +4,6 @@
   "metadata": {
     "name": "example",
     "namespace": "example",
-    "creationTimestamp": null,
     "labels": {"example.com/value": "example"},
     "annotations": {"example.com/value": "example"}
   },
@@ -133,7 +132,6 @@
         "ephemeral": {
           "volumeClaimTemplate": {
             "metadata": {
-              "creationTimestamp": null,
               "labels": {"example.com/value": "example"},
               "annotations": {"example.com/value": "example"}
             },

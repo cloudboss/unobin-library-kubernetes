@@ -101,7 +101,7 @@ func TestClusterRoleBindingCreateAndRead(t *testing.T) {
 					"apiGroup": "custom", "namespace": "other"},
 				map[string]any{"kind": "User", "name": "alice", "namespace": "default"},
 			}, body["subjects"])
-			require.Equal(t, map[string]any{"creationTimestamp": nil, "generateName": "system:reader-",
+			require.Equal(t, map[string]any{"generateName": "system:reader-",
 				"annotations": map[string]any{"EXAMPLE.COM/KEY": "Keep spelling"}},
 				body["metadata"])
 		}

@@ -135,8 +135,7 @@ func evictionStep(t *testing.T, p corev1.Pod) drainStep {
 			var got map[string]any
 			require.NoError(t, json.Unmarshal(body, &got))
 			require.Equal(t, map[string]any{"apiVersion": "policy/v1", "kind": "Eviction",
-				"metadata": map[string]any{"name": p.Name, "namespace": p.Namespace,
-					"creationTimestamp": nil},
+				"metadata": map[string]any{"name": p.Name, "namespace": p.Namespace},
 				"deleteOptions": map[string]any{"preconditions": map[string]any{"uid": string(p.UID)}}},
 				got)
 		}}

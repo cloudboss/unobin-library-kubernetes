@@ -40,7 +40,7 @@ func TestMutatingWebhookCreateRefreshAndDelete(t *testing.T) {
 	require.Equal(t, "Never", *output.Webhook[0].ReinvocationPolicy)
 	require.JSONEq(t, `{
 		"kind":"MutatingWebhookConfiguration","apiVersion":"admissionregistration.k8s.io/v1",
-		"metadata":{"name":"example","creationTimestamp":null},
+		"metadata":{"name":"example"},
 		"webhooks":[{
 			"name":"first.example.test",
 			"clientConfig":{"url":"https://first.example.test/check"},
@@ -791,8 +791,7 @@ func requireMutatingPOSTWithOverrides(t *testing.T, server *mutatingHTTP) {
 	t.Helper()
 	require.JSONEq(t, `{
 		"kind":"MutatingWebhookConfiguration","apiVersion":"admissionregistration.k8s.io/v1",
-		"metadata":{"name":"example","labels":{"example.test/old":"old","keep":"same"},
-			"creationTimestamp":null},
+		"metadata":{"name":"example","labels":{"example.test/old":"old","keep":"same"}},
 		"webhooks":[
 			{"name":"first.example.test","clientConfig":{"url":"https://first.example.test/check"},
 			 "admissionReviewVersions":["v1","v1beta1"],"sideEffects":"None",

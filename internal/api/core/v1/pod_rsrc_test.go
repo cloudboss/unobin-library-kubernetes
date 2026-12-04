@@ -16,7 +16,7 @@ func TestPodDefaultRequest(t *testing.T) {
 	require.NoError(t, err)
 	require.JSONEq(t, `{
 		 "apiVersion":"v1","kind":"Pod",
-		"metadata":{"name":"pod","namespace":"default","creationTimestamp":null},
+		"metadata":{"name":"pod","namespace":"default"},
 		"spec":{"containers":null,"automountServiceAccountToken":true,"enableServiceLinks":true,
 		"shareProcessNamespace":false,"dnsPolicy":"ClusterFirst","restartPolicy":"Always",
 		"terminationGracePeriodSeconds":30},"status":{}

@@ -31,7 +31,7 @@ func TestEndpointSliceCreate(t *testing.T) {
 				if req.Method == "POST" {
 					require.JSONEq(t,
 						`{"apiVersion":"discovery.k8s.io/v1","kind":"EndpointSlice",`+
-							`"metadata":{"creationTimestamp":null,`+tt.metadata+
+							`"metadata":{`+tt.metadata+
 							`},"addressType":"IPv4","endpoints":[{"addresses":["192.0.2.5",`+
 							`"192.0.2.4"],"conditions":{"ready":true,"serving":false,`+
 							`"terminating":false},"hostname":"test","nodeName":"node","zone":"zone",`+

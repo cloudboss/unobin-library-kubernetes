@@ -74,14 +74,14 @@ func TestPriorityClassCreateRequests(t *testing.T) {
 		body string
 	}{
 		{"omitted defaults", func(r *scheduling.PriorityClassResource) {},
-			`{"metadata":{"name":"example","creationTimestamp":null},` +
+			`{"metadata":{"name":"example"},` +
 				`"value":0,"preemptionPolicy":"PreemptLowerPriority"}`},
 		{"explicit defaults", func(r *scheduling.PriorityClassResource) {
 			r.Description, r.GlobalDefault, r.PreemptionPolicy =
 				new(""), new(false), new("PreemptLowerPriority")
 			r.Metadata.Annotations, r.Metadata.Labels =
 				new(map[string]string{}), new(map[string]string{})
-		}, `{"metadata":{"name":"example","creationTimestamp":null},` +
+		}, `{"metadata":{"name":"example"},` +
 			`"value":0,"preemptionPolicy":"PreemptLowerPriority"}`},
 		{"generated negative", func(r *scheduling.PriorityClassResource) {
 			r.Metadata.Name, r.Metadata.GenerateName = nil, new("example-")
@@ -89,13 +89,13 @@ func TestPriorityClassCreateRequests(t *testing.T) {
 			r.Metadata.Labels = new(map[string]string{"example.com/team": "label"})
 			r.Value, r.Description, r.GlobalDefault, r.PreemptionPolicy =
 				-19, new("example priority"), new(true), new("Never")
-		}, `{"metadata":{"generateName":"example-","creationTimestamp":null,` +
+		}, `{"metadata":{"generateName":"example-",` +
 			`"annotations":{"example.com/desc":"annotation"},"labels":{"example.com/team":"label"}},` +
 			`"value":-19,"description":"example priority","globalDefault":true,` +
 			`"preemptionPolicy":"Never"}`},
 		{"narrowed", func(r *scheduling.PriorityClassResource) {
 			r.Value = 2147483648
-		}, `{"metadata":{"name":"example","creationTimestamp":null},` +
+		}, `{"metadata":{"name":"example"},` +
 			`"value":-2147483648,"preemptionPolicy":"PreemptLowerPriority"}`},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

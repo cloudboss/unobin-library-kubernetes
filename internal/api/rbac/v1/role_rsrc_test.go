@@ -87,8 +87,7 @@ func TestRoleCreateAndRead(t *testing.T) {
 			require.Equal(t, map[string]any{
 				"kind": "Role", "apiVersion": "rbac.authorization.k8s.io/v1",
 				"metadata": map[string]any{
-					"creationTimestamp": nil,
-					"namespace":         "default", "generateName": "system:reader-",
+					"namespace": "default", "generateName": "system:reader-",
 					"annotations": map[string]any{"EXAMPLE.COM/KEY": "Keep spelling"},
 					"labels": map[string]any{
 						"app": "reader", "ignored.example/key": "managed",

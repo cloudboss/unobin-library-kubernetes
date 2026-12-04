@@ -179,7 +179,7 @@ func TestRuntimeClassCreate(t *testing.T) {
 			require.Empty(t, wrongCalls())
 			require.JSONEq(t, `{
 				"kind":"RuntimeClass","apiVersion":"node.k8s.io/v1",
-				"metadata":{"creationTimestamp":null,`+tt.request+`},"handler":"run-1"
+				"metadata":{`+tt.request+`},"handler":"run-1"
 			}`, got[0].body)
 			require.JSONEq(t, `{
 				"kind":"DeleteOptions","apiVersion":"node.k8s.io/v1","preconditions":{"uid":"uid-1"}

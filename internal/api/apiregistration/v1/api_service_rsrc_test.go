@@ -260,7 +260,7 @@ func TestAPIServiceCreate(t *testing.T) {
 			requests := s.takeRequests()
 			requireTrace(t, requests, "POST "+collection, "GET "+testItem, "GET "+testItem)
 			require.JSONEq(t, `{"kind":"APIService","apiVersion":"apiregistration.k8s.io/v1",
-				"metadata":{"name":"v1.example.test","creationTimestamp":null,
+				"metadata":{"name":"v1.example.test",
 					"annotations":{"EXAMPLE.test/Key":"Value"},"labels":{"example.test/Empty":""}},
 				"spec":{"group":"example.test","version":"v1","groupPriorityMinimum":20,
 					"versionPriority":10`+tc.want+`},"status":{}}`, requests[0].body)

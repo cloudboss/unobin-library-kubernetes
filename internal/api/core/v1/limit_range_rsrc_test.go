@@ -41,7 +41,7 @@ func TestLimitRangeCreateEmptySpec(t *testing.T) {
 					require.NoError(t, json.NewDecoder(req.Body).Decode(&body))
 					require.JSONEq(t, `{"limits":null}`, string(body["spec"]))
 					require.JSONEq(t,
-						`{"namespace":"default","generateName":"assigned-","creationTimestamp":null}`,
+						`{"namespace":"default","generateName":"assigned-"}`,
 						string(body["metadata"]))
 				}
 				respond(t, w, obj)

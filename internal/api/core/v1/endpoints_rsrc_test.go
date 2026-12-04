@@ -27,7 +27,7 @@ func TestEndpointsCreateRefreshesGeneratedIdentity(t *testing.T) {
 			body, err := io.ReadAll(req.Body)
 			require.NoError(t, err)
 			require.JSONEq(t, `{"apiVersion":"v1","kind":"Endpoints",
-				"metadata":{"generateName":"subject-","namespace":"default","creationTimestamp":null},
+				"metadata":{"generateName":"subject-","namespace":"default"},
 				"subsets":[{"addresses":[{"ip":"192.0.2.1"}],"ports":[{"port":80,"protocol":"TCP"}]}]}
 			`, string(body))
 			respond(t, w, &endpointsObject{ObjectMeta: metav1.ObjectMeta{
@@ -94,9 +94,10 @@ func TestEndpointsCreateNamespaceAndEmptyMembers(t *testing.T) {
 				if req.Method == http.MethodPost {
 					body, err := io.ReadAll(req.Body)
 					require.NoError(t, err)
-					wantMetadata := map[string]any{"name": "subject", "creationTimestamp": nil,
-						"annotations": map[string]string{"example.com/empty": ""},
-						"labels":      map[string]string{"name": "value"}}
+					wantMetadata := map[string]any{
+						"name": "subject", "annotations": map[string]string{"example.com/empty": ""},
+						"labels": map[string]string{"name": "value"},
+					}
 					if live.Namespace != "" {
 						wantMetadata["namespace"] = live.Namespace
 					}
@@ -143,7 +144,7 @@ func TestEndpointsAPIDomainConversion(t *testing.T) {
 		body, err := io.ReadAll(req.Body)
 		require.NoError(t, err)
 		require.JSONEq(t, `{"apiVersion":"v1","kind":"Endpoints","metadata":{
-			"name":"subject","namespace":"default","creationTimestamp":null},
+			"name":"subject","namespace":"default"},
 			"subsets":[
 				{"ports":[{"port":80,"protocol":"unsupported"}]},
 				{"addresses":[{"ip":"192.0.2.1"},{"ip":"2001:db8::4","hostname":"host",

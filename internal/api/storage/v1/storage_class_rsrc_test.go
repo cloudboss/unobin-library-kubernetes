@@ -74,7 +74,7 @@ func TestStorageClassCreateRequests(t *testing.T) {
 	}{
 		{"defaults", func(*svc.StorageClassResource) {}, `{
 			"kind":"StorageClass","apiVersion":"storage.k8s.io/v1",
-			"metadata":{"generateName":"example-","creationTimestamp":null},
+			"metadata":{"generateName":"example-"},
 			"provisioner":"example/provisioner","reclaimPolicy":"Delete",
 			"volumeBindingMode":"Immediate","allowVolumeExpansion":true
 		}`},
@@ -94,7 +94,7 @@ func TestStorageClassCreateRequests(t *testing.T) {
 			}}
 		}, `{
 			"kind":"StorageClass","apiVersion":"storage.k8s.io/v1",
-			"metadata":{"generateName":"example-","creationTimestamp":null,"labels":{"app":""}},
+			"metadata":{"generateName":"example-","labels":{"app":""}},
 			"provisioner":"example/provisioner","parameters":{"option":""},
 			"reclaimPolicy":"Retain","volumeBindingMode":"WaitForFirstConsumer",
 			"allowVolumeExpansion":false,"mountOptions":["a","z"],
@@ -110,7 +110,7 @@ func TestStorageClassCreateRequests(t *testing.T) {
 			r.AllowedTopologies = &[]svc.StorageClassTopologyTerm{}
 		}, `{
 			"kind":"StorageClass","apiVersion":"storage.k8s.io/v1",
-			"metadata":{"generateName":"example-","creationTimestamp":null},
+			"metadata":{"generateName":"example-"},
 			"provisioner":"example/provisioner","reclaimPolicy":"Delete",
 			"volumeBindingMode":"Immediate","allowVolumeExpansion":true
 		}`},
@@ -118,7 +118,7 @@ func TestStorageClassCreateRequests(t *testing.T) {
 			r.AllowedTopologies = &[]svc.StorageClassTopologyTerm{{}}
 		}, `{
 			"kind":"StorageClass","apiVersion":"storage.k8s.io/v1",
-			"metadata":{"generateName":"example-","creationTimestamp":null},
+			"metadata":{"generateName":"example-"},
 			"provisioner":"example/provisioner","reclaimPolicy":"Delete",
 			"volumeBindingMode":"Immediate","allowVolumeExpansion":true,
 			"allowedTopologies":[{}]
@@ -129,7 +129,7 @@ func TestStorageClassCreateRequests(t *testing.T) {
 			}}
 		}, `{
 			"kind":"StorageClass","apiVersion":"storage.k8s.io/v1",
-			"metadata":{"generateName":"example-","creationTimestamp":null},
+			"metadata":{"generateName":"example-"},
 			"provisioner":"example/provisioner","reclaimPolicy":"Delete",
 			"volumeBindingMode":"Immediate","allowVolumeExpansion":true,
 			"allowedTopologies":[{}]
@@ -140,7 +140,7 @@ func TestStorageClassCreateRequests(t *testing.T) {
 			}}
 		}, `{
 			"kind":"StorageClass","apiVersion":"storage.k8s.io/v1",
-			"metadata":{"generateName":"example-","creationTimestamp":null},
+			"metadata":{"generateName":"example-"},
 			"provisioner":"example/provisioner","reclaimPolicy":"Delete",
 			"volumeBindingMode":"Immediate","allowVolumeExpansion":true,
 			"allowedTopologies":[{"matchLabelExpressions":[{"key":"","values":[]}]}]

@@ -102,7 +102,7 @@ func TestCSIDriverCreateRequests(t *testing.T) {
 				{method: "GET", path: driverPath + "/" + live.Name},
 			}, *calls)
 			require.JSONEq(t, `{"kind":"CSIDriver","apiVersion":"storage.k8s.io/v1",
-				"metadata":{"creationTimestamp":null,`+tc.meta+`},"spec":`+tc.spec+`}`,
+				"metadata":{`+tc.meta+`},"spec":`+tc.spec+`}`,
 				(*calls)[0].body)
 			want := driverSaved(c).Outputs
 			want.Metadata.Name = live.Name
@@ -546,7 +546,7 @@ func driverDelete(uid string) string {
 
 func driverPost(name, spec string) string {
 	return `{"kind":"CSIDriver","apiVersion":"storage.k8s.io/v1","metadata":{"name":"` +
-		name + `","creationTimestamp":null},"spec":` + spec + `}` + "\n"
+		name + `"},"spec":` + spec + `}` + "\n"
 }
 
 func TestCSIDriverReadErrors(t *testing.T) {

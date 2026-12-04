@@ -22,11 +22,6 @@ func TestCronJobCompleteModelConversion(t *testing.T) {
 	decoder := json.NewDecoder(bytes.NewReader(encoded))
 	decoder.UseNumber()
 	require.NoError(t, decoder.Decode(&expected))
-	template := expected["template"].(map[string]any)
-	podSpec := template["spec"].(map[string]any)
-	volume := podSpec["volumes"].([]any)[0].(map[string]any)
-	claim := volume["ephemeral"].(map[string]any)["volumeClaimTemplate"].(map[string]any)
-	claim["metadata"].(map[string]any)["creationTimestamp"] = nil
 	actual, err := nativeMap(obj.Spec.JobTemplate.Spec)
 	require.NoError(t, err)
 	assertNativeMembers(t, expected, actual, "spec")

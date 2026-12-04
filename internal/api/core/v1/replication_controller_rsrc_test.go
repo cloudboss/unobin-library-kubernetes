@@ -25,8 +25,8 @@ func TestReplicationControllerDefaultRequest(t *testing.T) {
 	require.NoError(t, err)
 	require.JSONEq(t, `{
  "apiVersion":"v1","kind":"ReplicationController",
- "metadata":{"name":"subject","namespace":"default","creationTimestamp":null},
- "spec":{"replicas":1,"template":{"metadata":{"creationTimestamp":null},
+ "metadata":{"name":"subject","namespace":"default"},
+ "spec":{"replicas":1,"template":{"metadata":{},
  "spec":{"containers":[{"name":"app","image":"image","resources":{},
  "terminationMessagePath":"/dev/termination-log"}],
  "automountServiceAccountToken":true,"enableServiceLinks":true,
