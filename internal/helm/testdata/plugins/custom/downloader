@@ -1,0 +1,4 @@
+#!/bin/sh
+printf '%s\n' 'private-plugin-output' >&2
+touch "${PLUGIN_MARKER}"
+exit 1

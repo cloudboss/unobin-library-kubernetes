@@ -1,0 +1,8 @@
+nested:
+  keep: original
+  replace: old
+scalar: old
+list: [old]
+nullified: old
+swap:
+  key: old

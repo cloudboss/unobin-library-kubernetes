@@ -1,0 +1,8 @@
+name: custom
+version: 0.1.0
+usage: custom test downloader
+description: Custom source rejection fixture
+command: downloader
+downloaders:
+  - command: downloader
+    protocols: [custom]

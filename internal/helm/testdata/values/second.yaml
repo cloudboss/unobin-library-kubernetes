@@ -1,0 +1,7 @@
+nested:
+  replace: new
+scalar:
+  child: new
+list: [new, second]
+nullified: null
+swap: new
