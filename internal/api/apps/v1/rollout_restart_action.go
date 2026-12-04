@@ -217,7 +217,6 @@ func restartPatch(live *rolloutObservation, stamp string) ([]byte, error) {
 	return json.Marshal([]patchOperation{
 		{Op: "test", Path: "/metadata/uid", Value: string(live.meta.GetUID())},
 		{Op: "test", Path: "/metadata/generation", Value: live.meta.GetGeneration()},
-		{Op: "test", Path: "/spec/template/metadata", Value: live.templateMeta},
 		{Op: "add", Path: path, Value: value},
 	})
 }

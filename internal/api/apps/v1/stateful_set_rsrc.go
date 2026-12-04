@@ -198,9 +198,7 @@ func (r *StatefulSetResource) Update(
 		mapPatch("/metadata/annotations", observed.Metadata.Annotations, r.Metadata.Annotations)...)
 	for _, operation := range patch {
 		if operation.Path == "/spec/template" {
-			operations = append(operations, patchOperation{
-				Op: "test", Path: "/spec/template/metadata", Value: live.Spec.Template.ObjectMeta,
-			})
+			operations = append(operations, generationPrecondition(live.Generation))
 			template := operation.Value.(map[string]any)
 			metadata := template["metadata"].(map[string]any)
 			annotations := preserveRolloutAnnotation(

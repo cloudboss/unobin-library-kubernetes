@@ -193,9 +193,7 @@ func (r *DaemonSetResource) Update(
 			desired.Spec.Template.Annotations, live.Spec.Template.Annotations,
 			p.Inputs.Spec.Template.Metadata.Annotations, r.Spec.Template.Metadata.Annotations)
 		patch = append(patch,
-			patchOperation{
-				Op: "test", Path: "/spec/template/metadata", Value: live.Spec.Template.ObjectMeta,
-			},
+			generationPrecondition(live.Generation),
 			patchOperation{Op: "replace", Path: "/spec", Value: desired.Spec})
 	}
 	body, err := json.Marshal(patch)

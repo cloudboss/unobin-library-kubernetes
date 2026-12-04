@@ -48,7 +48,7 @@ func rolloutAnnotationWorkload(
 		previous := *r
 		obj, err := r.expand(nil)
 		require.NoError(t, err)
-		obj.UID, obj.ResourceVersion = "uid", "10"
+		obj.UID, obj.ResourceVersion, obj.Generation = "uid", "10", 1
 		out, err := previous.output(obj, "")
 		require.NoError(t, err)
 		return rolloutAnnotationFixture{
@@ -75,7 +75,7 @@ func rolloutAnnotationWorkload(
 		previous.Spec.Template.Spec = new(*r.Spec.Template.Spec)
 		obj, err := r.expand(nil)
 		require.NoError(t, err)
-		obj.UID, obj.ResourceVersion = "uid", "10"
+		obj.UID, obj.ResourceVersion, obj.Generation = "uid", "10", 1
 		out, err := previous.output(obj, "")
 		require.NoError(t, err)
 		return rolloutAnnotationFixture{
@@ -103,7 +103,7 @@ func rolloutAnnotationWorkload(
 		previous.Spec.Template.Spec = new(*r.Spec.Template.Spec)
 		obj, err := r.expand(nil)
 		require.NoError(t, err)
-		obj.UID, obj.ResourceVersion = "uid", "10"
+		obj.UID, obj.ResourceVersion, obj.Generation = "uid", "10", 1
 		out, err := previous.statefulSetOutput(obj, "", nil)
 		require.NoError(t, err)
 		return rolloutAnnotationFixture{
@@ -253,7 +253,7 @@ func TestRolloutAnnotationEmptyMarker(t *testing.T) {
 func TestRolloutAnnotationUpdateRaces(t *testing.T) {
 	for _, kind := range []string{"deployment", "daemon-set", "stateful-set"} {
 		for _, race := range []string{
-			"uid before get", "uid before patch", "marker added", "marker changed",
+			"uid before get", "uid before patch", "marker added", "marker changed", "labels changed",
 		} {
 			t.Run(kind+" "+race, func(t *testing.T) {
 				f := rolloutAnnotationWorkload(t, kind, nil)
@@ -271,6 +271,14 @@ func TestRolloutAnnotationUpdateRaces(t *testing.T) {
 							f.object.SetUID("other")
 						} else {
 							f.object.SetResourceVersion("11")
+							f.object.SetGeneration(f.object.GetGeneration() + 1)
+							if race == "labels changed" {
+								if f.template.Labels == nil {
+									f.template.Labels = map[string]string{}
+								}
+								f.template.Labels["concurrent"] = "keep"
+								return
+							}
 							f.template.Annotations = map[string]string{testRestartAnnotation: "new"}
 						}
 					}
@@ -286,6 +294,9 @@ func TestRolloutAnnotationUpdateRaces(t *testing.T) {
 				require.Equal(t, initialImage, f.template.Spec.Containers[0].Image)
 				if race == "marker added" || race == "marker changed" {
 					require.Equal(t, "new", f.template.Annotations[testRestartAnnotation])
+				}
+				if race == "labels changed" {
+					require.Equal(t, "keep", f.template.Labels["concurrent"])
 				}
 			})
 		}
@@ -326,6 +337,7 @@ func TestRolloutAnnotationMetadataUpdateRace(t *testing.T) {
 			f.metadata.Labels = new(map[string]string{"example.com/label": "new"})
 			runRolloutAnnotationUpdate(t, &f, func() {
 				f.object.SetResourceVersion("11")
+				f.object.SetGeneration(f.object.GetGeneration() + 1)
 				f.template.Annotations = map[string]string{testRestartAnnotation: "latest"}
 			}, false)
 			require.Equal(t, "latest", f.template.Annotations[testRestartAnnotation])

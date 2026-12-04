@@ -18,12 +18,11 @@ type rolloutTarget struct {
 }
 
 type rolloutObservation struct {
-	meta         metav1.Object
-	templateMeta *metav1.ObjectMeta
-	annotations  map[string]string
-	deployment   *appsv1.Deployment
-	statefulSet  *appsv1.StatefulSet
-	daemonSet    *appsv1.DaemonSet
+	meta        metav1.Object
+	annotations map[string]string
+	deployment  *appsv1.Deployment
+	statefulSet *appsv1.StatefulSet
+	daemonSet   *appsv1.DaemonSet
 }
 
 func (t rolloutTarget) request(ctx context.Context, patch []byte) (*rolloutObservation, error) {
@@ -45,7 +44,6 @@ func (t rolloutTarget) request(ctx context.Context, patch []byte) (*rolloutObser
 			return nil, errors.Join(err, ctx.Err())
 		}
 		o.meta, o.annotations, o.deployment = obj, obj.Spec.Template.Annotations, obj
-		o.templateMeta = &obj.Spec.Template.ObjectMeta
 	case "StatefulSet":
 		api := t.api.StatefulSets(t.namespace)
 		var obj *appsv1.StatefulSet
@@ -59,7 +57,6 @@ func (t rolloutTarget) request(ctx context.Context, patch []byte) (*rolloutObser
 			return nil, errors.Join(err, ctx.Err())
 		}
 		o.meta, o.annotations, o.statefulSet = obj, obj.Spec.Template.Annotations, obj
-		o.templateMeta = &obj.Spec.Template.ObjectMeta
 	case "DaemonSet":
 		api := t.api.DaemonSets(t.namespace)
 		var obj *appsv1.DaemonSet
@@ -73,7 +70,6 @@ func (t rolloutTarget) request(ctx context.Context, patch []byte) (*rolloutObser
 			return nil, errors.Join(err, ctx.Err())
 		}
 		o.meta, o.annotations, o.daemonSet = obj, obj.Spec.Template.Annotations, obj
-		o.templateMeta = &obj.Spec.Template.ObjectMeta
 	default:
 		return nil, fmt.Errorf("unsupported workload kind %q", t.kind)
 	}

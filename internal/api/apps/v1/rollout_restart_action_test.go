@@ -61,9 +61,6 @@ func TestRolloutRestartPatch(t *testing.T) {
 				}
 				original, err := json.Marshal(obj)
 				require.NoError(t, err)
-				var document map[string]any
-				require.NoError(t, json.Unmarshal(original, &document))
-				template := document["spec"].(map[string]any)["template"].(map[string]any)
 				var calls []string
 				c := testAPI(t, func(w http.ResponseWriter, r *http.Request) {
 					resource := map[string]string{"Deployment": "deployments", "StatefulSet": "statefulsets",
@@ -86,7 +83,6 @@ func TestRolloutRestartPatch(t *testing.T) {
 						require.Equal(t, []patchOperation{
 							{Op: "test", Path: "/metadata/uid", Value: "uid"},
 							{Op: "test", Path: "/metadata/generation", Value: float64(4)},
-							{Op: "test", Path: "/spec/template/metadata", Value: template["metadata"]},
 							{Op: "add", Path: path, Value: value}}, operations)
 						patch, err := jsonpatch.DecodePatch(body)
 						require.NoError(t, err)
@@ -382,11 +378,13 @@ func TestRolloutRestartPatchRejectsTargetRace(t *testing.T) {
 							case "generation":
 								meta.Generation++
 							case "marker":
+								meta.Generation++
 								if *annotations == nil {
 									*annotations = map[string]string{}
 								}
 								(*annotations)[rolloutRestartAnnotation] = "2026-11-27T00:00:00Z"
 							case "labels":
+								meta.Generation++
 								switch o := obj.(type) {
 								case *appsv1.Deployment:
 									o.Spec.Template.Labels["concurrent"] = "keep"
@@ -833,15 +831,9 @@ func TestRolloutRestartRetryRefetchesAfterConflict(t *testing.T) {
 			}
 			var operations []patchOperation
 			require.NoError(t, json.NewDecoder(r.Body).Decode(&operations))
-			before, err := json.Marshal(obj)
-			require.NoError(t, err)
-			var document map[string]any
-			require.NoError(t, json.Unmarshal(before, &document))
-			template := document["spec"].(map[string]any)["template"].(map[string]any)
 			require.Equal(t, []patchOperation{
 				{Op: "test", Path: "/metadata/uid", Value: "uid"},
 				{Op: "test", Path: "/metadata/generation", Value: float64(5)},
-				{Op: "test", Path: "/spec/template/metadata", Value: template["metadata"]},
 				{Op: "add", Path: "/spec/template/metadata/annotations/kubectl.kubernetes.io~1restartedAt",
 					Value: restartTime}}, operations)
 			(*annotations)[rolloutRestartAnnotation] = restartTime
