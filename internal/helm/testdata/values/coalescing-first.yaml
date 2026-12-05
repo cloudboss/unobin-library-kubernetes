@@ -1,0 +1,5 @@
+outer:
+  inner:
+    credential: discarded-map
+list: [first]
+nil-to-list: null

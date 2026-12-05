@@ -1,0 +1,5 @@
+exports:
+  bundle:
+    a:
+      nested:
+        credential: chart-secret-canary

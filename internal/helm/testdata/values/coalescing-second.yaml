@@ -1,0 +1,3 @@
+outer: discarded-scalar
+list: null
+nil-to-list: [second]

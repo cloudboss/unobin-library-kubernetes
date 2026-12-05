@@ -1,0 +1,7 @@
+apiVersion: v2
+name: child
+version: 1.0.0
+dependencies:
+  - name: grand
+    version: 1.x
+    alias: sub
