@@ -25,7 +25,7 @@ type ObjectsDataSource struct {
 }
 
 type ObjectsDataSourceOutput struct {
-	Objects *[]Manifest `ub:",sensitive"`
+	Objects *[]Manifest
 }
 
 func (d ObjectsDataSource) Constraints() []constraint.Constraint {

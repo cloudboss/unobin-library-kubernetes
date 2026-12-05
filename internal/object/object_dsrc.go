@@ -23,7 +23,7 @@ type ObjectLookupMetadata struct {
 }
 
 type ObjectDataSourceOutput struct {
-	Object *Manifest `ub:",sensitive"`
+	Object *Manifest
 }
 
 func (d ObjectDataSource) Constraints() []constraint.Constraint {

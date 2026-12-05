@@ -56,22 +56,21 @@ func TestLibrarySchema(t *testing.T) {
 		"force-conflicts": typecheck.TOptional(typecheck.TBoolean()),
 		"delete-timeout":  typecheck.TOptional(typecheck.TString()),
 	}, schema.Resources["object"].Inputs)
-	require.Equal(t, []string{"manifest"}, schema.Resources["object"].SensitiveInputs)
+	require.Empty(t, schema.Resources["object"].SensitiveInputs)
 	require.Equal(t, typecheck.TString(), schema.Resources["object"].Outputs["api-version"])
 	require.NotContains(t, schema.Resources["object"].Outputs, "apiVersion")
-	require.ElementsMatch(t, []string{"fields", "values"},
-		schema.Resources["object"].SensitiveOutputs)
+	require.Empty(t, schema.Resources["object"].SensitiveOutputs)
 	require.Equal(t, typecheck.TOptional(manifest), schema.DataSources["object"].Outputs["object"])
 	require.Equal(t, typecheck.TOptional(typecheck.TList(manifest)),
 		schema.DataSources["objects"].Outputs["objects"])
-	require.Equal(t, []string{"object"}, schema.DataSources["object"].SensitiveOutputs)
-	require.Equal(t, []string{"objects"}, schema.DataSources["objects"].SensitiveOutputs)
+	require.Empty(t, schema.DataSources["object"].SensitiveOutputs)
+	require.Empty(t, schema.DataSources["objects"].SensitiveOutputs)
 	require.Equal(t, map[string]typecheck.Type{"value": typecheck.TOpaque()},
 		schema.DataSources["manifest"].Inputs)
 	require.Equal(t, map[string]typecheck.Type{"manifest": manifest},
 		schema.DataSources["manifest"].Outputs)
-	require.Equal(t, []string{"value"}, schema.DataSources["manifest"].SensitiveInputs)
-	require.Equal(t, []string{"manifest"}, schema.DataSources["manifest"].SensitiveOutputs)
+	require.Empty(t, schema.DataSources["manifest"].SensitiveInputs)
+	require.Empty(t, schema.DataSources["manifest"].SensitiveOutputs)
 }
 
 func TestObjectManifestComparison(t *testing.T) {

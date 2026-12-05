@@ -18,7 +18,8 @@ import (
 type ObjectResource struct {
 	// Manifest is one structured object with apiVersion, kind, and metadata.name.
 	// Nested fields use native Kubernetes names. JSON and YAML strings are rejected.
-	Manifest       Manifest `ub:",sensitive"`
+	// Use the typed core/v1 secret construct for secrets; manifests are not sensitive.
+	Manifest       Manifest
 	FieldManager   *string
 	ForceConflicts *bool
 	DeleteTimeout  *string
@@ -31,8 +32,8 @@ type ObjectResourceOutput struct {
 	Name       string
 	Namespace  string
 	UID        string
-	Fields     string         `ub:",sensitive"`
-	Values     map[string]any `ub:",sensitive"`
+	Fields     string
+	Values     map[string]any
 }
 
 type prior = runtime.Prior[ObjectResource, *ObjectResourceOutput, *config.Configuration]

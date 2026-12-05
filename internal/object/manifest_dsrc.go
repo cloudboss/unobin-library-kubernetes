@@ -11,12 +11,13 @@ import (
 
 // ManifestDataSource converts a decoded JSON or YAML object to a typed manifest.
 // It does not connect to Kubernetes.
+// Use the typed core/v1 secret construct for secrets; manifests are not sensitive.
 type ManifestDataSource struct {
-	Value any `ub:",sensitive"`
+	Value any
 }
 
 type ManifestDataSourceOutput struct {
-	Manifest Manifest `ub:",sensitive"`
+	Manifest Manifest
 }
 
 func (d *ManifestDataSource) Read(

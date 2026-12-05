@@ -170,7 +170,8 @@ factory: {
 `manifest` accepts one structured object with `apiVersion`, `kind`, and
 `metadata.name`. It is an open object with typed `apiVersion`, `kind`,
 `metadata.name`, and optional `metadata.namespace` fields. Other fields retain
-their native Kubernetes names and values. The complete input is sensitive.
+their native Kubernetes names and values. Manifest inputs and outputs are not
+sensitive. Use the typed `secret` construct in `//api/core/v1` for secrets.
 JSON and YAML strings, lists, scalars, and null are rejected. Server-side apply
 requires an explicit name; `metadata.generateName` is not supported. Namespaced
 objects use `metadata.namespace`, or the configured namespace when it is absent.
@@ -191,20 +192,20 @@ name. Deletion waits for the original object to disappear, including finalizers;
 `delete-timeout` defaults to `2m` and accepts a positive Go duration such as `30s`.
 
 Outputs include `server`, `api-version`, `kind`, `name`, `namespace`, and `uid`.
-The sensitive `fields` and `values` outputs store the applied field selection and
+The `fields` and `values` outputs store the applied field selection and
 its observed values for drift detection. Resource versions, timestamps, status,
 and other managers' fields are excluded. The saved selection also detects changes
-when another manager takes ownership of a field. The manifest input is sensitive too;
-configure Unobin state encryption for manifests that contain secrets.
+when another manager takes ownership of a field.
 
 The `dynamic.object` and `dynamic.objects` data sources return the same open
 object contract. Declared fields can be selected, for example
 `data-source.settings.object?.metadata.name`. Arbitrary fields such as `spec`
-are preserved but cannot be selected through this contract.
+are preserved but cannot be selected through this contract. These outputs are
+not sensitive.
 
 For external JSON or YAML, pass the decoded value through `dynamic.manifest`.
 It converts an opaque value to the open manifest contract without contacting
-Kubernetes. Its input and output are sensitive.
+Kubernetes. Its input and output are not sensitive.
 
 ```ub
 data-sources: {

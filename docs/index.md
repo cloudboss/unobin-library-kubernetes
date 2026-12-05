@@ -89,6 +89,10 @@ for a built-in or custom Kubernetes object. It uses server-side apply with field
 ownership, conflict controls, and UID protection. CRDs must be established and
 discoverable before their custom objects are applied.
 
+Dynamic manifest inputs and outputs are not sensitive. Use the typed
+[`secret` construct](reference/core-v1/resources/secret.md) in `//api/core/v1`
+for secrets.
+
 The manifest contract provides typed identity fields and preserves other
 Kubernetes fields. Use the [manifest data source](reference/dynamic/data-sources/manifest.md)
 to convert values from `@core.from-json`, `@core.from-yaml`, or
