@@ -81,8 +81,8 @@ github.com/chai2010/gettext-go v1.0.2 h1:1Lwwip6Q2QGsAdl/ZKPCwTe9fe0CjlUbqj5bFNS
 github.com/chai2010/gettext-go v1.0.2/go.mod h1:y+wnP2cHYaVj19NZhYKAwEMH2CI1gNHeQQ+5AjwawxA=
 github.com/cloudboss/cloudboss-docs/unobin v0.5.0 h1:E7G3nf8999g4E4w8d75DCpGGvpExY5xa/bdfkx89yZ8=
 github.com/cloudboss/cloudboss-docs/unobin v0.5.0/go.mod h1:+tXC8HOdkNGxBWgMWBW/R7fvzOiA4hXzyLk/MW5bcjE=
-github.com/cloudboss/unobin v0.14.0 h1:qgBNSX8I2bWfW+Wpnh9AZwO8GuzZFK96HTXmcG4qg6s=
-github.com/cloudboss/unobin v0.14.0/go.mod h1:kRhDxuiWMb4th9gXZ0rK7QN1nPvzbb4pMIMYhf5i8S8=
+github.com/cloudboss/unobin v0.15.0-a.1 h1:HBf+YyNphzjHuS2pdwNgSPoeriU6gurFonh+rR6yFII=
+github.com/cloudboss/unobin v0.15.0-a.1/go.mod h1:kRhDxuiWMb4th9gXZ0rK7QN1nPvzbb4pMIMYhf5i8S8=
 github.com/cloudflare/circl v1.6.3 h1:9GPOhQGF9MCYUeXyMYlqTR6a5gTrgR/fBLXvUgtVcg8=
 github.com/cloudflare/circl v1.6.3/go.mod h1:2eXP6Qfat4O/Yhh8BznvKnJ+uzEoTQ6jVKJRn81BiS4=
 github.com/containerd/containerd v1.7.30 h1:/2vezDpLDVGGmkUXmlNPLCCNKHJ5BbC5tJB5JNzQhqE=
