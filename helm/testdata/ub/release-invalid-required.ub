@@ -1,0 +1,6 @@
+factory: {
+  library-configs: { helm: {} }
+  resources: {
+    example: helm.release {}
+  }
+}

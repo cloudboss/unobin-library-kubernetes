@@ -1,0 +1,24 @@
+factory: {
+  library-configs: { helm: action.seed.resolved-configuration }
+  inputs: {
+    configuration: { type: opaque }
+    chart:         { type: string }
+    name:          { type: string }
+    kind:          { type: optional(string) }
+  }
+  actions: {
+    seed: test.seed {
+      configuration: input.configuration
+      chart:         input.chart
+      name:          input.name
+      kind:          input.kind
+    }
+  }
+  resources: {
+    example: helm.release {
+      chart: action.seed.resolved-chart
+      name:  action.seed.resolved-name
+      set:   [{ name: 'message', value: 'hello', type: action.seed.resolved-kind }]
+    }
+  }
+}

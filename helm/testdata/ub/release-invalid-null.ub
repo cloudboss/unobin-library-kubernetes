@@ -1,0 +1,11 @@
+factory: {
+  library-configs: { helm: {} }
+  resources: {
+    example: helm.release {
+      chart:         null
+      name:          null
+      set-list:      [{ name: 'key', value: null }]
+      set-sensitive: [{ name: 'secret', value: null }]
+    }
+  }
+}

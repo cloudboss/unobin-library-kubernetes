@@ -1,0 +1,21 @@
+factory: {
+  library-configs: { helm: {} }
+  resources: {
+    example: helm.release {
+      chart:             ''
+      name:              'valid'
+      atomic:            true
+      cleanup-on-fail:   true
+      replace:           true
+      upgrade-install:   true
+      reuse-values:      true
+      lint:              true
+      set-wo:            []
+      set-wo-revision:   1
+      disable-crd-hooks: true
+      timeouts:          {}
+      manifest:          ''
+      resources:         {}
+    }
+  }
+}

@@ -1,0 +1,17 @@
+factory: {
+  library-configs: { helm: {} }
+  resources: {
+    example: helm.release {
+      chart:         'chart'
+      name:          'a.valid-release'
+      set:           [{ name: '', type: 'literal', value: '{}' }, { name: 'key' }]
+      set-list:      [{ name: '', value: [] }]
+      set-sensitive: [{ name: 'secret', value: '', type: 'literal' }]
+      postrender:    { binary-path: '' }
+      timeout:       -1
+      max-history:   -1
+      reset-values:  true
+    }
+  }
+  outputs: { metadata: { value: resource.example.metadata } }
+}

@@ -1,0 +1,15 @@
+stack: {
+  factory: {
+    inputs: {
+      name:          'unobin-release-failure'
+      message:       'timeout'
+      image:         'registry.k8s.io/pause:3.9'
+      timeout:       90
+      job-completes: false
+    }
+  }
+  state: local {
+    path: '.unobin/failed-state'
+  }
+  encryption: noop {}
+}

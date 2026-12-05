@@ -9,7 +9,8 @@ The shared Kubernetes configuration is available at
 
 The Go module is `github.com/cloudboss/unobin-library-kubernetes`.
 
-The [Helm library](docs/helm.md) at `//helm` renders charts with the `template`
+The [Helm library](docs/helm.md) at `//helm` manages releases with `release` and
+renders charts with the `template`
 data source. Its configuration nests the shared Kubernetes settings under `kubernetes`.
 
 See [Architecture](docs/architecture.md) for public package ownership and API

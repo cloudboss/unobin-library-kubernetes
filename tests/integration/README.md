@@ -9,6 +9,13 @@ selection, discovery, REST mapping, and independent aliases with Secret and
 ConfigMap storage. It creates and deletes temporary namespaces and Helm storage
 entries through the Helm SDK. It does not install charts.
 
+The `helm-release` scenario installs and upgrades a chart through a compiled
+factory, checks Deployment readiness, regular Job completion and hook completion,
+and destroys it.
+It also checks external Helm upgrades and rollback, metadata-only history,
+child-object edits and deletion, and a regular Job timeout while its Deployment
+is ready, with explicit teardown of history and objects outside target state.
+
 Typed scenarios group constructs by Kubernetes API group and version, such as
 `apps-v1` and `rbac-v1`. Each group shares a factory, initial and updated
 configurations, and a Kubernetes verifier. The `core-v1-admission` scenario

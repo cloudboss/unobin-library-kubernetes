@@ -1,0 +1,16 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-regular-{{ .Release.Revision }}
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: complete
+          {{- if .Values.jobCompletes }}
+          image: busybox:1.37
+          command: [sh, -c, 'exit 0']
+          {{- else }}
+          image: registry.k8s.io/pause:3.9
+          {{- end }}

@@ -1,0 +1,13 @@
+factory: {
+  library-configs: { helm: {} }
+  resources: {
+    example: helm.release {
+      chart:         ''
+      name:          'valid'
+      set:           [{}]
+      set-list:      [{}]
+      set-sensitive: [{}]
+      postrender:    {}
+    }
+  }
+}

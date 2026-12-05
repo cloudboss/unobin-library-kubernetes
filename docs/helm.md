@@ -1,7 +1,7 @@
 # Helm
 
 Import `github.com/cloudboss/unobin-library-kubernetes//helm` for Helm. This
-library provides the `template` data source for chart rendering. Helm and
+library provides the `release` resource and the `template` data source. Helm and
 Kubernetes client code is compiled into the factory; the `helm` and `kubectl`
 executables are not required.
 
@@ -79,6 +79,86 @@ enable Helm action logs containing chart values or credentials.
 Chart acquisition and dependency updates support local files, HTTP(S), and OCI.
 Third-party downloader plugins are not executed; `plugins-path` does not enable
 them.
+
+## Releases
+
+The `release` resource requires `chart` and `name`. It installs an application
+chart, upgrades it when managed inputs or stored Helm content change, and
+uninstalls it on destroy. Names use Helm syntax and contain 1–53 characters.
+The same local, archive, HTTP(S), repository, and OCI sources described below
+apply. A requested version must match the loaded chart version, with an optional
+leading `v`.
+
+```ub
+factory: {
+  imports: { helm: 'github.com/cloudboss/unobin-library-kubernetes//helm' }
+  library-configs: { helm: {} }
+  resources: {
+    application: helm.release {
+      chart: './charts/application'
+      name: 'application'
+      namespace: 'default'
+      values: ['replicas: 2']
+    }
+  }
+}
+```
+
+Operations finish synchronously. `wait` defaults to true, `wait-for-jobs` to
+false, and `timeout` to 300 seconds. `disable-webhooks` disables Helm hooks.
+Install supports `create-namespace`, `skip-crds`, `render-subchart-notes`
+(true by default), and `take-ownership`. Upgrade also supports `force-update`,
+`reset-values`, `recreate-pods`, and `max-history` (zero means unlimited).
+`description` is used when another change requires an operation; it does not
+cause an upgrade by itself. `postrender` accepts `binary-path` and ordered `args`.
+An empty binary path disables post-rendering.
+
+Uninstall respects Helm's `helm.sh/resource-policy: keep` annotation. Kept objects
+remain after release history is deleted. Informational text about kept objects
+does not make a successful uninstall fail.
+
+`reset-values` defaults to false. With no desired overrides, Helm can retain the
+previous release Config. Removing all overrides does not guarantee that old
+values are cleared; use `reset-values: true` when that is required. Nonempty
+overrides follow ordinary Helm upgrade behavior. `reuse-values` and `lint` are
+not supported in this release. Normal rendering and chart values-schema checks
+still run through Helm.
+
+The resource saves the actual server, namespace, name, and storage driver.
+Refresh and destroy use that address with current credentials. Explicit edits
+to `name`, `namespace`, or the configuration fields `helm-driver`, `namespace`,
+`kubernetes.server`, `kubernetes.kubeconfig`, `kubernetes.current-context`, and
+`kubernetes.namespace` replace the release, even when the resolved address is
+equal. Changes to environment variables or kubeconfig file contents alone do
+not retarget an existing release.
+
+The published SDK also compares optional configuration object presence. Adding
+or removing `kubernetes`, including an empty or credentials-only object, can
+replace the release. Token changes within an existing object do not replace it
+when addressing and managed history are unchanged. An omitted object and an
+explicit null retain the SDK's ordinary null behavior.
+
+Drift detection compares stored chart content and effective values in Helm
+history. An external Helm upgrade or rollback can require an update. Direct
+changes to chart-created Kubernetes objects are outside this comparison.
+Revision, timestamps, notes, and other informational metadata alone do not cause
+updates. Metadata describes the last successful managed operation. Refresh
+accepts current history observations under Unobin's normal refresh behavior.
+A saved NoOp plan uses its planned observation; make a new plan to detect later
+external changes.
+
+Errors return without automatic retries, rollback, cleanup, or release adoption.
+Failed, pending, and other non-deployed history requires manual resolution.
+A failed install can leave history and objects outside Unobin state; inspect
+and resolve them before retrying. `atomic`, `cleanup-on-fail`, `replace`,
+`upgrade-install`, Terraform `timeouts`, and import are unsupported. Uninstall
+uses Helm's keep-resource policy and does not promise namespace or CRD deletion.
+
+Release `set-sensitive`, YAML values, and repository passwords persist as
+sensitive inputs. Metadata cloaks `set-sensitive` paths; metadata and history
+comparison outputs are sensitive. `set-wo` and `set-wo-revision` are unsupported,
+and `set-sensitive` does not provide write-only storage. No manifest or live
+resource map is exported.
 
 ## Template rendering
 

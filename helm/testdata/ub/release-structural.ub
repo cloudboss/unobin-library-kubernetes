@@ -1,0 +1,22 @@
+factory: {
+  library-configs: { helm: input.configuration }
+  inputs: {
+    configuration: { type: opaque }
+    chart:         { type: string }
+    name:          { type: string }
+    set:           { type: opaque }
+    set-list:      { type: opaque }
+    set-sensitive: { type: opaque }
+    postrender:    { type: opaque }
+  }
+  resources: {
+    example: helm.release {
+      chart:         input.chart
+      name:          input.name
+      set:           input.set
+      set-list:      input.set-list
+      set-sensitive: input.set-sensitive
+      postrender:    input.postrender
+    }
+  }
+}

@@ -1,0 +1,13 @@
+factory: {
+  library-configs: { helm: {} }
+  resources: {
+    example: helm.release {
+      chart: ''
+      name:  'valid'
+    }
+  }
+  outputs: {
+    manifest:  { value: resource.example.manifest }
+    resources: { value: resource.example.resources }
+  }
+}

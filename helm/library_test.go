@@ -20,7 +20,6 @@ import (
 func TestLibrary(t *testing.T) {
 	lib := Library()
 	require.Equal(t, "helm", lib.Name)
-	require.Empty(t, lib.Resources)
 	require.Empty(t, lib.Actions)
 	require.NoError(t, libraryapi.Check(lib.Compatibility.RequiredAPI, libraryapi.Current()))
 	view, err := cfg.View(config.LibraryConfiguration())
@@ -29,7 +28,6 @@ func TestLibrary(t *testing.T) {
 	require.Equal(t, view.Identity, schema.ConfigurationIdentity)
 	require.Equal(t, view.SchemaDigest, schema.ConfigurationDigest)
 	require.Equal(t, view.NonpersistentPaths, schema.ConfigurationNonpersistentPaths)
-	require.Empty(t, schema.Resources)
 	require.Empty(t, schema.Actions)
 }
 

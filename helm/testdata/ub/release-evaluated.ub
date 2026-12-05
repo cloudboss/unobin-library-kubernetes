@@ -1,0 +1,25 @@
+factory: {
+  library-configs: { helm: input.configuration }
+  inputs: {
+    configuration:  { type: opaque }
+    chart:          { type: string }
+    name:           { type: string }
+    namespace:      { type: optional(string) }
+    kind:           { type: optional(string) }
+    sensitive-kind: { type: optional(string) }
+    values:         { type: list(string) }
+    description:    { type: optional(string) }
+  }
+  resources: {
+    example: helm.release {
+      chart:         input.chart
+      name:          input.name
+      namespace:     input.namespace
+      set:           [{ name: 'message', value: 'hello', type: input.kind }]
+      set-sensitive: [{ name: 'password', value: 'secret-canary', type: input.sensitive-kind }]
+      values:        input.values
+      description:   input.description
+    }
+  }
+  outputs: { result: { value: resource.example.metadata } }
+}

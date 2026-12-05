@@ -1,0 +1,5 @@
+apiVersion: v2
+name: release-empty
+version: 1.2.3
+appVersion: app-1
+description: Release history fixture

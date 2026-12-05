@@ -11,7 +11,7 @@ version such as `apps/v1` is a separate part of the public contract.
 | --- | --- | --- |
 | `config/kubernetes` | Shared cluster and authentication configuration | Configuration schema |
 | `config/helm` | Helm settings with nested Kubernetes configuration | Configuration schema |
-| `helm` | Chart rendering | `template` data source |
+| `helm` | Helm releases and chart rendering | `release` resource, `template` data source |
 | `dynamic` | Generic manifest-based object management | `object` |
 | `api/core/v1` | Core API objects | `config-map`, `namespace`, `secret`, `service`, `pod` |
 | `api/apps/v1` | Workload controllers | `deployment`, `stateful-set`, `daemon-set` |

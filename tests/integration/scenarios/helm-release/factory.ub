@@ -1,0 +1,38 @@
+factory: {
+  imports:         { helm: 'github.com/cloudboss/unobin-library-kubernetes//helm' }
+  library-configs: { helm: {} }
+  assets:          { chart: './verify/testdata/charts/application' }
+  inputs: {
+    name:          { type: string }
+    message:       { type: string }
+    image:         { type: string }
+    timeout:       { type: integer }
+    job-completes: { type: boolean, default: true }
+  }
+  resources: {
+    application: helm.release {
+      chart:         asset.chart.path
+      name:          input.name
+      namespace:     'default'
+      wait-for-jobs: true
+      timeout:       input.timeout
+      set: [
+        { name: 'message', value: input.message, type: 'string' },
+        { name: 'image', value: input.image, type: 'string' },
+        { name: 'jobCompletes', value: if input.job-completes then 'true' else 'false' },
+      ]
+      set-sensitive: [{ name: 'password', value: 'integration-secret', type: 'string' }]
+    }
+  }
+  outputs: {
+    release: {
+      value: {
+        server:      resource.application.server
+        namespace:   resource.application.namespace
+        name:        resource.application.name
+        helm-driver: resource.application.helm-driver
+        metadata:    resource.application.metadata
+      }
+    }
+  }
+}

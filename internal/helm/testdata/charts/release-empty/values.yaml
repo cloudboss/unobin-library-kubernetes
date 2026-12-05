@@ -1,0 +1,4 @@
+message: default
+password: default
+table:
+  child: default
