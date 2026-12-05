@@ -1,0 +1,17 @@
+factory: {
+  library-configs: { helm: {} }
+  data-sources: {
+    rendered: helm.template {
+      chart:         'chart'
+      name:          'valid'
+      set:           null
+      set-sensitive: null
+      set-wo:        null
+      set-list:      null
+      values:        null
+      api-versions:  null
+      show-only:     null
+      postrender:    { binary-path: 'cat', args: null }
+    }
+  }
+}

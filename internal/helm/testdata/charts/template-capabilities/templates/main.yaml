@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: example
+data:
+  version: {{ .Capabilities.KubeVersion.Version | quote }}
+  api: {{ .Capabilities.APIVersions.Has "example.test/v1/Widget" | quote }}
+  default: {{ .Capabilities.APIVersions.Has "v1" | quote }}
+  lookup: {{ (lookup "v1" "ConfigMap" "team" "remote").metadata | empty | quote }}

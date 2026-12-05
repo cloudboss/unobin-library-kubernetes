@@ -1,0 +1,12 @@
+factory: {
+  library-configs: { helm: {} }
+  data-sources: {
+    rendered: helm.template {
+      chart:         'chart'
+      name:          'valid'
+      set:           [{}]
+      set-sensitive: [{ name: 'key' }]
+      set-wo:        [{ value: 'value' }]
+    }
+  }
+}

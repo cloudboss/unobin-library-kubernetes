@@ -1,0 +1,4 @@
+#!/bin/sh
+cat >&2
+printf '%s\n' secret-renderer-canary >&2
+exit 1

@@ -1,0 +1,2 @@
+#!/bin/sh
+sed -e '\|^# Source: rich/charts/|d' -e 's|^# Source: rich/templates/|# Source: rich/|'

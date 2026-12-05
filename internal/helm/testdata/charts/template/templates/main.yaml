@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+data:
+  install: {{ .Release.IsInstall | quote }}
+  upgrade: {{ .Release.IsUpgrade | quote }}
+  message: {{ .Values.message | default "original" | quote }}

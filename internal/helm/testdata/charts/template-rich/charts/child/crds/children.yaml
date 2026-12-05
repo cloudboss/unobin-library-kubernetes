@@ -1,0 +1,5 @@
+# child raw original
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: child-crd-original

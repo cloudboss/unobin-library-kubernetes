@@ -1,0 +1,27 @@
+factory: {
+  library-configs: { helm: {} }
+  inputs: {
+    chart:   { type: string }
+    name:    { type: string }
+    kind:    { type: optional(string) }
+    message: { type: string }
+  }
+  actions: {
+    seed: test.seed {
+      name:    input.name
+      kind:    input.kind
+      chart:   input.chart
+      message: input.message
+    }
+  }
+  data-sources: {
+    rendered: helm.template {
+      chart: action.seed.resolved-chart
+      name:  action.seed.resolved-name
+      set: [
+        { name: 'message', value: action.seed.resolved-message, type: action.seed.resolved-kind },
+      ]
+    }
+  }
+  outputs: { result: { value: data-source.rendered.manifest } }
+}

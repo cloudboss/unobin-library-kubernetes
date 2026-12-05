@@ -1,0 +1,43 @@
+factory: {
+  imports: {
+    local:   'github.com/cloudboss/unobin-library-kubernetes//helm'
+    checked: 'github.com/cloudboss/unobin-library-kubernetes//helm'
+  }
+  library-configs: {
+    local:   { kubernetes: { server: 'http://127.0.0.1:1' }, namespace: 'default' }
+    checked: { namespace: 'default' }
+  }
+  assets: { chart: './verify/testdata/charts/render' }
+  inputs: { message: { type: string } }
+  data-sources: {
+    local: local.template {
+      chart: asset.chart.path
+      name:  'unobin-template'
+      set:   [{ name: 'message', value: input.message, type: 'string' }]
+    }
+    checked: checked.template {
+      chart:    asset.chart.path
+      name:     'unobin-template'
+      validate: true
+      set:      [{ name: 'message', value: input.message, type: 'string' }]
+    }
+  }
+  outputs: {
+    local: {
+      value: {
+        manifest:  data-source.local.manifest
+        manifests: data-source.local.manifests
+        crds:      data-source.local.crds
+        notes:     data-source.local.notes
+      }
+    }
+    checked: {
+      value: {
+        manifest:  data-source.checked.manifest
+        manifests: data-source.checked.manifests
+        crds:      data-source.checked.crds
+        notes:     data-source.checked.notes
+      }
+    }
+  }
+}

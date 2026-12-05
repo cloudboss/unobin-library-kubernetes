@@ -1,0 +1,18 @@
+factory: {
+  library-configs: { helm: {} }
+  inputs: {
+    chart:   { type: string }
+    name:    { type: string }
+    kind:    { type: optional(string) }
+    message: { type: string }
+  }
+  data-sources: {
+    rendered: helm.template {
+      chart:  input.chart
+      name:   input.name
+      set:    [{ name: 'message', value: input.message, type: input.kind }]
+      set-wo: [{ name: 'message', value: input.message }]
+    }
+  }
+  outputs: { result: { value: data-source.rendered.manifest } }
+}

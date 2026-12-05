@@ -1,0 +1,18 @@
+factory: {
+  library-configs: { helm: {} }
+  inputs:          { chart: { type: string } }
+  data-sources: {
+    rendered: helm.template {
+      chart:            input.chart
+      name:             'example'
+      disable-webhooks: true
+      set:              [{ name: 'child.enabled', value: 'false' }]
+    }
+  }
+  outputs: {
+    crds:      { value: data-source.rendered.crds }
+    manifest:  { value: data-source.rendered.manifest }
+    manifests: { value: data-source.rendered.manifests }
+    notes:     { value: data-source.rendered.notes }
+  }
+}

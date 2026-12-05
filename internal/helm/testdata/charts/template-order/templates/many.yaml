@@ -1,0 +1,7 @@
+{{ range $i := until 12 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: item-{{ $i }}
+{{ end }}

@@ -1,0 +1,10 @@
+factory: {
+  library-configs: { helm: {} }
+  data-sources: {
+    rendered: helm.template {
+      chart:  'chart'
+      name:   'valid'
+      set-wo: [{ name: 'key', value: 'secret', type: 'literal' }]
+    }
+  }
+}

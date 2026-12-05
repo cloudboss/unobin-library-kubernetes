@@ -1,0 +1,9 @@
+factory: {
+  library-configs: { helm: {} }
+  data-sources: {
+    rendered: helm.template {
+      chart: true
+      name:  'valid'
+    }
+  }
+}

@@ -1,0 +1,4 @@
+apiVersion: v2
+name: incompatible
+version: 1.0.0
+kubeVersion: ">=99.0.0"

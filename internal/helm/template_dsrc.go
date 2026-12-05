@@ -1,0 +1,247 @@
+package helm
+
+import (
+	"context"
+	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+
+	"github.com/cloudboss/unobin/pkg/constraint"
+	"github.com/cloudboss/unobin/pkg/runtime"
+	"helm.sh/helm/v3/pkg/action"
+	"helm.sh/helm/v3/pkg/chartutil"
+	"helm.sh/helm/v3/pkg/release"
+	"helm.sh/helm/v3/pkg/releaseutil"
+
+	config "github.com/cloudboss/unobin-library-kubernetes/config/helm"
+)
+
+type TemplateDataSource struct {
+	Chart                    string
+	Name                     string
+	Namespace                *string
+	Repository               *string
+	Version                  *string
+	Devel                    *bool
+	RepositoryCAFile         *string
+	RepositoryCertFile       *string
+	RepositoryKeyFile        *string
+	RepositoryUsername       *string
+	RepositoryPassword       *string `ub:",sensitive"`
+	PassCredentials          *bool
+	Verify                   *bool
+	Keyring                  *string
+	DependencyUpdate         *bool
+	Values                   *[]*string `ub:",sensitive"`
+	Set                      *[]SetValue
+	SetList                  *[]SetListValue
+	SetSensitive             *[]SensitiveSetValue `ub:",sensitive"`
+	SetWO                    *[]SensitiveSetValue `ub:",sensitive"`
+	APIVersions              *[]string
+	KubeVersion              *string
+	Validate                 *bool
+	DisableOpenapiValidation *bool
+	DisableWebhooks          *bool
+	IncludeCrds              *bool
+	RenderSubchartNotes      *bool
+	SkipTests                *bool
+	ShowOnly                 *[]*string
+	Postrender               *TemplatePostrender
+}
+
+type TemplatePostrender struct {
+	BinaryPath string
+	Args       *[]string
+}
+
+type TemplateDataSourceOutput struct {
+	Manifest  string            `ub:",sensitive"`
+	Manifests map[string]string `ub:",sensitive"`
+	Crds      []string
+	Notes     string `ub:",sensitive"`
+}
+
+var _ runtime.TypedDataSource[
+	*TemplateDataSourceOutput, *config.Configuration,
+] = (*TemplateDataSource)(nil)
+
+func (d *TemplateDataSource) Read(
+	_ context.Context, c *config.Configuration,
+) (*TemplateDataSourceOutput, error) {
+	client, err := NewClient(c, deref(d.Namespace))
+	if err != nil {
+		return nil, protectedError("prepare Helm template client", err)
+	}
+	configuration, err := client.ActionConfiguration()
+	if err != nil {
+		return nil, protectedError("prepare Helm template actions", err)
+	}
+	keyring := d.Keyring
+	if keyring == nil && deref(d.Verify) {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return nil, protectedError("resolve Helm keyring home", err)
+		}
+		keyring = new(filepath.Join(home, ".gnupg", "pubring.gpg"))
+	}
+	loaded, _, err := PrepareChart(client, configuration, ChartOptions{
+		Chart: d.Chart, Repository: d.Repository, Version: d.Version, Devel: d.Devel,
+		RepositoryCAFile: d.RepositoryCAFile, RepositoryCertFile: d.RepositoryCertFile,
+		RepositoryKeyFile: d.RepositoryKeyFile, RepositoryUsername: d.RepositoryUsername,
+		RepositoryPassword: d.RepositoryPassword, PassCredentials: d.PassCredentials,
+		Verify: d.Verify, Keyring: keyring, DependencyUpdate: d.DependencyUpdate,
+	})
+	if err != nil {
+		return nil, err
+	}
+	values, err := PrepareValues(ValuesOptions{
+		Values: deref(d.Values), Set: deref(d.Set), SetList: deref(d.SetList),
+		SetSensitive: deref(d.SetSensitive), SetWO: deref(d.SetWO),
+	})
+	if err != nil {
+		return nil, err
+	}
+	prepared, err := PrepareCoalescing(loaded, values, CoalescingOptions{})
+	if err != nil {
+		return nil, err
+	}
+	install := action.NewInstall(configuration)
+	install.ReleaseName = d.Name
+	install.Namespace = client.Namespace
+	install.DryRun = true
+	install.Replace = true
+	install.ClientOnly = !deref(d.Validate)
+	install.DisableHooks = deref(d.DisableWebhooks)
+	install.DisableOpenAPIValidation = deref(d.DisableOpenapiValidation)
+	install.SubNotes = deref(d.RenderSubchartNotes)
+	install.IncludeCRDs = deref(d.IncludeCrds)
+	install.APIVersions = deref(d.APIVersions)
+	if version := deref(d.KubeVersion); version != "" {
+		install.KubeVersion, err = chartutil.ParseKubeVersion(version)
+		if err != nil {
+			return nil, protectedError("parse Helm Kubernetes version", err)
+		}
+	}
+	if d.Postrender != nil {
+		install.PostRenderer, err = PreparePostRenderer(d.Postrender.BinaryPath, deref(d.Postrender.Args))
+		if err != nil {
+			return nil, err
+		}
+	}
+	rendered, err := install.Run(prepared.Chart, prepared.Values)
+	if err != nil {
+		return nil, protectedError("render Helm template", err)
+	}
+	result, err := d.templateOutput(rendered)
+	if err != nil {
+		return nil, err
+	}
+	for _, crd := range prepared.Chart.CRDObjects() {
+		result.Crds = append(result.Crds, string(crd.File.Data))
+	}
+	return result, nil
+}
+
+var templateSource = regexp.MustCompile(`# Source: [^/]+/(.+)`)
+
+func (d *TemplateDataSource) templateOutput(
+	rendered *release.Release,
+) (*TemplateDataSourceOutput, error) {
+	var stream strings.Builder
+	stream.WriteString(strings.TrimSpace(rendered.Manifest))
+	stream.WriteByte('\n')
+	if !deref(d.DisableWebhooks) {
+		for _, hook := range rendered.Hooks {
+			if deref(d.SkipTests) && slices.Contains(hook.Events, release.HookTest) {
+				continue
+			}
+			fmt.Fprintf(&stream, "---\n# Source: %s\n%s\n", hook.Path, hook.Manifest)
+		}
+	}
+	documents := releaseutil.SplitManifests(stream.String())
+	keys := make([]string, 0, len(documents))
+	for key := range documents {
+		keys = append(keys, key)
+	}
+	slices.Sort(keys)
+	patterns := make([]string, 0, len(deref(d.ShowOnly)))
+	for _, pattern := range deref(d.ShowOnly) {
+		if pattern != nil && *pattern != "" {
+			patterns = append(patterns, filepath.ToSlash(*pattern))
+		}
+	}
+	if len(patterns) > 0 {
+		matches := make([]string, 0)
+		for _, pattern := range patterns {
+			matched := false
+			for _, key := range keys {
+				name := templateDocumentName(documents[key])
+				if name == "" {
+					continue
+				}
+				if ok, _ := filepath.Match(pattern, name); ok {
+					matches = append(matches, key)
+					matched = true
+				}
+			}
+			if !matched {
+				return nil, fmt.Errorf("helm show-only pattern did not match a template")
+			}
+		}
+		keys = matches
+		slices.Sort(keys)
+	}
+	result := &TemplateDataSourceOutput{
+		Manifests: map[string]string{}, Crds: []string{}, Notes: rendered.Info.Notes,
+	}
+	var manifest strings.Builder
+	for _, key := range keys {
+		document := "---\n" + strings.TrimSpace(documents[key]) + "\n"
+		manifest.WriteString(document)
+		name := templateDocumentName(documents[key])
+		result.Manifests[name] += document
+	}
+	result.Manifest = manifest.String()
+	return result, nil
+}
+
+func templateDocumentName(document string) string {
+	if match := templateSource.FindStringSubmatch(document); match != nil {
+		return match[1]
+	}
+	return ""
+}
+
+func (d TemplateDataSource) Constraints() []constraint.Constraint {
+	return []constraint.Constraint{
+		constraint.Must(
+			constraint.IsMatch(d.Name,
+				`^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$`),
+			constraint.MaxItems(d.Name, 53),
+		),
+		constraint.ForEach(d.Set, func(entry SetValue) []constraint.Constraint {
+			return []constraint.Constraint{
+				constraint.When(constraint.Present(entry.Type)).Require(
+					constraint.OneOf(entry.Type, "auto", "string", "literal"),
+				),
+			}
+		}),
+		constraint.ForEach(d.SetSensitive, func(entry SensitiveSetValue) []constraint.Constraint {
+			return []constraint.Constraint{
+				constraint.When(constraint.Present(entry.Type)).Require(
+					constraint.OneOf(entry.Type, "auto", "string", "literal"),
+				),
+			}
+		}),
+		constraint.ForEach(d.SetWO, func(entry SensitiveSetValue) []constraint.Constraint {
+			return []constraint.Constraint{
+				constraint.When(constraint.Present(entry.Type)).Require(
+					constraint.OneOf(entry.Type, "auto", "string"),
+				),
+			}
+		}),
+	}
+}

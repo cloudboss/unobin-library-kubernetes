@@ -1,0 +1,2 @@
+#!/bin/sh
+sed "s/original/${1}/g"

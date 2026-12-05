@@ -1,0 +1,12 @@
+factory: {
+  library-configs: { helm: {} }
+  data-sources: {
+    rendered: helm.template {
+      chart:      'chart'
+      name:       'valid'
+      wait:       true
+      is-upgrade: true
+      id:         'no'
+    }
+  }
+}

@@ -1,0 +1,26 @@
+factory: {
+  imports:         { helm: 'github.com/cloudboss/unobin-library-kubernetes//helm' }
+  library-configs: { helm: {} }
+  data-sources: {
+    rendered: helm.template {
+      chart:                      'chart'
+      name:                       'valid.release'
+      disable-openapi-validation: true
+      include-crds:               true
+      api-versions:               ['example.test/v1']
+      show-only:                  [null, '']
+      values:                     [null, '', 'message: value']
+      set:           [{ name: 'first' }, { name: 'literal', value: '[1,2]', type: 'literal' }]
+      set-list:      [{ value: [null, '1', 'true'] }]
+      set-sensitive: [{ name: 'secret', value: 'hidden', type: 'literal' }]
+      set-wo:        [{ name: 'secret', value: 'last', type: 'string' }]
+      postrender:    { binary-path: 'cat', args: [] }
+    }
+  }
+  outputs: {
+    rendered: { value: data-source.rendered.manifest }
+    grouped:  { value: data-source.rendered.manifests }
+    crds:     { value: data-source.rendered.crds }
+    notes:    { value: data-source.rendered.notes }
+  }
+}
