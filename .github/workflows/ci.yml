@@ -46,6 +46,9 @@ jobs:
       - name: Vet
         run: make vet
 
+      - name: Docs
+        run: make docs
+
   lint:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
