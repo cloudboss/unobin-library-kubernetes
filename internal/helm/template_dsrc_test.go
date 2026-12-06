@@ -221,16 +221,16 @@ func TestTemplateCapabilitiesAndErrors(t *testing.T) {
 		"  version: \"v1.29.7\"\n  api: \"true\"\n  default: \"true\"\n  lookup: \"true\"\n",
 		out.Manifest)
 	for _, mutate := range []func(*TemplateDataSource){
-		func(d *TemplateDataSource) { d.KubeVersion = new("bad-secret-canary") },
+		func(d *TemplateDataSource) { d.KubeVersion = new("bad-version") },
 		func(d *TemplateDataSource) { d.Values = new([]*string{new("bad: [secret-canary")}) },
 		func(d *TemplateDataSource) {
-			d.Postrender = &TemplatePostrender{BinaryPath: "missing-secret-canary"}
+			d.Postrender = &TemplatePostrender{BinaryPath: "missing-binary"}
 		},
 		func(d *TemplateDataSource) {
 			d.Postrender = &TemplatePostrender{BinaryPath: "testdata/programs/template-fail"}
 		},
 		func(d *TemplateDataSource) {
-			d.SetSensitive = new([]SensitiveSetValue{{Name: "secret-canary", Value: "secret-canary",
+			d.SetSensitive = new([]SensitiveSetValue{{Name: "token", Value: "secret-canary",
 				Type: new("unknown")}})
 		},
 	} {
@@ -452,7 +452,7 @@ func TestTemplateVerificationKeyringDefaults(t *testing.T) {
 		var pathError *os.PathError
 		require.ErrorAs(t, err, &pathError)
 		require.Equal(t, input.path, pathError.Path)
-		require.NotContains(t, err.Error(), "keyring")
+		require.ErrorContains(t, err, "acquire Helm chart:")
 	}
 }
 

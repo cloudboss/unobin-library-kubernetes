@@ -29,17 +29,17 @@ import (
 )
 
 type ChartOptions struct {
-	Chart              string
-	Repository         *string
-	Version            *string
-	RepositoryCAFile   *string
-	RepositoryCertFile *string
-	RepositoryKeyFile  *string
-	RepositoryUsername *string
-	RepositoryPassword *string `ub:",sensitive"`
-	Keyring            *string
-	Devel              *bool
-	PassCredentials    *bool
+	Chart                 string
+	Repository            *string
+	Version               *string
+	RepositoryCAFile      *string
+	RepositoryCertFile    *string
+	RepositoryKeyFile     *string
+	RepositoryUsername    *string
+	RepositoryPassword    *string `ub:",sensitive"`
+	Keyring               *string
+	Devel                 *bool
+	PassCredentials       *bool
 	Verify                *bool
 	DependencyUpdate      *bool
 	PlainHTTP             *bool
@@ -61,10 +61,11 @@ func lockPath(target string) func() {
 func PrepareChart(
 	client *Client, configuration *action.Configuration, options ChartOptions,
 ) (*chart.Chart, string, error) {
+	secrets := chartSecrets(options)
 	if options.Keyring == nil && deref(options.Verify) {
 		home, err := os.UserHomeDir()
 		if err != nil {
-			return nil, "", protectedError("resolve Helm keyring home", err)
+			return nil, "", redactError("resolve Helm keyring home", err, secrets...)
 		}
 		options.Keyring = new(filepath.Join(home, ".gnupg", "pubring.gpg"))
 	}
@@ -78,7 +79,7 @@ func PrepareChart(
 	if registry.IsOCI(name) {
 		registryClient, closeRegistry, err := chartRegistry(client, options)
 		if err != nil {
-			return nil, "", protectedError("prepare Helm chart registry", err)
+			return nil, "", redactError("prepare Helm chart registry", err, secrets...)
 		}
 		defer closeRegistry()
 		configuration.RegistryClient = registryClient
@@ -86,15 +87,15 @@ func PrepareChart(
 	}
 	chartPath, err := locateChart(client, configuration, name, pathOptions)
 	if err != nil {
-		return nil, "", protectedError("acquire Helm chart", err)
+		return nil, "", redactError("acquire Helm chart", err, secrets...)
 	}
 	loaded, err := loader.Load(chartPath)
 	if err != nil {
-		return nil, "", protectedError("load Helm chart", err)
+		return nil, "", redactError("load Helm chart", err, secrets...)
 	}
 	if err := action.CheckDependencies(loaded, loaded.Metadata.Dependencies); err != nil {
 		if !deref(options.DependencyUpdate) {
-			return nil, "", protectedError("check Helm chart dependencies", err)
+			return nil, "", redactError("check Helm chart dependencies", err, secrets...)
 		}
 		info, statErr := os.Stat(chartPath)
 		if statErr != nil || !info.IsDir() {
@@ -116,7 +117,7 @@ func PrepareChart(
 		if hasOCI && !registryPrepared {
 			registryClient, closeRegistry, err := chartRegistry(client, options)
 			if err != nil {
-				return nil, "", protectedError("prepare Helm chart registry", err)
+				return nil, "", redactError("prepare Helm chart registry", err, secrets...)
 			}
 			defer closeRegistry()
 			configuration.RegistryClient = registryClient
@@ -125,14 +126,14 @@ func PrepareChart(
 		defer unlockChart()
 		loaded, err = loader.Load(chartPath)
 		if err != nil {
-			return nil, "", protectedError("load Helm chart", err)
+			return nil, "", redactError("load Helm chart", err, secrets...)
 		}
 		if err := action.CheckDependencies(loaded, loaded.Metadata.Dependencies); err != nil {
 			unlockCache := lockPath(client.Settings.RepositoryCache)
 			cache, err := prepareRepositoryCache(client, "", true)
 			unlockCache()
 			if err != nil {
-				return nil, "", protectedError("read Helm repository indexes", err)
+				return nil, "", redactError("read Helm repository indexes", err, secrets...)
 			}
 			defer func() { _ = os.RemoveAll(cache.path) }()
 			manager := downloader.Manager{
@@ -146,11 +147,11 @@ func PrepareChart(
 			cacheErr := cache.persist(client.Settings.RepositoryCache)
 			unlockCache()
 			if err := errors.Join(updateErr, cacheErr); err != nil {
-				return nil, "", protectedError("update Helm chart dependencies", err)
+				return nil, "", redactError("update Helm chart dependencies", err, secrets...)
 			}
 			loaded, err = loader.Load(chartPath)
 			if err != nil {
-				return nil, "", protectedError("reload Helm chart", err)
+				return nil, "", redactError("reload Helm chart", err, secrets...)
 			}
 		}
 	}

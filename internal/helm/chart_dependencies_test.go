@@ -70,14 +70,14 @@ func TestPrepareChartFileDependencies(t *testing.T) {
 	gotArchive, err := os.ReadFile(archivePath)
 	require.NoError(t, err)
 	require.Equal(t, archive, gotArchive)
-	missing := dependencyChart(t, "file://../missing-private-dependency")
+	missing := dependencyChart(t, "file://../missing-dependency")
 	ch, resolved, err = PrepareChart(client, configuration, ChartOptions{
 		Chart: missing, DependencyUpdate: new(true),
 	})
-	require.ErrorContains(t, err, "update Helm chart dependencies")
+	require.ErrorContains(t, err, "update Helm chart dependencies:")
+	require.ErrorContains(t, err, "not found")
 	require.Nil(t, ch)
 	require.Empty(t, resolved)
-	require.NotContains(t, err.Error(), "private-dependency")
 }
 
 func TestPrepareChartHTTPDependencies(t *testing.T) {

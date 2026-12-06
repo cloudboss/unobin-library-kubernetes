@@ -267,7 +267,8 @@ func TestTemplateRuntimeProtectedRenderErrors(t *testing.T) {
 	require.NoError(t, err)
 	exec.Inputs["chart"] = chart
 	_, err = exec.Plan(t.Context())
-	require.ErrorContains(t, err, "render Helm template failed")
+	require.ErrorContains(t, err, "render Helm template:")
+	require.ErrorContains(t, err, "[REDACTED]")
 	require.NotContains(t, err.Error(), "secret-message-canary")
 	require.Equal(t, 1, counter.reads)
 }

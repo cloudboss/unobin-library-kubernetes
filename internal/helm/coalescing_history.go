@@ -27,11 +27,11 @@ func GuardUpgradeCoalescing(
 ) (driver.Driver, error) {
 	detached, err := detachChart(ch)
 	if err != nil {
-		return nil, protectedError("prepare Helm upgrade coalescing", err)
+		return nil, redactError("prepare Helm upgrade coalescing", err)
 	}
 	inputs, err := detachValues(values)
 	if err != nil {
-		return nil, protectedError("prepare Helm upgrade coalescing", err)
+		return nil, redactError("prepare Helm upgrade coalescing", err)
 	}
 	options.Current = nil
 	return &coalescingUpgradeDriver{
@@ -51,7 +51,7 @@ func (d *coalescingUpgradeDriver) Query(labels map[string]string) ([]*release.Re
 	sorted := append([]*release.Release(nil), history...)
 	for _, item := range sorted {
 		if item == nil || item.Info == nil {
-			return nil, protectedError("prepare Helm upgrade history", errors.New("invalid history"))
+			return nil, redactError("prepare Helm upgrade history", errors.New("invalid history"))
 		}
 	}
 	releaseutil.Reverse(sorted, releaseutil.SortByRevision)
@@ -93,15 +93,15 @@ func HistoryValuesFingerprint(current *release.Release) (string, error) {
 	}
 	projection, err := json.Marshal(projectionModel{current.Chart, current.Config})
 	if err != nil {
-		return "", protectedError("encode Helm release history", err)
+		return "", redactError("encode Helm release history", err)
 	}
 	var stored projectionModel
 	if err := json.Unmarshal(projection, &stored); err != nil {
-		return "", protectedError("decode Helm release history", err)
+		return "", redactError("decode Helm release history", err)
 	}
 	projection, err = json.Marshal(stored)
 	if err != nil {
-		return "", protectedError("encode stored Helm release history", err)
+		return "", redactError("encode stored Helm release history", err)
 	}
 	tag, contents := "raw-history-v1:", projection
 	if stored.Chart != nil && stored.Chart.Metadata != nil {
@@ -113,7 +113,7 @@ func HistoryValuesFingerprint(current *release.Release) (string, error) {
 					Effective map[string]any
 				}{stored.Chart, effective.AsMap()})
 				if err != nil {
-					return "", protectedError("encode Helm effective history", err)
+					return "", redactError("encode Helm effective history", err)
 				}
 			}
 		}

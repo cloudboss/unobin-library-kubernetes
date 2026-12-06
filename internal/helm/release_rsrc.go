@@ -172,7 +172,10 @@ func uninstallRelease(
 		if response != nil && response.Info != "" {
 			err = fmt.Errorf("%w; %s", err, response.Info)
 		}
-		return protectedError("uninstall Helm release; inspect and resolve failure before retry", err)
+		return redactError(
+			"uninstall Helm release (inspect and resolve failure before retry)",
+			err, sensitiveSetValues(deref(input.SetSensitive))...,
+		)
 	}
 	return nil
 }

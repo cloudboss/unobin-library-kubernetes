@@ -865,7 +865,7 @@ func TestReleaseRuntimeAbsenceAndCorruptHistory(t *testing.T) {
 	}
 	backend.mu.Unlock()
 	_, err = exec.Plan(t.Context())
-	require.ErrorContains(t, err, "read Helm release history failed")
+	require.ErrorContains(t, err, "read Helm release history:")
 	require.Empty(t, releaseMutations(backend.takeRequests()))
 	backend.mu.Lock()
 	backend.objects = map[string]map[string]any{}
@@ -935,8 +935,9 @@ func TestReleaseDeleteKeepPolicyAndInfo(t *testing.T) {
 			]{Inputs: input, Outputs: &output})
 			if fail {
 				require.ErrorContains(t, err, "uninstall Helm release")
-				require.NotContains(t, err.Error(), "private-purge-cause")
-				require.NotContains(t, err.Error(), "private-kept-object")
+				require.ErrorContains(t, err, "private-purge-cause")
+				require.ErrorContains(t, err, "[ConfigMap] private-kept-object")
+				require.NotContains(t, err.Error(), "before retry failed")
 				cause := errors.Unwrap(err)
 				require.ErrorContains(t, cause, "These resources were kept due to the resource policy:")
 				require.ErrorContains(t, cause, "[ConfigMap] private-kept-object")

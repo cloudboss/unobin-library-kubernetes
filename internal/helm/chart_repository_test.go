@@ -291,18 +291,17 @@ func TestPrepareChartTLSAndVerification(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, original, ch)
 	for _, change := range []func(*ChartOptions){
-		func(o *ChartOptions) { o.RepositoryCAFile = new("missing-private-ca") },
+		func(o *ChartOptions) { o.RepositoryCAFile = new("missing-ca") },
 		func(o *ChartOptions) { o.RepositoryCAFile = &keyFile },
-		func(o *ChartOptions) { o.RepositoryKeyFile = new("missing-private-key") },
-		func(o *ChartOptions) { o.Keyring = new("missing-private-keyring") },
+		func(o *ChartOptions) { o.RepositoryKeyFile = new("missing-key") },
+		func(o *ChartOptions) { o.Keyring = new("missing-keyring") },
 	} {
 		bad := options
 		change(&bad)
 		ch, path, err := PrepareChart(client, configuration, bad)
-		require.Error(t, err)
+		require.ErrorContains(t, err, "acquire Helm chart:")
 		require.Nil(t, ch)
 		require.Empty(t, path)
-		require.NotContains(t, err.Error(), "private-")
 	}
 	require.NoError(t, os.WriteFile(archivePath+".prov", []byte(signature), 0600))
 	home := t.TempDir()

@@ -209,7 +209,8 @@ func TestReleaseSynchronousOperationsAndFailures(t *testing.T) {
 			}
 			require.Error(t, err)
 			require.Nil(t, output)
-			require.NotContains(t, err.Error(), "private-operation-cause")
+			require.ErrorContains(t, err, "private-operation-cause")
+			require.NotContains(t, err.Error(), "before retry failed")
 			require.NotNil(t, errors.Unwrap(err))
 			if operation != "uninstall" {
 				require.ErrorIs(t, err, original)
@@ -266,7 +267,7 @@ func TestReleaseSynchronousJobWait(t *testing.T) {
 				if fail {
 					require.Nil(t, output)
 					require.ErrorIs(t, err, original)
-					require.NotContains(t, err.Error(), original.Error())
+					require.ErrorContains(t, err, original.Error())
 				} else {
 					require.NoError(t, err)
 					require.Equal(t, "example", output.Name)
@@ -320,15 +321,15 @@ func TestReleasePreparationAndNormalRenderErrors(t *testing.T) {
 		Server: new("http://127.0.0.1:1"),
 	}}
 	for _, input := range []ReleaseResource{
-		{Chart: "missing-private-chart", Name: "example"},
+		{Chart: "missing-chart", Name: "example"},
 		{Chart: "testdata/charts/library", Name: "example"},
 		{Chart: "testdata/charts/umbrella", Name: "example"},
 		{Chart: "testdata/charts/release-empty", Name: "example", Version: new("v9.9.9")},
 		{Chart: "testdata/charts/release-empty", Name: "example", Verify: new(true)},
 		{Chart: "testdata/charts/release-empty", Name: "example",
-			Postrender: &TemplatePostrender{BinaryPath: "missing-private-executable"}},
+			Postrender: &TemplatePostrender{BinaryPath: "missing-executable"}},
 		{Chart: "testdata/charts/release-empty", Name: "example",
-			Set: new([]SetValue{{Name: "broken[", Value: new("private-value")}})},
+			SetSensitive: new([]SensitiveSetValue{{Name: "broken[", Value: "private-value"}})},
 	} {
 		p, err := input.prepare(c, nil, nil)
 		require.Error(t, err)
@@ -365,7 +366,7 @@ func TestReleaseConsumerCoalescingModes(t *testing.T) {
 	current.Config["table"] = "historical-secret-canary"
 	c := &config.Configuration{Kubernetes: &kubernetes.Configuration{Server: &saved.Server}}
 	_, err = r.prepare(c, saved, current)
-	require.ErrorContains(t, err, "prepare Helm coalescing failed")
+	require.ErrorContains(t, err, "prepare Helm coalescing: incompatible Helm table operands")
 	r.ResetValues = new(true)
 	_, err = r.prepare(c, saved, current)
 	require.NoError(t, err)
@@ -380,7 +381,8 @@ func TestReleaseConsumerCoalescingModes(t *testing.T) {
 	kube.calls = nil
 	backend := p.configuration.Releases.Driver
 	_, err = p.update(r, saved)
-	require.ErrorContains(t, errors.Unwrap(err), "prepare Helm coalescing failed")
+	require.ErrorContains(t, errors.Unwrap(err),
+		"prepare Helm coalescing: incompatible Helm table operands")
 	require.Empty(t, kube.calls)
 	history, err := backend.Query(map[string]string{"name": r.Name, "owner": "helm"})
 	require.NoError(t, err)

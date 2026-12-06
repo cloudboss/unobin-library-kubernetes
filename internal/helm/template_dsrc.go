@@ -72,29 +72,34 @@ var _ runtime.TypedDataSource[
 func (d *TemplateDataSource) Read(
 	_ context.Context, c *config.Configuration,
 ) (*TemplateDataSourceOutput, error) {
-	client, err := NewClient(c, deref(d.Namespace))
-	if err != nil {
-		return nil, protectedError("prepare Helm template client", err)
-	}
-	configuration, err := client.ActionConfiguration()
-	if err != nil {
-		return nil, protectedError("prepare Helm template actions", err)
-	}
-	loaded, _, err := PrepareChart(client, configuration, ChartOptions{
+	chartOptions := ChartOptions{
 		Chart: d.Chart, Repository: d.Repository, Version: d.Version, Devel: d.Devel,
 		RepositoryCAFile: d.RepositoryCAFile, RepositoryCertFile: d.RepositoryCertFile,
 		RepositoryKeyFile: d.RepositoryKeyFile, RepositoryUsername: d.RepositoryUsername,
 		RepositoryPassword: d.RepositoryPassword, PassCredentials: d.PassCredentials,
 		Verify: d.Verify, Keyring: d.Keyring, DependencyUpdate: d.DependencyUpdate,
 		PlainHTTP: d.PlainHTTP, InsecureSkipTLSVerify: d.InsecureSkipTLSVerify,
-	})
+	}
+	valueOptions := ValuesOptions{
+		Values: deref(d.Values), Set: deref(d.Set), SetList: deref(d.SetList),
+		SetSensitive: deref(d.SetSensitive), SetWO: deref(d.SetWO),
+	}
+	secrets := appendSecrets(
+		clientSecrets(c), chartSecrets(chartOptions), valuesSecrets(valueOptions),
+	)
+	client, err := NewClient(c, deref(d.Namespace))
+	if err != nil {
+		return nil, redactError("prepare Helm template client", err, secrets...)
+	}
+	configuration, err := client.ActionConfiguration()
+	if err != nil {
+		return nil, redactError("prepare Helm template actions", err, secrets...)
+	}
+	loaded, _, err := PrepareChart(client, configuration, chartOptions)
 	if err != nil {
 		return nil, err
 	}
-	values, err := PrepareValues(ValuesOptions{
-		Values: deref(d.Values), Set: deref(d.Set), SetList: deref(d.SetList),
-		SetSensitive: deref(d.SetSensitive), SetWO: deref(d.SetWO),
-	})
+	values, err := PrepareValues(valueOptions)
 	if err != nil {
 		return nil, err
 	}
@@ -116,7 +121,7 @@ func (d *TemplateDataSource) Read(
 	if version := deref(d.KubeVersion); version != "" {
 		install.KubeVersion, err = chartutil.ParseKubeVersion(version)
 		if err != nil {
-			return nil, protectedError("parse Helm Kubernetes version", err)
+			return nil, redactError("parse Helm Kubernetes version", err, secrets...)
 		}
 	}
 	if d.Postrender != nil {
@@ -127,7 +132,7 @@ func (d *TemplateDataSource) Read(
 	}
 	rendered, err := install.Run(prepared.Chart, prepared.Values)
 	if err != nil {
-		return nil, protectedError("render Helm template", err)
+		return nil, redactError("render Helm template", err, secrets...)
 	}
 	result, err := d.templateOutput(rendered)
 	if err != nil {

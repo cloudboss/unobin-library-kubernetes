@@ -21,9 +21,10 @@ func (r *ReleaseResource) output(
 	if err != nil {
 		return nil, err
 	}
+	secrets := sensitiveSetValues(deref(r.SetSensitive))
 	cloaked, err := detachValues(current.Config)
 	if err != nil {
-		return nil, protectedError("prepare Helm release metadata values", err)
+		return nil, redactError("prepare Helm release metadata values", err, secrets...)
 	}
 	if cloaked == nil {
 		cloaked = map[string]any{}
@@ -34,13 +35,13 @@ func (r *ReleaseResource) output(
 		} else {
 			err := applySet(cloaked, entry.Name, "(sensitive value)", new("string"), false)
 			if err != nil {
-				return nil, protectedError("cloak Helm release metadata values", err)
+				return nil, redactError("cloak Helm release metadata values", err, secrets...)
 			}
 		}
 	}
 	encoded, err := json.Marshal(cloaked)
 	if err != nil {
-		return nil, protectedError("encode Helm release metadata values", err)
+		return nil, redactError("encode Helm release metadata values", err, secrets...)
 	}
 	metadata := current.Chart.Metadata
 	version := metadata.Version

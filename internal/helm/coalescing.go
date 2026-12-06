@@ -28,7 +28,7 @@ func PrepareCoalescing(
 ) (*PreparedCoalescing, error) {
 	result, err := prepareCoalescing(ch, values, options)
 	if err != nil {
-		return nil, protectedError("prepare Helm coalescing", err)
+		return nil, redactError("prepare Helm coalescing", err)
 	}
 	return result, nil
 }

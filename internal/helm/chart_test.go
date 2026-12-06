@@ -72,13 +72,13 @@ func TestPrepareChartFailure(t *testing.T) {
 
 func TestPrepareMalformedChart(t *testing.T) {
 	client := chartClient(t)
-	path := filepath.Join(t.TempDir(), "private-secret.tgz")
-	require.NoError(t, os.WriteFile(path, []byte("private-secret"), 0600))
+	path := filepath.Join(t.TempDir(), "malformed.tgz")
+	require.NoError(t, os.WriteFile(path, []byte("not-a-gzip"), 0600))
 	configuration, err := client.ActionConfiguration()
 	require.NoError(t, err)
 	ch, resolved, err := PrepareChart(client, configuration, ChartOptions{Chart: path})
-	require.ErrorContains(t, err, "load Helm chart")
-	require.NotContains(t, err.Error(), "private-secret")
+	require.ErrorContains(t, err, "load Helm chart:")
+	require.ErrorContains(t, err, "gzipped archive")
 	require.Nil(t, ch)
 	require.Empty(t, resolved)
 }

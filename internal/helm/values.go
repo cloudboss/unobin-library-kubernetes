@@ -35,6 +35,7 @@ type ValuesOptions struct {
 }
 
 func PrepareValues(options ValuesOptions) (map[string]any, error) {
+	secrets := valuesSecrets(options)
 	result := map[string]any{}
 	for _, value := range options.Values {
 		if value == nil || *value == "" {
@@ -42,13 +43,13 @@ func PrepareValues(options ValuesOptions) (map[string]any, error) {
 		}
 		var parsed map[string]any
 		if err := yaml.Unmarshal([]byte(*value), &parsed); err != nil {
-			return nil, protectedError("parse Helm values YAML", err)
+			return nil, redactError("parse Helm values YAML", err, secrets...)
 		}
 		mergeValues(result, parsed)
 	}
 	for _, value := range options.Set {
 		if err := applySet(result, value.Name, deref(value.Value), value.Type, true); err != nil {
-			return nil, protectedError("parse Helm set override", err)
+			return nil, redactError("parse Helm set override", err, secrets...)
 		}
 	}
 	for _, value := range options.SetList {
@@ -60,21 +61,21 @@ func PrepareValues(options ValuesOptions) (map[string]any, error) {
 		}
 		input := deref(value.Name) + "={" + strings.Join(parts, ",") + "}"
 		if err := strvals.ParseInto(input, result); err != nil {
-			return nil, protectedError("parse Helm set-list override", err)
+			return nil, redactError("parse Helm set-list override", err, secrets...)
 		}
 	}
 	for _, value := range options.SetSensitive {
 		if err := applySet(result, value.Name, value.Value, value.Type, true); err != nil {
-			return nil, protectedError("parse Helm set-sensitive override", err)
+			return nil, redactError("parse Helm set-sensitive override", err, secrets...)
 		}
 	}
 	for _, value := range options.SetWO {
 		if err := applySet(result, value.Name, value.Value, value.Type, false); err != nil {
-			return nil, protectedError("parse Helm set-wo override", err)
+			return nil, redactError("parse Helm set-wo override", err, secrets...)
 		}
 	}
 	if _, err := json.Marshal(result); err != nil {
-		return nil, protectedError("encode Helm values", err)
+		return nil, redactError("encode Helm values", err, secrets...)
 	}
 	return result, nil
 }

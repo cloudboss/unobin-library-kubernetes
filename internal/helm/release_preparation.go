@@ -24,6 +24,7 @@ type preparedRelease struct {
 	chart         *chart.Chart
 	values        map[string]any
 	postrender    postrender.PostRenderer
+	secrets       []string
 }
 
 func releaseClient(
@@ -46,17 +47,18 @@ func releaseClient(
 		current.HelmDriver = &saved.HelmDriver
 		namespace = saved.Namespace
 	}
+	secrets := clientSecrets(&current)
 	client, err := NewClient(&current, namespace)
 	if err != nil {
-		return nil, nil, "", protectedError("prepare Helm release client", err)
+		return nil, nil, "", redactError("prepare Helm release client", err, secrets...)
 	}
 	resolved, err := client.Getter.ToRESTConfig()
 	if err != nil {
-		return nil, nil, "", protectedError("resolve Helm release target", err)
+		return nil, nil, "", redactError("resolve Helm release target", err, secrets...)
 	}
 	configuration, err := client.ActionConfiguration()
 	if err != nil {
-		return nil, nil, "", protectedError("prepare Helm release actions", err)
+		return nil, nil, "", redactError("prepare Helm release actions", err, secrets...)
 	}
 	return client, configuration, resolved.Host, nil
 }
@@ -77,7 +79,7 @@ func deployedRelease(
 		return nil, runtime.ErrNotFound
 	}
 	if err != nil {
-		return nil, protectedError("read Helm release history", err)
+		return nil, redactError("read Helm release history", err)
 	}
 	if current == nil || current.Name != saved.Name || current.Namespace != saved.Namespace ||
 		current.Info == nil {
@@ -97,14 +99,15 @@ func (r *ReleaseResource) prepare(
 	if err != nil {
 		return nil, err
 	}
-	loaded, _, err := PrepareChart(client, configuration, ChartOptions{
+	chartOptions := ChartOptions{
 		Chart: r.Chart, Repository: r.Repository, Version: r.Version, Devel: r.Devel,
 		RepositoryCAFile: r.RepositoryCAFile, RepositoryCertFile: r.RepositoryCertFile,
 		RepositoryKeyFile: r.RepositoryKeyFile, RepositoryUsername: r.RepositoryUsername,
 		RepositoryPassword: r.RepositoryPassword, PassCredentials: r.PassCredentials,
 		Verify: r.Verify, Keyring: r.Keyring, DependencyUpdate: r.DependencyUpdate,
 		PlainHTTP: r.PlainHTTP, InsecureSkipTLSVerify: r.InsecureSkipTLSVerify,
-	})
+	}
+	loaded, _, err := PrepareChart(client, configuration, chartOptions)
 	if err != nil {
 		return nil, err
 	}
@@ -124,6 +127,10 @@ func (r *ReleaseResource) prepare(
 	result := &preparedRelease{
 		client: client, configuration: configuration, server: server,
 		chart: prepared.Chart, values: prepared.Values,
+		secrets: appendSecrets(
+			clientSecrets(c), chartSecrets(chartOptions),
+			yamlValuesSecrets(deref(r.Values)...), sensitiveSetValues(deref(r.SetSensitive)),
+		),
 	}
 	if r.Postrender != nil && r.Postrender.BinaryPath != "" {
 		result.postrender, err = PreparePostRenderer(r.Postrender.BinaryPath, deref(r.Postrender.Args))
@@ -214,8 +221,9 @@ func (r *ReleaseResource) uninstall(configuration *action.Configuration) *action
 func (p *preparedRelease) create(r *ReleaseResource) (*ReleaseResourceOutput, error) {
 	installed, err := p.install(r).Run(p.chart, p.values)
 	if err != nil {
-		return nil, protectedError(
-			"install Helm release; inspect and resolve remaining history or objects before retry", err,
+		return nil, redactError(
+			"install Helm release (inspect and resolve remaining history or objects before retry)",
+			err, p.secrets...,
 		)
 	}
 	return r.output(installed, p.server, p.client.Driver)
@@ -233,7 +241,9 @@ func (p *preparedRelease) update(
 	p.configuration.Releases.Driver = guard
 	updated, err := p.upgrade(r).Run(saved.Name, p.chart, p.values)
 	if err != nil {
-		return nil, protectedError("upgrade Helm release; inspect and resolve failure before retry", err)
+		return nil, redactError(
+			"upgrade Helm release (inspect and resolve failure before retry)", err, p.secrets...,
+		)
 	}
 	return r.output(updated, saved.Server, saved.HelmDriver)
 }

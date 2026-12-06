@@ -108,7 +108,7 @@ func TestPrepareCoalescingDependencies(t *testing.T) {
 				got, err := PrepareCoalescing(ch, map[string]any{
 					key: override, "enabled": !disabled,
 				}, CoalescingOptions{})
-				require.EqualError(t, err, "prepare Helm coalescing failed")
+				require.EqualError(t, err, "prepare Helm coalescing: incompatible Helm table operands")
 				require.Nil(t, got)
 				require.Equal(t, before, coalescingSnapshot(t, ch))
 			}
@@ -242,7 +242,7 @@ func TestPrepareCoalescingNestedGlobalSiblingConflict(t *testing.T) {
 		}}))
 		before := coalescingSnapshot(t, ch)
 		got, err := PrepareCoalescing(ch, nil, CoalescingOptions{})
-		require.EqualError(t, err, "prepare Helm coalescing failed")
+		require.EqualError(t, err, "prepare Helm coalescing: incompatible Helm table operands")
 		require.Nil(t, got)
 		require.Equal(t, before, coalescingSnapshot(t, ch))
 	}
@@ -371,7 +371,7 @@ func TestPrepareCoalescingNestedAliasesRejectConflictBeforeInstall(t *testing.T)
 			require.NoError(t, actionErr)
 		}
 		require.NotContains(t, logs.String(), "secret-canary")
-		require.EqualError(t, err, "prepare Helm coalescing failed")
+		require.EqualError(t, err, "prepare Helm coalescing: incompatible Helm table operands")
 		require.Nil(t, prepared)
 		require.Equal(t, before, coalescingSnapshot(t, ch))
 		require.Equal(t, inputs, values)
@@ -536,7 +536,7 @@ func TestPrepareCoalescingDisabledImports(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, chartutil.Values{"priority": "parent", "enabled": false}, got.EffectiveValues)
 	got, err = PrepareCoalescing(ch, map[string]any{"enabled": true}, CoalescingOptions{})
-	require.EqualError(t, err, "prepare Helm coalescing failed")
+	require.EqualError(t, err, "prepare Helm coalescing: incompatible Helm table operands")
 	require.Nil(t, got)
 }
 
@@ -575,13 +575,13 @@ func TestPrepareCoalescingRejectsUnsupportedGraphs(t *testing.T) {
 	cycle["secret-canary"] = cycle
 	for _, values := range []map[string]any{cycle, {"secret-canary": make(chan int)}} {
 		got, err := PrepareCoalescing(coalescingChart(t), values, CoalescingOptions{})
-		require.EqualError(t, err, "prepare Helm coalescing failed")
+		require.ErrorContains(t, err, "prepare Helm coalescing:")
 		require.Nil(t, got)
 	}
 	ch := coalescingChart(t)
 	ch.AddDependency(ch)
 	got, err := PrepareCoalescing(ch, nil, CoalescingOptions{})
-	require.EqualError(t, err, "prepare Helm coalescing failed")
+	require.ErrorContains(t, err, "prepare Helm coalescing:")
 	require.Nil(t, got)
 }
 
@@ -777,7 +777,7 @@ func TestGuardUpgradeCoalescingRealUpgrade(t *testing.T) {
 	}
 	upgrade := action.NewUpgrade(configuration)
 	got, err := upgrade.Run("application", desired, nil)
-	require.EqualError(t, err, "prepare Helm coalescing failed")
+	require.EqualError(t, err, "prepare Helm coalescing: incompatible Helm table operands")
 	require.Nil(t, got)
 	require.Equal(t, []string{"query:application:"}, backend.trace)
 	require.NotContains(t, logs.String(), "secret-canary")
@@ -863,7 +863,7 @@ func TestHistoryValuesFingerprintUnsupportedHistory(t *testing.T) {
 	got, err := HistoryValuesFingerprint(&release.Release{Config: map[string]any{
 		"secret-canary": make(chan int),
 	}})
-	require.EqualError(t, err, "encode Helm release history failed")
+	require.ErrorContains(t, err, "encode Helm release history:")
 	require.Empty(t, got)
 }
 
@@ -895,7 +895,7 @@ func TestPrepareCoalescingRejectsProtectedConflicts(t *testing.T) {
 			ch := coalescingChart(t)
 			ch.Values = map[string]any{"outer": tc.defaults}
 			got, err := PrepareCoalescing(ch, map[string]any{"outer": tc.values}, CoalescingOptions{})
-			require.EqualError(t, err, "prepare Helm coalescing failed")
+			require.EqualError(t, err, "prepare Helm coalescing: incompatible Helm table operands")
 			require.Nil(t, got)
 			require.NotContains(t, logs.String(), "secret-canary")
 		})
@@ -909,7 +909,7 @@ func TestPrepareCoalescingRejectsProtectedConflicts(t *testing.T) {
 				ch.Values, values = values, ch.Values
 			}
 			got, err := PrepareCoalescing(ch, values, CoalescingOptions{})
-			require.EqualError(t, err, "prepare Helm coalescing failed")
+			require.EqualError(t, err, "prepare Helm coalescing: incompatible Helm table operands")
 			require.Nil(t, got)
 		}
 	}
