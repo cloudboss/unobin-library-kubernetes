@@ -5,9 +5,13 @@ uses the shared client loader to discover the server version, then create, read,
 update, and delete a temporary ConfigMap in the kubeconfig's namespace.
 
 The `helm-configuration` scenario checks Helm client context and namespace
-selection, discovery, REST mapping, and independent aliases with Secret and
+resolution, discovery, REST mapping, and independent aliases with Secret and
 ConfigMap storage. It creates and deletes temporary namespaces and Helm storage
 entries through the Helm SDK. It does not install charts.
+
+The `helm-template` scenario compiles a factory using `helm.template`, checks
+local chart rendering, repository and OCI chart acquisition, post-rendering,
+filtering, and optional read-only cluster validation.
 
 The `helm-release` scenario installs and upgrades a chart through a compiled
 factory, checks Deployment readiness, regular Job completion and hook completion,
@@ -20,7 +24,8 @@ Typed scenarios group constructs by Kubernetes API group and version, such as
 `apps-v1` and `rbac-v1`. Each group shares a factory, initial and updated
 configurations, and a Kubernetes verifier. The `core-v1-admission` scenario
 keeps LimitRange and ResourceQuota policies out of the other Core v1 lifecycle
-checks.
+checks, and `core-v1-drain` runs only in `kind` so node draining stays isolated
+to disposable clusters.
 
 The Core v1 scenario checks ConfigMap replacement when immutable content
 changes. Apps and Batch check workload rollout, Job completion, and scheduled

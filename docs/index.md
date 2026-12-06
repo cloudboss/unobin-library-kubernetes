@@ -80,6 +80,7 @@ documentation comments next to the implementation.
 
 - [Core v1](reference/core-v1/index.md)
 - [Apps v1](reference/apps-v1/index.md)
+- [Helm guide](helm.md) and [Helm reference](reference/helm/index.md)
 - [All libraries](reference/index.md)
 
 ## Dynamic objects

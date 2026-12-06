@@ -13,15 +13,24 @@ version such as `apps/v1` is a separate part of the public contract.
 | `config/helm` | Helm settings with nested Kubernetes configuration | Configuration schema |
 | `helm` | Helm releases and chart rendering | `release` resource, `template` data source |
 | `dynamic` | Generic manifest-based object management | `object` |
-| `api/core/v1` | Core API objects | `config-map`, `namespace`, `secret`, `service`, `pod` |
-| `api/apps/v1` | Workload controllers | `deployment`, `stateful-set`, `daemon-set` |
-| `api/batch/v1` | Batch workloads | `job`, `cron-job` |
-| `api/networking/v1` | Networking policy and ingress | `network-policy`, `ingress` |
-| `api/rbac/v1` | Roles and bindings | `role`, `role-binding`, `cluster-role` |
+| `api/core/v1` | Core API objects | `config-map`, `namespace`, `secret`, `service`, `pod`, `drain-node` |
+| `api/apps/v1` | Workload controllers | `deployment`, `stateful-set`, `daemon-set`, `rollout-status`, `scale` |
+| `api/batch/v1` | Batch workloads | `job`, `cron-job`, `run-cron-job` |
+| `api/networking/v1` | Networking policy and ingress | `network-policy`, `ingress`, `ingress-class` |
+| `api/rbac/v1` | Roles and bindings | `role`, `role-binding`, `cluster-role`, `cluster-role-binding` |
 | `api/storage/v1` | Storage configuration | `storage-class`, `csi-driver` |
-| `api/autoscaling/v2` | Autoscaling | `horizontal-pod-autoscaler` |
-| `api/policy/v1` | Disruption policy | `pod-disruption-budget` |
+| `api/autoscaling/v1` | Autoscaling v1 | `horizontal-pod-autoscaler` |
+| `api/autoscaling/v2` | Autoscaling v2 | `horizontal-pod-autoscaler` |
+| `api/policy/v1` | Disruption policy | `pod-disruption-budget`, `evict-pod` |
 | `api/coordination/v1` | Lease objects | `lease` |
+| `api/discovery/v1` | Endpoint slices | `endpoint-slice` |
+| `api/scheduling/v1` | Priority classes | `priority-class` |
+| `api/node/v1` | Runtime classes | `runtime-class` |
+| `api/certificates/v1` | Certificate signing requests | `certificate-signing-request` |
+| `api/authentication/v1` | Token requests | `token-request` |
+| `api/authorization/v1` | Access reviews | `self-subject-access-review` |
+| `api/admissionregistration/v1` | Admission webhooks and policies | `mutating-webhook-configuration`, `validating-webhook-configuration`, `validating-admission-policy` |
+| `api/apiregistration/v1` | Aggregated API services | `api-service` |
 | `api/apiextensions/v1` | Custom resource definitions | `custom-resource-definition` |
 
 The example exports define the destination for future constructs. A typed library
@@ -100,8 +109,9 @@ the mutation operation established by its contract. A typed resource can require
 create, update, JSON Patch, merge patch, or server-side apply. The generic
 manifest resource's apply policy is one implementation choice.
 
-`object.Connect` selects the dynamic resource interface, server, and namespace.
-`object.TargetClient` selects a saved target with current credentials.
+`object.Connect` and `object.ConnectContext` resolve the dynamic resource
+interface, server, and namespace. `object.TargetClient` and
+`object.TargetClientContext` target a saved object with current credentials.
 `object.CheckUID` checks the immutable object identity. `object.Delete` enforces
 the saved UID and waits for deletion while preserving the caller's propagation,
 grace-period, and resource-version options. `object.OwnedFields` and

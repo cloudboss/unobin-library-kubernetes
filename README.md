@@ -52,24 +52,37 @@ has `name` and `value` fields. For `client.authentication.k8s.io/v1`, set
 refresh. Helpers and their environment must be available where the factory runs.
 
 An explicit credential replaces inherited user credentials. The `token` field can
-reference an action output through an ordinary Unobin expression. The compiled
-configuration test exercises this dependency through plan and apply. A token
-value is a snapshot; use an exec helper or token file when refresh is required.
+reference an action output through an ordinary Unobin expression. A token value
+is a snapshot; use an exec helper or token file when refresh is required.
 
 Tokens, private key data, and exec environment values are marked sensitive. Treat
 plans and state as sensitive too, and configure Unobin state encryption.
 
-## Typed API resources
+## Typed API constructs
 
-| Import | Resource |
-| --- | --- |
-| `github.com/cloudboss/unobin-library-kubernetes//api/core/v1` | `config-map`, `namespace`, `persistent-volume-claim`, `secret`, `service`, `service-account` |
-| `github.com/cloudboss/unobin-library-kubernetes//api/apps/v1` | `daemon-set`, `deployment`, `stateful-set` |
-| `github.com/cloudboss/unobin-library-kubernetes//api/batch/v1` | `cron-job`, `job` |
-| `github.com/cloudboss/unobin-library-kubernetes//api/networking/v1` | `ingress`, `network-policy` |
-| `github.com/cloudboss/unobin-library-kubernetes//api/rbac/v1` | `cluster-role`, `cluster-role-binding`, `role`, `role-binding` |
-| `github.com/cloudboss/unobin-library-kubernetes//api/autoscaling/v2` | `horizontal-pod-autoscaler` |
-| `github.com/cloudboss/unobin-library-kubernetes//api/policy/v1` | `pod-disruption-budget` |
+| Import | Resources | Data sources | Actions |
+| --- | --- | --- | --- |
+| `//api/core/v1` | `config-map`, `config-map-data`, `default-service-account`, `endpoints`, `limit-range`, `namespace`, `node-taint`, `persistent-volume`, `persistent-volume-claim`, `pod`, `replication-controller`, `resource-quota`, `secret`, `secret-data`, `service`, `service-account` | `config-map`, `endpoints`, `namespace`, `namespaces`, `node`, `nodes`, `persistent-volume`, `persistent-volume-claim`, `pod`, `secret`, `server-version`, `service`, `service-account` | `cordon-node`, `drain-node`, `uncordon-node` |
+| `//api/apps/v1` | `daemon-set`, `deployment`, `stateful-set` | `daemon-set`, `deployment`, `stateful-set` | `rollout-restart`, `rollout-status`, `scale` |
+| `//api/batch/v1` | `cron-job`, `job` | `cron-job`, `job` | `run-cron-job` |
+| `//api/networking/v1` | `ingress`, `ingress-class`, `network-policy` | `ingress`, `ingress-class`, `network-policy` | — |
+| `//api/rbac/v1` | `cluster-role`, `cluster-role-binding`, `role`, `role-binding` | `cluster-role`, `cluster-role-binding`, `role`, `role-binding` | — |
+| `//api/storage/v1` | `csi-driver`, `storage-class` | `storage-class` | — |
+| `//api/autoscaling/v1` | `horizontal-pod-autoscaler` | — | — |
+| `//api/autoscaling/v2` | `horizontal-pod-autoscaler` | — | — |
+| `//api/policy/v1` | `pod-disruption-budget` | — | `evict-pod` |
+| `//api/coordination/v1` | `lease` | — | — |
+| `//api/discovery/v1` | `endpoint-slice` | `endpoint-slice` | — |
+| `//api/scheduling/v1` | `priority-class` | — | — |
+| `//api/node/v1` | `runtime-class` | — | — |
+| `//api/certificates/v1` | `certificate-signing-request` | — | — |
+| `//api/authentication/v1` | `token-request` | — | — |
+| `//api/authorization/v1` | — | `self-subject-access-review` | — |
+| `//api/admissionregistration/v1` | `mutating-webhook-configuration`, `validating-webhook-configuration`, `validating-admission-policy`, `validating-admission-policy-binding` | `mutating-webhook-configuration` | — |
+| `//api/apiregistration/v1` | `api-service` | — | — |
+| `//api/apiextensions/v1` | `custom-resource-definition` | `custom-resource-definition` | — |
+
+All import paths share the module prefix `github.com/cloudboss/unobin-library-kubernetes`.
 
 Typed resources use Kubernetes API operations with resource-specific update and
 replacement behavior. Most typed resource metadata requires exactly one of `name`
@@ -197,10 +210,14 @@ its observed values for drift detection. Resource versions, timestamps, status,
 and other managers' fields are excluded. The saved selection also detects changes
 when another manager takes ownership of a field.
 
+The `dynamic` library also provides `annotations`, `env`, and `labels`
+server-side apply resources, the `api-resources`, `manifest`, `object`, and
+`objects` data sources, and the `wait` action.
+
 The `dynamic.object` and `dynamic.objects` data sources return the same open
-object contract. Declared fields can be selected, for example
+object contract. Declared fields can be read, for example
 `data-source.settings.object?.metadata.name`. Arbitrary fields such as `spec`
-are preserved but cannot be selected through this contract. These outputs are
+are preserved but cannot be read through this contract. These outputs are
 not sensitive.
 
 For external JSON or YAML, pass the decoded value through `dynamic.manifest`.

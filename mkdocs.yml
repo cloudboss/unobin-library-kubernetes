@@ -33,6 +33,7 @@ extra:
 
 nav:
   - Kubernetes libraries: index.md
+  - Helm: helm.md
   - Reference: reference/
   - Development:
       - Architecture: architecture.md
