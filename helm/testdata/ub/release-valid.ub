@@ -8,8 +8,8 @@ factory: {
       set-list:      [{ name: '', value: [] }]
       set-sensitive: [{ name: 'secret', value: '', type: 'literal' }]
       postrender:    { binary-path: '' }
-      timeout:       -1
-      max-history:   -1
+      timeout:       1
+      max-history:   0
       reset-values:  true
     }
   }

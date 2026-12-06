@@ -7,6 +7,7 @@ import (
 	"reflect"
 
 	"github.com/cloudboss/unobin/pkg/constraint"
+	"github.com/cloudboss/unobin/pkg/defaults"
 	"github.com/cloudboss/unobin/pkg/runtime"
 	"helm.sh/helm/v3/pkg/action"
 
@@ -202,5 +203,27 @@ func (r ReleaseResource) Constraints() []constraint.Constraint {
 				),
 			}
 		}),
+		constraint.When(constraint.Present(r.Timeout)).Require(constraint.AtLeast(r.Timeout, 1)),
+		constraint.When(constraint.Present(r.MaxHistory)).Require(
+			constraint.AtLeast(r.MaxHistory, 0),
+		),
+	}
+}
+
+func (r ReleaseResource) Defaults() []defaults.Default {
+	return []defaults.Default{
+		defaults.NullableValue(r.Wait, true),
+		defaults.NullableValue(r.WaitForJobs, false),
+		defaults.NullableValue(r.Timeout, int64(300)),
+		defaults.NullableValue(r.RenderSubchartNotes, true),
+		defaults.NullableValue(r.CreateNamespace, false),
+		defaults.NullableValue(r.SkipCrds, false),
+		defaults.NullableValue(r.DisableWebhooks, false),
+		defaults.NullableValue(r.DisableOpenapiValidation, false),
+		defaults.NullableValue(r.ForceUpdate, false),
+		defaults.NullableValue(r.ResetValues, false),
+		defaults.NullableValue(r.RecreatePods, false),
+		defaults.NullableValue(r.MaxHistory, int64(0)),
+		defaults.NullableValue(r.TakeOwnership, false),
 	}
 }

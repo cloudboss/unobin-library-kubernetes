@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/cloudboss/unobin/pkg/constraint"
+	"github.com/cloudboss/unobin/pkg/defaults"
 	"github.com/cloudboss/unobin/pkg/runtime"
 	"helm.sh/helm/v3/pkg/action"
 	"helm.sh/helm/v3/pkg/chartutil"
@@ -207,6 +208,17 @@ func templateDocumentName(document string) string {
 		return match[1]
 	}
 	return ""
+}
+
+func (d TemplateDataSource) Defaults() []defaults.Default {
+	return []defaults.Default{
+		defaults.NullableValue(d.Validate, false),
+		defaults.NullableValue(d.DisableOpenapiValidation, false),
+		defaults.NullableValue(d.DisableWebhooks, false),
+		defaults.NullableValue(d.IncludeCrds, false),
+		defaults.NullableValue(d.RenderSubchartNotes, false),
+		defaults.NullableValue(d.SkipTests, false),
+	}
 }
 
 func (d TemplateDataSource) Constraints() []constraint.Constraint {

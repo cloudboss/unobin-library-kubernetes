@@ -93,4 +93,20 @@ func TestTemplateCompiledInputs(t *testing.T) {
 			}
 		}
 	}
+	require.NotEmpty(t, lib.Schema.DataSources["template"].Defaults)
+	releaseSchema := lib.Schema.Resources["release"]
+	require.NotEmpty(t, releaseSchema.Defaults)
+	for _, bad := range []map[string]any{
+		{"chart": "chart", "name": "valid", "timeout": int64(0)},
+		{"chart": "chart", "name": "valid", "timeout": int64(-1)},
+		{"chart": "chart", "name": "valid", "max-history": int64(-1)},
+	} {
+		require.NotEmpty(t, testutil.CheckConstraints(t, releaseSchema, bad), bad)
+	}
+	for _, good := range []map[string]any{
+		{"chart": "chart", "name": "valid", "timeout": int64(1)},
+		{"chart": "chart", "name": "valid", "max-history": int64(0)},
+	} {
+		require.Empty(t, testutil.CheckConstraints(t, releaseSchema, good), good)
+	}
 }
