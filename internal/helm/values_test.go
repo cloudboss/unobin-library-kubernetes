@@ -97,11 +97,8 @@ func TestPrepareValuesStrvals(t *testing.T) {
 	}, got)
 	deep := strings.Repeat("nested.", 40) + "value"
 	got, err = PrepareValues(ValuesOptions{Set: []SetValue{{Name: deep, Value: new("1")}}})
-	require.NoError(t, err)
-	for range 40 {
-		got = got["nested"].(map[string]any)
-	}
-	require.Equal(t, map[string]any{"value": int64(1)}, got)
+	require.Error(t, err)
+	require.Nil(t, got)
 }
 
 func TestPrepareValuesLists(t *testing.T) {
@@ -174,8 +171,6 @@ func TestPrepareValuesSensitiveLiteralMode(t *testing.T) {
 	got, err = PrepareValues(ValuesOptions{Set: []SetValue{{
 		Name: "large[65537]", Value: new("one"),
 	}}})
-	require.NoError(t, err)
-	want := make([]any, 65538)
-	want[65537] = "one"
-	require.Equal(t, map[string]any{"large": want}, got)
+	require.Error(t, err)
+	require.Nil(t, got)
 }
