@@ -27,6 +27,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 
+	config "github.com/cloudboss/unobin-library-kubernetes/config/helm"
 	"github.com/cloudboss/unobin-library-kubernetes/internal/client"
 	helm "github.com/cloudboss/unobin-library-kubernetes/internal/helm"
 )
@@ -132,6 +133,76 @@ func verify() error {
 		if err := verifyFailedInstall(ctx, build, configuration); err != nil {
 			return err
 		}
+		if err := verifyConfigMapKeepAndFailedDelete(ctx); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func verifyConfigMapKeepAndFailedDelete(ctx context.Context) (result error) {
+	api, err := client.New(nil)
+	if err != nil {
+		return err
+	}
+	namespace := fmt.Sprintf("unobin-helm-cm-%d", time.Now().UnixNano())
+	defer func() {
+		cleanupCtx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		err := api.CoreV1().Namespaces().Delete(cleanupCtx, namespace, metav1.DeleteOptions{})
+		if err != nil && !apierrors.IsNotFound(err) {
+			result = errors.Join(result, fmt.Errorf("delete temp namespace %s: %w", namespace, err))
+		}
+	}()
+	cfg := &config.Configuration{HelmDriver: new("configmap")}
+	resource := helm.ReleaseResource{
+		Chart:           "testdata/charts/keep",
+		Name:            "kept-release",
+		Namespace:       &namespace,
+		CreateNamespace: new(true),
+		Timeout:         new(int64(60)),
+	}
+	created, err := resource.Create(ctx, cfg)
+	if err != nil {
+		return fmt.Errorf("create configmap-driver release: %w", err)
+	}
+	if created.HelmDriver != "configmap" || created.Namespace != namespace {
+		return fmt.Errorf("unexpected configmap-driver release output: %+v", created)
+	}
+	if _, err := api.CoreV1().ConfigMaps(namespace).Get(
+		ctx, "sh.helm.release.v1.kept-release.v1", metav1.GetOptions{},
+	); err != nil {
+		return fmt.Errorf("configmap release history missing: %w", err)
+	}
+	hc, err := helm.NewClient(cfg, namespace)
+	if err != nil {
+		return err
+	}
+	actions, err := hc.ActionConfiguration()
+	if err != nil {
+		return err
+	}
+	stored, err := actions.Releases.Last("kept-release")
+	if err != nil {
+		return err
+	}
+	stored.Info.Status = release.StatusFailed
+	if err := actions.Releases.Update(stored); err != nil {
+		return err
+	}
+	prior := runtime.Prior[
+		helm.ReleaseResource, *helm.ReleaseResourceOutput, *config.Configuration,
+	]{Inputs: resource, Outputs: created}
+	if err := resource.Delete(ctx, cfg, prior); err != nil {
+		return fmt.Errorf("delete failed configmap-driver release: %w", err)
+	}
+	if _, err := actions.Releases.Last("kept-release"); !errors.Is(err, driver.ErrReleaseNotFound) {
+		return fmt.Errorf("deleted configmap release history still present: %v", err)
+	}
+	if _, err := api.CoreV1().ConfigMaps(namespace).Get(
+		ctx, "kept-release-kept", metav1.GetOptions{},
+	); err != nil {
+		return fmt.Errorf("keep-policy ConfigMap was not retained after uninstall: %w", err)
 	}
 	return nil
 }
