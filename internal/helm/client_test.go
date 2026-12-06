@@ -323,6 +323,50 @@ func TestClientConfigurationErrors(t *testing.T) {
 	require.Error(t, err)
 }
 
+func TestRestClientGetterMemoizesDiscoveryAndMapper(t *testing.T) {
+	helmEnvironment(t)
+	var discoveryCalls int
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		discoveryCalls++
+		w.Header().Set("Content-Type", "application/json")
+		switch r.URL.Path {
+		case "/api":
+			_ = json.NewEncoder(w).Encode(metav1.APIVersions{Versions: []string{"v1"}})
+		case "/apis":
+			_ = json.NewEncoder(w).Encode(metav1.APIGroupList{})
+		case "/api/v1":
+			_ = json.NewEncoder(w).Encode(metav1.APIResourceList{
+				GroupVersion: "v1", APIResources: []metav1.APIResource{
+					{Name: "configmaps", Kind: "ConfigMap", Namespaced: true},
+				},
+			})
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	c, err := NewClient(&config.Configuration{Kubernetes: &kubernetes.Configuration{
+		Server: new(server.URL), InsecureSkipTLSVerify: new(true),
+	}}, "app")
+	require.NoError(t, err)
+	firstDiscovery, err := c.Getter.ToDiscoveryClient()
+	require.NoError(t, err)
+	secondDiscovery, err := c.Getter.ToDiscoveryClient()
+	require.NoError(t, err)
+	require.Same(t, firstDiscovery, secondDiscovery)
+	firstMapper, err := c.Getter.ToRESTMapper()
+	require.NoError(t, err)
+	secondMapper, err := c.Getter.ToRESTMapper()
+	require.NoError(t, err)
+	require.Same(t, firstMapper, secondMapper)
+	_, err = firstMapper.RESTMapping(schema.GroupKind{Kind: "ConfigMap"}, "v1")
+	require.NoError(t, err)
+	afterFirst := discoveryCalls
+	_, err = secondMapper.RESTMapping(schema.GroupKind{Kind: "ConfigMap"}, "v1")
+	require.NoError(t, err)
+	require.Equal(t, afterFirst, discoveryCalls)
+}
+
 func TestNewClientSkipsKubeconfigWhenNamespaceExplicit(t *testing.T) {
 	helmEnvironment(t)
 	badConfig := filepath.Join(t.TempDir(), "broken.yaml")

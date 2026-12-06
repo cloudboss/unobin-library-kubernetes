@@ -3,6 +3,8 @@ package helm
 import (
 	"fmt"
 	"net/http"
+	"slices"
+	"sync"
 
 	"k8s.io/apimachinery/pkg/api/meta"
 	"k8s.io/client-go/discovery"
@@ -22,19 +24,43 @@ type restClientGetter struct {
 	burst      int
 	qps        float32
 	access     clientcmd.ConfigAccess
+
+	mu         sync.Mutex
+	restConfig *rest.Config
+	discovery  discovery.CachedDiscoveryInterface
+	mapper     meta.RESTMapper
 }
 
-func (c *restClientGetter) ToRESTConfig() (*rest.Config, error) {
-	resolved, err := client.Load(&c.kubernetes)
-	if err != nil {
-		return nil, err
+func (c *restClientGetter) restConfigLocked() (*rest.Config, error) {
+	if c.restConfig == nil {
+		resolved, err := client.Load(&c.kubernetes)
+		if err != nil {
+			return nil, err
+		}
+		resolved.Burst, resolved.QPS = c.burst, c.qps
+		c.restConfig = resolved
 	}
-	resolved.Burst, resolved.QPS = c.burst, c.qps
-	return resolved, nil
+	return cloneRESTConfig(c.restConfig), nil
 }
 
-func (c *restClientGetter) ToDiscoveryClient() (discovery.CachedDiscoveryInterface, error) {
-	resolved, err := c.ToRESTConfig()
+func cloneRESTConfig(src *rest.Config) *rest.Config {
+	copied := rest.CopyConfig(src)
+	copied.Impersonate.Groups = slices.Clone(src.Impersonate.Groups)
+	if src.Impersonate.Extra != nil {
+		extra := make(map[string][]string, len(src.Impersonate.Extra))
+		for key, values := range src.Impersonate.Extra {
+			extra[key] = slices.Clone(values)
+		}
+		copied.Impersonate.Extra = extra
+	}
+	return copied
+}
+
+func (c *restClientGetter) discoveryLocked() (discovery.CachedDiscoveryInterface, error) {
+	if c.discovery != nil {
+		return c.discovery, nil
+	}
+	resolved, err := c.restConfigLocked()
 	if err != nil {
 		return nil, err
 	}
@@ -42,15 +68,34 @@ func (c *restClientGetter) ToDiscoveryClient() (discovery.CachedDiscoveryInterfa
 	if err != nil {
 		return nil, fmt.Errorf("create Helm discovery client: %w", err)
 	}
-	return memory.NewMemCacheClient(api), nil
+	c.discovery = memory.NewMemCacheClient(api)
+	return c.discovery, nil
+}
+
+func (c *restClientGetter) ToRESTConfig() (*rest.Config, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.restConfigLocked()
+}
+
+func (c *restClientGetter) ToDiscoveryClient() (discovery.CachedDiscoveryInterface, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.discoveryLocked()
 }
 
 func (c *restClientGetter) ToRESTMapper() (meta.RESTMapper, error) {
-	discovery, err := c.ToDiscoveryClient()
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.mapper != nil {
+		return c.mapper, nil
+	}
+	cached, err := c.discoveryLocked()
 	if err != nil {
 		return nil, err
 	}
-	return restmapper.NewDeferredDiscoveryRESTMapper(discovery), nil
+	c.mapper = restmapper.NewDeferredDiscoveryRESTMapper(cached)
+	return c.mapper, nil
 }
 
 func (c *restClientGetter) ToRawKubeConfigLoader() clientcmd.ClientConfig {
@@ -82,18 +127,17 @@ func (c *restClientGetter) RawConfig() (clientcmdapi.Config, error) {
 	if resolved.Proxy != nil {
 		request, err := http.NewRequest(http.MethodGet, resolved.Host, nil)
 		if err != nil {
-			return clientcmdapi.Config{}, fmt.Errorf("create Helm proxy request")
+			return clientcmdapi.Config{}, fmt.Errorf("create Helm proxy request: %w", err)
 		}
 		proxy, err := resolved.Proxy(request)
 		if err != nil {
-			return clientcmdapi.Config{}, fmt.Errorf("resolve Helm proxy")
+			return clientcmdapi.Config{}, fmt.Errorf("resolve Helm proxy: %w", err)
 		}
 		if proxy != nil {
 			cluster.ProxyURL = proxy.String()
 		}
 	}
-	// Derive the raw configuration from the resolved client so explicit credentials,
-	// false overrides, and in-cluster fallback select the same target in every method.
+	// Derive the raw configuration from the resolved client so every method targets the same cluster.
 	return clientcmdapi.Config{
 		CurrentContext: "helm",
 		Clusters:       map[string]*clientcmdapi.Cluster{"helm": cluster},
