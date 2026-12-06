@@ -280,3 +280,14 @@ func TestOverridesOnInClusterConfiguration(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "http://proxy.example:8080", proxy.String())
 }
+
+func TestTokenFileTrimsWhitespace(t *testing.T) {
+	isolatedConfig(t)
+	tokenFile := filepath.Join(t.TempDir(), "token")
+	require.NoError(t, os.WriteFile(tokenFile, []byte("secret-token\n"), 0600))
+	resolved, err := Load(&config.Configuration{
+		Server: new("https://cluster.example"), TokenFile: &tokenFile,
+	})
+	require.NoError(t, err)
+	require.Equal(t, "secret-token", resolved.BearerToken)
+}

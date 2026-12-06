@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"os"
 	"slices"
+	"strings"
 
 	"k8s.io/client-go/kubernetes"
 	_ "k8s.io/client-go/plugin/pkg/client/auth"
@@ -217,7 +218,7 @@ func applyAuth(resolved *rest.Config, auth *clientcmdapi.AuthInfo) error {
 		if err != nil {
 			return fmt.Errorf("read token-file: %w", err)
 		}
-		resolved.BearerToken = string(token)
+		resolved.BearerToken = strings.TrimSpace(string(token))
 	}
 	resolved.CertFile, resolved.KeyFile = auth.ClientCertificate, auth.ClientKey
 	resolved.CertData, resolved.KeyData = auth.ClientCertificateData, auth.ClientKeyData
