@@ -34,7 +34,13 @@ type Client struct {
 func Connect(
 	c *config.Configuration, gvk schema.GroupVersionKind, namespace string,
 ) (*Client, error) {
-	return connect(context.Background(), c, gvk, namespace)
+	return ConnectContext(context.Background(), c, gvk, namespace)
+}
+
+func ConnectContext(
+	ctx context.Context, c *config.Configuration, gvk schema.GroupVersionKind, namespace string,
+) (*Client, error) {
+	return connect(ctx, c, gvk, namespace)
 }
 
 func connect(
@@ -52,7 +58,13 @@ func connect(
 }
 
 func TargetClient(c *config.Configuration, target Target) (*Client, error) {
-	return targetClient(context.Background(), c, target)
+	return TargetClientContext(context.Background(), c, target)
+}
+
+func TargetClientContext(
+	ctx context.Context, c *config.Configuration, target Target,
+) (*Client, error) {
+	return targetClient(ctx, c, target)
 }
 
 func targetClient(ctx context.Context, c *config.Configuration, target Target) (*Client, error) {

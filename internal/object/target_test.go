@@ -1,6 +1,7 @@
 package object
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"testing"
@@ -78,4 +79,12 @@ func TestDeletePreservesOptions(t *testing.T) {
 	require.Nil(t, options.Preconditions.UID)
 	require.Error(t, Delete(t.Context(), c, target, options, 0))
 	require.Error(t, CheckUID(Target{}, &unstructured.Unstructured{}))
+}
+
+func TestConnectContextCancelsDiscovery(t *testing.T) {
+	c := testAPI(t, func(w http.ResponseWriter, r *http.Request) {})
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	_, err := ConnectContext(ctx, c, schema.GroupVersionKind{Version: "v1", Kind: "ConfigMap"}, "")
+	require.ErrorIs(t, err, context.Canceled)
 }

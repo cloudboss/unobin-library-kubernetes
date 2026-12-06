@@ -45,7 +45,7 @@ func (r *ObjectResource) Create(
 	if err != nil {
 		return nil, err
 	}
-	connection, err := Connect(c, obj.GroupVersionKind(), obj.GetNamespace())
+	connection, err := ConnectContext(ctx, c, obj.GroupVersionKind(), obj.GetNamespace())
 	if err != nil {
 		return nil, err
 	}
@@ -57,7 +57,7 @@ func (r *ObjectResource) Read(
 	ctx context.Context, c *config.Configuration, p prior,
 ) (*ObjectResourceOutput, error) {
 	target := p.Outputs.target()
-	connection, err := TargetClient(c, target)
+	connection, err := TargetClientContext(ctx, c, target)
 	if err != nil {
 		return nil, err
 	}
@@ -90,7 +90,7 @@ func (r *ObjectResource) Update(
 	if err != nil {
 		return nil, err
 	}
-	connection, err := Connect(c, obj.GroupVersionKind(), obj.GetNamespace())
+	connection, err := ConnectContext(ctx, c, obj.GroupVersionKind(), obj.GetNamespace())
 	if err != nil {
 		return nil, err
 	}
