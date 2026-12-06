@@ -61,6 +61,8 @@ func (d *ObjectsDataSource) listOptions() metav1.ListOptions {
 		options.Limit = *d.integerLimit
 	} else if d.Limit != nil {
 		switch limit := *d.Limit; {
+		case math.IsNaN(limit):
+			options.Limit = 0
 		case limit >= float64(math.MaxInt64):
 			options.Limit = math.MaxInt64
 		case limit <= float64(math.MinInt64):

@@ -89,6 +89,7 @@ func TestObjectsListOptions(t *testing.T) {
 			url.Values{"limit": {"9223372036854775807"}}},
 		{"above int64", map[string]any{"limit": 1e20}, url.Values{"limit": {"9223372036854775807"}}},
 		{"below int64", map[string]any{"limit": -1e20}, url.Values{"limit": {"-9223372036854775808"}}},
+		{"NaN", map[string]any{"limit": math.NaN()}, url.Values{}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			items := []map[string]any{}
