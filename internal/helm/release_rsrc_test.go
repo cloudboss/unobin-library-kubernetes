@@ -498,3 +498,41 @@ func TestReleaseValidateOfflineWithoutKubeconfigOrDiskMutation(t *testing.T) {
 	require.NoFileExists(t, filepath.Join(depChart, "Chart.lock"))
 	require.NoDirExists(t, filepath.Join(depChart, "charts"))
 }
+
+func TestReleaseDeleteAllowsFailedAndBlocksPending(t *testing.T) {
+	helmEnvironment(t)
+	for _, status := range []release.Status{
+		release.StatusFailed, release.StatusUninstalled, release.StatusSuperseded,
+	} {
+		t.Run("allow/"+string(status), func(t *testing.T) {
+			r, p, _ := releasePreparedTest(t)
+			saved, err := p.create(r)
+			require.NoError(t, err)
+			current, err := p.configuration.Releases.Last(r.Name)
+			require.NoError(t, err)
+			current.Info.Status = status
+			require.NoError(t, p.configuration.Releases.Update(current))
+			got, err := deletableRelease(p.configuration, saved)
+			require.NoError(t, err)
+			require.NotNil(t, got)
+			require.NoError(t, uninstallRelease(p.configuration, saved.Name, *r))
+		})
+	}
+	for _, status := range []release.Status{
+		release.StatusPendingInstall, release.StatusPendingUpgrade,
+		release.StatusPendingRollback, release.StatusUninstalling,
+	} {
+		t.Run("block/"+string(status), func(t *testing.T) {
+			r, p, _ := releasePreparedTest(t)
+			saved, err := p.create(r)
+			require.NoError(t, err)
+			current, err := p.configuration.Releases.Last(r.Name)
+			require.NoError(t, err)
+			current.Info.Status = status
+			require.NoError(t, p.configuration.Releases.Update(current))
+			got, err := deletableRelease(p.configuration, saved)
+			require.ErrorContains(t, err, "manual resolution is required")
+			require.Nil(t, got)
+		})
+	}
+}

@@ -75,7 +75,7 @@ func releaseIdentity(saved *ReleaseResourceOutput) error {
 	return nil
 }
 
-func deployedRelease(
+func latestRelease(
 	configuration *action.Configuration, saved *ReleaseResourceOutput,
 ) (*release.Release, error) {
 	current, err := configuration.Releases.Last(saved.Name)
@@ -89,7 +89,31 @@ func deployedRelease(
 		current.Info == nil {
 		return nil, fmt.Errorf("helm release history does not match saved identity")
 	}
+	return current, nil
+}
+
+func deployedRelease(
+	configuration *action.Configuration, saved *ReleaseResourceOutput,
+) (*release.Release, error) {
+	current, err := latestRelease(configuration, saved)
+	if err != nil {
+		return nil, err
+	}
 	if current.Info.Status != release.StatusDeployed {
+		return nil, fmt.Errorf("latest Helm release status is %s; manual resolution is required",
+			current.Info.Status)
+	}
+	return current, nil
+}
+
+func deletableRelease(
+	configuration *action.Configuration, saved *ReleaseResourceOutput,
+) (*release.Release, error) {
+	current, err := latestRelease(configuration, saved)
+	if err != nil {
+		return nil, err
+	}
+	if current.Info.Status.IsPending() || current.Info.Status == release.StatusUninstalling {
 		return nil, fmt.Errorf("latest Helm release status is %s; manual resolution is required",
 			current.Info.Status)
 	}

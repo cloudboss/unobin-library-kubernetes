@@ -153,7 +153,7 @@ func (r *ReleaseResource) Delete(
 	if err != nil {
 		return err
 	}
-	_, err = deployedRelease(configuration, p.Outputs)
+	_, err = deletableRelease(configuration, p.Outputs)
 	if errors.Is(err, runtime.ErrNotFound) {
 		return nil
 	}
