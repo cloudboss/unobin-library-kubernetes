@@ -22,6 +22,20 @@
       "alias": "kubernetes-admissionregistration-v1"
     },
     {
+      "title": "API registration v1",
+      "slug": "apiregistration-v1",
+      "package": "api/apiregistration/v1",
+      "module": "github.com/cloudboss/unobin-library-kubernetes//api/apiregistration/v1",
+      "alias": "kubernetes-apiregistration-v1"
+    },
+    {
+      "title": "Authentication v1",
+      "slug": "authentication-v1",
+      "package": "api/authentication/v1",
+      "module": "github.com/cloudboss/unobin-library-kubernetes//api/authentication/v1",
+      "alias": "kubernetes-authentication-v1"
+    },
+    {
       "title": "Authorization v1",
       "slug": "authorization-v1",
       "package": "api/authorization/v1",
@@ -43,11 +57,32 @@
       "alias": "kubernetes-batch-v1"
     },
     {
+      "title": "Certificates v1",
+      "slug": "certificates-v1",
+      "package": "api/certificates/v1",
+      "module": "github.com/cloudboss/unobin-library-kubernetes//api/certificates/v1",
+      "alias": "kubernetes-certificates-v1"
+    },
+    {
+      "title": "Discovery v1",
+      "slug": "discovery-v1",
+      "package": "api/discovery/v1",
+      "module": "github.com/cloudboss/unobin-library-kubernetes//api/discovery/v1",
+      "alias": "kubernetes-discovery-v1"
+    },
+    {
       "title": "Networking v1",
       "slug": "networking-v1",
       "package": "api/networking/v1",
       "module": "github.com/cloudboss/unobin-library-kubernetes//api/networking/v1",
       "alias": "kubernetes-networking-v1"
+    },
+    {
+      "title": "Node v1",
+      "slug": "node-v1",
+      "package": "api/node/v1",
+      "module": "github.com/cloudboss/unobin-library-kubernetes//api/node/v1",
+      "alias": "kubernetes-node-v1"
     },
     {
       "title": "RBAC v1",
@@ -57,11 +92,25 @@
       "alias": "kubernetes-rbac-v1"
     },
     {
+      "title": "Scheduling v1",
+      "slug": "scheduling-v1",
+      "package": "api/scheduling/v1",
+      "module": "github.com/cloudboss/unobin-library-kubernetes//api/scheduling/v1",
+      "alias": "kubernetes-scheduling-v1"
+    },
+    {
       "title": "Storage v1",
       "slug": "storage-v1",
       "package": "api/storage/v1",
       "module": "github.com/cloudboss/unobin-library-kubernetes//api/storage/v1",
       "alias": "kubernetes-storage-v1"
+    },
+    {
+      "title": "Autoscaling v1",
+      "slug": "autoscaling-v1",
+      "package": "api/autoscaling/v1",
+      "module": "github.com/cloudboss/unobin-library-kubernetes//api/autoscaling/v1",
+      "alias": "kubernetes-autoscaling-v1"
     },
     {
       "title": "Autoscaling v2",

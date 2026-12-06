@@ -9,15 +9,22 @@ import (
 
 	admissionregistration "github.com/cloudboss/unobin-library-kubernetes/api/admissionregistration/v1"
 	apiextensions "github.com/cloudboss/unobin-library-kubernetes/api/apiextensions/v1"
+	apiregistration "github.com/cloudboss/unobin-library-kubernetes/api/apiregistration/v1"
 	apps "github.com/cloudboss/unobin-library-kubernetes/api/apps/v1"
+	authentication "github.com/cloudboss/unobin-library-kubernetes/api/authentication/v1"
 	authorization "github.com/cloudboss/unobin-library-kubernetes/api/authorization/v1"
+	autoscalingv1 "github.com/cloudboss/unobin-library-kubernetes/api/autoscaling/v1"
 	autoscaling "github.com/cloudboss/unobin-library-kubernetes/api/autoscaling/v2"
 	batch "github.com/cloudboss/unobin-library-kubernetes/api/batch/v1"
+	certificates "github.com/cloudboss/unobin-library-kubernetes/api/certificates/v1"
 	coordination "github.com/cloudboss/unobin-library-kubernetes/api/coordination/v1"
 	core "github.com/cloudboss/unobin-library-kubernetes/api/core/v1"
+	discovery "github.com/cloudboss/unobin-library-kubernetes/api/discovery/v1"
 	networking "github.com/cloudboss/unobin-library-kubernetes/api/networking/v1"
+	node "github.com/cloudboss/unobin-library-kubernetes/api/node/v1"
 	policy "github.com/cloudboss/unobin-library-kubernetes/api/policy/v1"
 	rbac "github.com/cloudboss/unobin-library-kubernetes/api/rbac/v1"
+	scheduling "github.com/cloudboss/unobin-library-kubernetes/api/scheduling/v1"
 	storage "github.com/cloudboss/unobin-library-kubernetes/api/storage/v1"
 	config "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 	"github.com/cloudboss/unobin-library-kubernetes/internal/testutil"
@@ -37,11 +44,18 @@ func TestLibraryConfiguration(t *testing.T) {
 		{path: "networking/v1", new: networking.Library},
 		{path: "rbac/v1", new: rbac.Library},
 		{path: "storage/v1", new: storage.Library},
+		{path: "autoscaling/v1", new: autoscalingv1.Library},
 		{path: "autoscaling/v2", new: autoscaling.Library},
 		{path: "policy/v1", new: policy.Library},
 		{path: "apiextensions/v1", new: apiextensions.Library},
+		{path: "apiregistration/v1", new: apiregistration.Library},
 		{path: "admissionregistration/v1", new: admissionregistration.Library},
+		{path: "authentication/v1", new: authentication.Library},
 		{path: "authorization/v1", new: authorization.Library},
+		{path: "certificates/v1", new: certificates.Library},
+		{path: "discovery/v1", new: discovery.Library},
+		{path: "node/v1", new: node.Library},
+		{path: "scheduling/v1", new: scheduling.Library},
 	} {
 		t.Run(entry.path, func(t *testing.T) {
 			lib := entry.new()
