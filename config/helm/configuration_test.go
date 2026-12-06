@@ -55,7 +55,7 @@ func TestConfigurationSchema(t *testing.T) {
 		}
 	}
 	require.Equal(t, []string{
-		"kubernetes", "helm-driver", "namespace", "debug", "plugins-path",
+		"kubernetes", "helm-driver", "namespace",
 		"registry-config-path", "repository-config-path", "repository-cache", "burst-limit", "qps",
 	}, names)
 }
@@ -70,8 +70,8 @@ func TestDecodeConfiguration(t *testing.T) {
 				"env": []any{map[string]any{"name": "SECRET", "value": "private-env"}},
 			},
 		},
-		"helm-driver": "configmap", "namespace": "helm-ns", "debug": false,
-		"plugins-path": "/plugins", "registry-config-path": "/registry.json",
+		"helm-driver": "configmap", "namespace": "helm-ns",
+		"registry-config-path":   "/registry.json",
 		"repository-config-path": "/repositories.yaml", "repository-cache": "/cache",
 		"burst-limit": 0, "qps": 0.0,
 	})
@@ -83,10 +83,8 @@ func TestDecodeConfiguration(t *testing.T) {
 	require.Equal(t, "private-env", (*got.Kubernetes.Exec.Env)[0].Value)
 	require.Equal(t, "configmap", *got.HelmDriver)
 	require.Equal(t, "helm-ns", *got.Namespace)
-	require.Equal(t, new(false), got.Debug)
 	require.Equal(t, new(int64(0)), got.BurstLimit)
 	require.Equal(t, new(float64(0)), got.QPS)
-	require.Equal(t, "/plugins", *got.PluginsPath)
 	require.Equal(t, "/registry.json", *got.RegistryConfigPath)
 	require.Equal(t, "/repositories.yaml", *got.RepositoryConfigPath)
 	require.Equal(t, "/cache", *got.RepositoryCache)
@@ -102,7 +100,8 @@ func TestRejectInvalidConfigurationFields(t *testing.T) {
 		{"repositoryConfigPath": "path"},
 		{"kubernetes": map[string]any{"currentContext": "ctx"}},
 		{"kubernetes": "cluster"},
-		{"debug": "yes"},
+		{"debug": true},
+		{"plugins-path": "/plugins"},
 		{"registries": []any{}},
 		{"experiments": map[string]any{"manifest": true}},
 	} {

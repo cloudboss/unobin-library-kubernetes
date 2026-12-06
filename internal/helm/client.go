@@ -29,8 +29,6 @@ func NewClient(c *config.Configuration, namespace string) (*Client, error) {
 		c = &config.Configuration{}
 	}
 	settings := cli.New()
-	set(&settings.Debug, c.Debug)
-	set(&settings.PluginsDirectory, c.PluginsPath)
 	set(&settings.RegistryConfig, c.RegistryConfigPath)
 	set(&settings.RepositoryConfig, c.RepositoryConfigPath)
 	set(&settings.RepositoryCache, c.RepositoryCache)

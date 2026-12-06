@@ -11,8 +11,6 @@ type Configuration struct {
 	Kubernetes           *kubernetes.Configuration
 	HelmDriver           *string
 	Namespace            *string
-	Debug                *bool
-	PluginsPath          *string
 	RegistryConfigPath   *string
 	RepositoryConfigPath *string
 	RepositoryCache      *string

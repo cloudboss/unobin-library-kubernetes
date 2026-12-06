@@ -78,22 +78,18 @@ func TestClientDefaultsAndEnvironment(t *testing.T) {
 
 func TestExplicitSettingsOverrideEnvironment(t *testing.T) {
 	helmEnvironment(t)
-	t.Setenv("HELM_DEBUG", "true")
 	t.Setenv("HELM_DRIVER", "memory")
 	t.Setenv("HELM_BURST_LIMIT", "123")
 	t.Setenv("HELM_QPS", "12.5")
 	c, err := NewClient(&config.Configuration{
-		HelmDriver: new("configmap"), Debug: new(false), BurstLimit: new(int64(0)),
-		QPS: new(float64(0)), PluginsPath: new("/plugins"),
+		HelmDriver: new("configmap"), BurstLimit: new(int64(0)), QPS: new(float64(0)),
 		RegistryConfigPath: new("/registry.json"), RepositoryConfigPath: new("/repos.yaml"),
 		RepositoryCache: new("/cache"),
 	}, "")
 	require.NoError(t, err)
 	require.Equal(t, "configmap", c.Driver)
-	require.False(t, c.Settings.Debug)
 	require.Zero(t, c.Settings.BurstLimit)
 	require.Zero(t, c.Settings.QPS)
-	require.Equal(t, "/plugins", c.Settings.PluginsDirectory)
 	require.Equal(t, "/registry.json", c.Settings.RegistryConfig)
 	require.Equal(t, "/repos.yaml", c.Settings.RepositoryConfig)
 	require.Equal(t, "/cache", c.Settings.RepositoryCache)
