@@ -14,8 +14,6 @@ import (
 type CoalescingOptions struct {
 	Current     *release.Release
 	ResetValues bool
-	ReuseValues bool
-	Lint        bool
 }
 
 type PreparedCoalescing struct {
@@ -46,14 +44,6 @@ func prepareCoalescing(
 	if err != nil {
 		return nil, err
 	}
-	if options.Lint {
-		if err := compatibleTables(inputs, original.Values); err != nil {
-			return nil, err
-		}
-		if _, err := desiredCoalescing(original, inputs, true); err != nil {
-			return nil, err
-		}
-	}
 	scratch, err := detachChart(original)
 	if err != nil {
 		return nil, err
@@ -62,44 +52,21 @@ func prepareCoalescing(
 	if err != nil {
 		return nil, err
 	}
-	if options.Current != nil && !options.ResetValues {
-		current := options.Current
-		switch {
-		case options.ReuseValues:
-			old, err := detachChart(current.Chart)
-			if err != nil {
-				return nil, err
-			}
-			oldConfig, err := detachValues(current.Config)
-			if err != nil {
-				return nil, err
-			}
-			oldValues, err := guardedChartValues(old, oldConfig, false)
-			if err != nil {
-				return nil, err
-			}
-			operands, err = guardedTables(operands, oldConfig, false)
-			if err != nil {
-				return nil, err
-			}
-			scratch.Values = oldValues
-		case len(operands) == 0 && len(current.Config) > 0:
-			operands, err = detachValues(current.Config)
-			if err != nil {
-				return nil, err
-			}
+	if options.Current != nil && !options.ResetValues &&
+		len(operands) == 0 && len(options.Current.Config) > 0 {
+		operands, err = detachValues(options.Current.Config)
+		if err != nil {
+			return nil, err
 		}
 	}
-	effective, err := desiredCoalescing(scratch, operands, false)
+	effective, err := desiredCoalescing(scratch, operands)
 	if err != nil {
 		return nil, err
 	}
 	return &PreparedCoalescing{Chart: original, Values: inputs, EffectiveValues: effective}, nil
 }
 
-func desiredCoalescing(
-	ch *chart.Chart, values map[string]any, lint bool,
-) (chartutil.Values, error) {
+func desiredCoalescing(ch *chart.Chart, values map[string]any) (chartutil.Values, error) {
 	scratch, err := detachChart(ch)
 	if err != nil {
 		return nil, err
@@ -110,14 +77,7 @@ func desiredCoalescing(
 	if err := importDependencies(scratch); err != nil {
 		return nil, err
 	}
-	effective, err := guardedChartValues(scratch, values, false)
-	if err != nil {
-		return nil, err
-	}
-	if lint {
-		_, err = guardedChartValues(scratch, effective, false)
-	}
-	return effective, err
+	return guardedChartValues(scratch, values, false)
 }
 
 func compatibleTables(destination, source map[string]any) error {

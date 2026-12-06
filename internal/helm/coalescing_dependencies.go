@@ -2,7 +2,6 @@ package helm
 
 import (
 	"fmt"
-	"log"
 	"strings"
 
 	"helm.sh/helm/v3/pkg/chart"
@@ -56,12 +55,9 @@ func selectDependencies(ch *chart.Chart, values map[string]any, path string) err
 	for _, dependency := range ch.Metadata.Dependencies {
 		hasTrue, hasFalse := false, false
 		for _, tag := range dependency.Tags {
-			value, exists := tags[tag]
-			if enabled, ok := value.(bool); ok {
+			if enabled, ok := tags[tag].(bool); ok {
 				hasTrue = hasTrue || enabled
 				hasFalse = hasFalse || !enabled
-			} else if exists {
-				log.Printf("Warning: Tag '%s' for chart %s returned non-bool value", tag, dependency.Name)
 			}
 		}
 		dependency.Enabled = hasTrue || !hasFalse
@@ -71,17 +67,12 @@ func selectDependencies(ch *chart.Chart, values map[string]any, path string) err
 			}
 			value, err := effective.PathValue(path + condition)
 			if err != nil {
-				if _, missing := err.(chartutil.ErrNoValue); !missing {
-					log.Printf("Warning: PathValue returned error %v", err)
-				}
 				continue
 			}
 			if enabled, ok := value.(bool); ok {
 				dependency.Enabled = enabled
 				break
 			}
-			log.Printf("Warning: Condition path '%s' for chart %s returned non-bool value",
-				condition, dependency.Name)
 		}
 		if !dependency.Enabled {
 			disabled[dependency.Name] = true
@@ -142,7 +133,6 @@ func importDependencies(ch *chart.Chart) error {
 			normalized = append(normalized, map[string]string{"child": child, "parent": parent})
 			imported, err := effective.Table(dependency.Name + "." + child)
 			if err != nil {
-				log.Printf("Warning: ImportValues missing table from chart %s: %v", dependency.Name, err)
 				continue
 			}
 			next := imported.AsMap()

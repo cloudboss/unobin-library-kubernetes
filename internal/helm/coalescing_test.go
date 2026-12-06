@@ -60,19 +60,6 @@ func TestPrepareCoalescingOrderedValuesRender(t *testing.T) {
 	require.Equal(t, want, result.Config)
 }
 
-func TestPrepareCoalescingLintChecksRawDesiredPath(t *testing.T) {
-	current := &release.Release{Chart: coalescingNode("old", map[string]any{"outer": "old"})}
-	options := CoalescingOptions{Current: current, ReuseValues: true}
-	values := map[string]any{"outer": "override"}
-	got, err := PrepareCoalescing(coalescingChart(t), values, options)
-	require.NoError(t, err)
-	require.Equal(t, chartutil.Values{"outer": "override"}, got.EffectiveValues)
-	options.Lint = true
-	got, err = PrepareCoalescing(coalescingChart(t), values, options)
-	require.EqualError(t, err, "prepare Helm coalescing failed")
-	require.Nil(t, got)
-}
-
 func coalescingNode(name string, values map[string]any, children ...*chart.Chart) *chart.Chart {
 	ch := &chart.Chart{Metadata: &chart.Metadata{Name: name, Version: "1.0.0"}, Values: values}
 	ch.SetDependencies(children...)
@@ -172,9 +159,11 @@ func TestPrepareCoalescingSelectionImportsAndGlobals(t *testing.T) {
 				return ch
 			}
 			ch := makeChart()
+			logs := coalescingLogs(t)
 			before := coalescingSnapshot(t, ch)
 			got, err := PrepareCoalescing(ch, tc.values, CoalescingOptions{})
 			require.NoError(t, err)
+			require.Empty(t, logs.String())
 			actual := makeChart()
 			require.NoError(t, chartutil.ProcessDependenciesWithMerge(actual, tc.values))
 			want, err := chartutil.CoalesceValues(actual, tc.values)
@@ -635,17 +624,16 @@ func TestPrepareCoalescingUpgradeModes(t *testing.T) {
 	for _, tc := range []struct {
 		name   string
 		reset  bool
-		reuse  bool
 		values map[string]any
 		want   map[string]any
 	}{
-		{"reset wins", true, true, map[string]any{"new": "override"},
+		{"reset", true, map[string]any{"new": "override"},
 			map[string]any{"new": "override", "default": "new"}},
-		{"reuse", false, true, map[string]any{"new": "override"},
-			map[string]any{"new": "override", "old": "config", "default": "old"}},
-		{"implicit", false, false, map[string]any{},
+		{"reset empty", true, map[string]any{},
+			map[string]any{"default": "new"}},
+		{"implicit", false, map[string]any{},
 			map[string]any{"old": "config", "default": "new"}},
-		{"ignore old", false, false, map[string]any{"new": "override"},
+		{"ignore old", false, map[string]any{"new": "override"},
 			map[string]any{"new": "override", "default": "new"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -654,7 +642,7 @@ func TestPrepareCoalescingUpgradeModes(t *testing.T) {
 			}), Config: map[string]any{"old": "config"}}
 			ch := coalescingNode("new", map[string]any{"default": "new"})
 			got, err := PrepareCoalescing(ch, tc.values, CoalescingOptions{
-				Current: current, ResetValues: tc.reset, ReuseValues: tc.reuse,
+				Current: current, ResetValues: tc.reset,
 			})
 			require.NoError(t, err)
 			require.Equal(t, chartutil.Values(tc.want), got.EffectiveValues)
@@ -664,37 +652,29 @@ func TestPrepareCoalescingUpgradeModes(t *testing.T) {
 	}
 	current := &release.Release{Chart: coalescingChart(t), Config: map[string]any{"outer": true}}
 	for _, options := range []CoalescingOptions{
-		{Current: current, ResetValues: true, ReuseValues: true},
+		{Current: current, ResetValues: true},
 		{Current: current},
 	} {
 		_, err := PrepareCoalescing(coalescingNode("new", nil),
 			map[string]any{"unrelated": true}, options)
 		require.NoError(t, err)
 	}
-	_, err := PrepareCoalescing(coalescingNode("new", nil), nil,
-		CoalescingOptions{Current: current, ReuseValues: true})
-	require.Error(t, err)
-	current = &release.Release{Chart: coalescingNode("old", nil), Config: map[string]any{
-		"outer": "chart-secret-canary",
-	}}
-	_, err = PrepareCoalescing(coalescingNode("new", nil), map[string]any{
-		"outer": map[string]any{"credential": "override-secret-canary"},
-	}, CoalescingOptions{Current: current, ReuseValues: true})
+	_, err := PrepareCoalescing(coalescingChart(t), nil, CoalescingOptions{Current: current})
 	require.Error(t, err)
 }
 
-func TestPrepareCoalescingLintAndIsolation(t *testing.T) {
+func TestPrepareCoalescingIsolation(t *testing.T) {
 	beforeEnv := os.Environ()
 	beforeLogger := log.Writer()
 	ch := coalescingChart(t)
 	before := coalescingSnapshot(t, ch)
-	_, err := PrepareCoalescing(ch, map[string]any{"outer": true}, CoalescingOptions{Lint: true})
+	_, err := PrepareCoalescing(ch, map[string]any{"outer": true}, CoalescingOptions{})
 	require.Error(t, err)
 	values := map[string]any{"outer": map[string]any{"inner": map[string]any{"credential": nil}}}
 	var group sync.WaitGroup
 	for range 4 {
 		group.Go(func() {
-			got, err := PrepareCoalescing(ch, values, CoalescingOptions{Lint: true})
+			got, err := PrepareCoalescing(ch, values, CoalescingOptions{})
 			if err != nil {
 				t.Error(err)
 				return
@@ -748,8 +728,8 @@ func TestGuardUpgradeCoalescingSelectedHistory(t *testing.T) {
 	latest := &release.Release{Name: "application", Version: 2,
 		Info: &release.Info{Status: release.StatusDeployed}, Chart: coalescingNode("old", nil)}
 	backend := &coalescingDriver{Driver: driver.NewMemory(), history: []*release.Release{old, latest}}
-	guard, err := GuardUpgradeCoalescing(backend, "application", coalescingNode("new", nil), nil,
-		CoalescingOptions{ReuseValues: true})
+	guard, err := GuardUpgradeCoalescing(backend, "application", coalescingChart(t), nil,
+		CoalescingOptions{})
 	require.NoError(t, err)
 	store := storage.Init(guard)
 	got, err := store.History("application")
@@ -783,9 +763,9 @@ func TestGuardUpgradeCoalescingRealUpgrade(t *testing.T) {
 	current := &release.Release{Name: "application", Namespace: "saved", Version: 1,
 		Info: &release.Info{Status: release.StatusDeployed}, Chart: coalescingChart(t)}
 	backend := &coalescingDriver{Driver: driver.NewMemory(), history: []*release.Release{current}}
-	options := CoalescingOptions{ReuseValues: true}
+	options := CoalescingOptions{}
 	desired := coalescingChart(t)
-	_, err := PrepareCoalescing(desired, nil, CoalescingOptions{Current: current, ReuseValues: true})
+	_, err := PrepareCoalescing(desired, nil, CoalescingOptions{Current: current})
 	require.NoError(t, err)
 	guard, err := GuardUpgradeCoalescing(backend, "application", desired, nil, options)
 	require.NoError(t, err)
@@ -796,7 +776,6 @@ func TestGuardUpgradeCoalescingRealUpgrade(t *testing.T) {
 		Log:        func(string, ...any) {},
 	}
 	upgrade := action.NewUpgrade(configuration)
-	upgrade.ReuseValues = true
 	got, err := upgrade.Run("application", desired, nil)
 	require.EqualError(t, err, "prepare Helm coalescing failed")
 	require.Nil(t, got)
