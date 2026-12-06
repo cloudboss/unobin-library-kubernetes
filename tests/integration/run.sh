@@ -55,12 +55,12 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 for sdir in "${@}"; do
-    COUNT=$((COUNT + 1))
     name=$(basename "${sdir}")
     if [ -f "${sdir}/.skip-${TIER}" ]; then
         echo "==> skip ${TIER}/${name} ($(cat "${sdir}/.skip-${TIER}"))"
         continue
     fi
+    COUNT=$((COUNT + 1))
     echo "==> ${TIER}/${name}"
     initial_config=config.ub
     updated_config=config-update.ub
