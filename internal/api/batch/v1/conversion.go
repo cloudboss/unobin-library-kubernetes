@@ -190,7 +190,7 @@ func formatValue(format string, value any) (any, error) {
 		}
 		parsed, err := strconv.ParseInt(value.(string), 10, bits)
 		if err != nil || parsed < 0 {
-			return nil, fmt.Errorf("TTL must be a nonnegative integer")
+			return nil, fmt.Errorf("ttl must be a nonnegative integer")
 		}
 		return parsed, nil
 	case "exit-codes":

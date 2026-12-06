@@ -90,8 +90,8 @@ func (o *rolloutObservation) check(uid string, waiting bool) error {
 		return fmt.Errorf("deployment is paused")
 	}
 	if waiting && o.strategy() == "OnDelete" {
-		return fmt.Errorf("OnDelete cannot wait for rollout; use wait-for-rollout: false to stage " +
-			"the template change, or change the workload strategy")
+		return fmt.Errorf("strategy OnDelete cannot wait for rollout; use wait-for-rollout: false " +
+			"to stage the template change, or change the workload strategy")
 	}
 	return nil
 }

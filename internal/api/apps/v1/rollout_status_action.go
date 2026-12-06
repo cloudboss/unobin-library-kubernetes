@@ -201,7 +201,7 @@ func (a *RolloutStatusAction) checkObservation(
 		return fmt.Errorf("deployment is paused")
 	}
 	if o.strategy() == "OnDelete" {
-		return fmt.Errorf("OnDelete cannot wait for rollout; RollingUpdate is required")
+		return fmt.Errorf("strategy OnDelete cannot wait for rollout; RollingUpdate is required")
 	}
 	return nil
 }
