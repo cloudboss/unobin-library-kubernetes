@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"helm.sh/helm/v3/pkg/chart"
 	"helm.sh/helm/v3/pkg/chart/loader"
+	"helm.sh/helm/v3/pkg/chartutil"
 	"helm.sh/helm/v3/pkg/repo"
 	"sigs.k8s.io/yaml"
 )
@@ -120,33 +121,31 @@ func TestPrepareChartOCIDependencies(t *testing.T) {
 	fixture := newRegistryFixture(t, false)
 	configuration, err := client.ActionConfiguration()
 	require.NoError(t, err)
-	regClient, closeRegistry, err := chartRegistry(client, ChartOptions{
-		RepositoryCAFile: &fixture.ca,
-	})
-	require.NoError(t, err)
-	defer closeRegistry()
-	configuration.RegistryClient = regClient
 	repository := "oci://" + strings.TrimPrefix(fixture.server.URL, "https://") + "/charts"
 	path := dependencyChart(t, repository)
 	ch, _, err := PrepareChart(client, configuration, ChartOptions{
-		Chart: path, DependencyUpdate: new(true),
+		Chart: path, DependencyUpdate: new(true), RepositoryCAFile: &fixture.ca,
 	})
 	require.NoError(t, err)
 	require.Equal(t, fixture.charts["1.0.0"].Metadata, ch.Dependencies()[0].Metadata)
 	require.Equal(t, fixture.charts["1.0.0"].Templates, ch.Dependencies()[0].Templates)
 }
 
-func TestPrepareChartAllowLibrary(t *testing.T) {
+func TestPrepareChartArchiveDependencyUpdateRejected(t *testing.T) {
 	client := chartClient(t)
 	configuration, err := client.ActionConfiguration()
 	require.NoError(t, err)
-	ch, _, err := PrepareChart(client, configuration, ChartOptions{
-		Chart: "testdata/charts/library", AllowLibrary: true,
+	dir := dependencyChart(t, "file://../application")
+	loaded, err := loader.Load(dir)
+	require.NoError(t, err)
+	archive, err := chartutil.Save(loaded, t.TempDir())
+	require.NoError(t, err)
+	ch, path, err := PrepareChart(client, configuration, ChartOptions{
+		Chart: archive, DependencyUpdate: new(true),
 	})
-	require.NoError(t, err)
-	want, err := loader.Load("testdata/charts/library")
-	require.NoError(t, err)
-	require.Equal(t, want, ch)
+	require.ErrorContains(t, err, "directory")
+	require.Nil(t, ch)
+	require.Empty(t, path)
 }
 
 func TestPrepareChartDependencyReloadFailure(t *testing.T) {

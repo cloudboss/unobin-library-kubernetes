@@ -44,7 +44,6 @@ type ChartOptions struct {
 	DependencyUpdate      *bool
 	PlainHTTP             *bool
 	InsecureSkipTLSVerify *bool
-	AllowLibrary          bool
 }
 
 const chartHTTPTimeout = 2 * time.Minute
@@ -68,6 +67,7 @@ func PrepareChart(
 			"unsupported Helm chart source scheme; use local paths, HTTP(S), or OCI",
 		)
 	}
+	registryPrepared := false
 	if registry.IsOCI(name) {
 		registryClient, closeRegistry, err := chartRegistry(client, options)
 		if err != nil {
@@ -75,6 +75,7 @@ func PrepareChart(
 		}
 		defer closeRegistry()
 		configuration.RegistryClient = registryClient
+		registryPrepared = true
 	}
 	chartPath, err := locateChart(client, configuration, name, pathOptions)
 	if err != nil {
@@ -88,6 +89,11 @@ func PrepareChart(
 		if !deref(options.DependencyUpdate) {
 			return nil, "", protectedError("check Helm chart dependencies", err)
 		}
+		info, statErr := os.Stat(chartPath)
+		if statErr != nil || !info.IsDir() {
+			return nil, "", fmt.Errorf("helm dependency-update requires a chart directory")
+		}
+		hasOCI := false
 		for _, dependency := range loaded.Metadata.Dependencies {
 			if strings.HasPrefix(dependency.Repository, "file://") ||
 				strings.HasPrefix(dependency.Repository, "alias:") {
@@ -96,6 +102,17 @@ func PrepareChart(
 			if unsupportedSource(dependency.Repository) {
 				return nil, "", fmt.Errorf("unsupported Helm dependency source scheme")
 			}
+			if registry.IsOCI(dependency.Repository) {
+				hasOCI = true
+			}
+		}
+		if hasOCI && !registryPrepared {
+			registryClient, closeRegistry, err := chartRegistry(client, options)
+			if err != nil {
+				return nil, "", protectedError("prepare Helm chart registry", err)
+			}
+			defer closeRegistry()
+			configuration.RegistryClient = registryClient
 		}
 		unlockChart := lockPath(chartPath)
 		defer unlockChart()
@@ -130,7 +147,7 @@ func PrepareChart(
 			}
 		}
 	}
-	if !options.AllowLibrary && loaded.Metadata.Type != "" && loaded.Metadata.Type != "application" {
+	if loaded.Metadata.Type != "" && loaded.Metadata.Type != "application" {
 		return nil, "", fmt.Errorf("helm chart must be an application chart")
 	}
 	return loaded, chartPath, nil
