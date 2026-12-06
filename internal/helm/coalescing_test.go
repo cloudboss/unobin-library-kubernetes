@@ -946,3 +946,27 @@ func TestPrepareCoalescingNulls(t *testing.T) {
 		})
 	}
 }
+
+func TestHistoryValuesFingerprintIgnoresRevisionAndDetectsChartOrValueDrift(t *testing.T) {
+	ch := coalescingChart(t)
+	base := &release.Release{
+		Version:  1,
+		Chart:    ch,
+		Config:   map[string]any{"a": "1"},
+		Manifest: "apiVersion: v1\nkind: Job\nmetadata:\n  name: app-1\n",
+	}
+	first, err := HistoryValuesFingerprint(base)
+	require.NoError(t, err)
+	revisionBump := *base
+	revisionBump.Version = 2
+	revisionBump.Manifest = "apiVersion: v1\nkind: Job\nmetadata:\n  name: app-2\n"
+	same, err := HistoryValuesFingerprint(&revisionBump)
+	require.NoError(t, err)
+	require.Equal(t, first, same)
+
+	valuesChanged := *base
+	valuesChanged.Config = map[string]any{"a": "2"}
+	changedValuesFP, err := HistoryValuesFingerprint(&valuesChanged)
+	require.NoError(t, err)
+	require.NotEqual(t, first, changedValuesFP)
+}
