@@ -62,30 +62,33 @@ func NewClient(c *config.Configuration, namespace string) (*Client, error) {
 	if c.Kubernetes != nil {
 		kube = *c.Kubernetes
 	}
-	selected := os.Getenv("HELM_NAMESPACE")
-	set(&selected, c.Namespace)
+	resolvedNS := os.Getenv("HELM_NAMESPACE")
+	set(&resolvedNS, c.Namespace)
 	if namespace != "" {
-		selected = namespace
+		resolvedNS = namespace
 	}
-	if selected != "" {
-		kube.Namespace = &selected
+	if resolvedNS == "" && kube.Namespace != nil && *kube.Namespace != "" {
+		resolvedNS = *kube.Namespace
 	}
-	selected, err := client.Namespace(&kube)
-	if err != nil {
-		if !errors.Is(err, clientcmd.ErrEmptyConfig) {
-			return nil, err
+	if resolvedNS == "" {
+		var err error
+		resolvedNS, err = client.Namespace(&kube)
+		if err != nil {
+			if !errors.Is(err, clientcmd.ErrEmptyConfig) {
+				return nil, err
+			}
+			resolvedNS = "default"
 		}
-		selected = "default"
 	}
-	kube.Namespace = &selected
-	settings.SetNamespace(selected)
+	kube.Namespace = &resolvedNS
+	settings.SetNamespace(resolvedNS)
 	rules := clientcmd.NewDefaultClientConfigLoadingRules()
 	set(&rules.ExplicitPath, kube.Kubeconfig)
 	getter := &restClientGetter{
-		kubernetes: kube, namespace: selected, burst: settings.BurstLimit, qps: settings.QPS,
+		kubernetes: kube, namespace: resolvedNS, burst: settings.BurstLimit, qps: settings.QPS,
 		access: rules,
 	}
-	return &Client{Settings: settings, Namespace: selected, Driver: driver, Getter: getter}, nil
+	return &Client{Settings: settings, Namespace: resolvedNS, Driver: driver, Getter: getter}, nil
 }
 
 func (c *Client) ActionConfiguration() (*action.Configuration, error) {

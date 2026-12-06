@@ -322,3 +322,13 @@ func TestClientConfigurationErrors(t *testing.T) {
 	_, err = c.Getter.ToRawKubeConfigLoader().RawConfig()
 	require.Error(t, err)
 }
+
+func TestNewClientSkipsKubeconfigWhenNamespaceExplicit(t *testing.T) {
+	helmEnvironment(t)
+	badConfig := filepath.Join(t.TempDir(), "broken.yaml")
+	require.NoError(t, os.WriteFile(badConfig, []byte("apiVersion: [\n"), 0600))
+	t.Setenv("KUBECONFIG", badConfig)
+	c, err := NewClient(nil, "app")
+	require.NoError(t, err)
+	require.Equal(t, "app", c.Namespace)
+}
