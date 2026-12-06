@@ -34,6 +34,25 @@ func Load(c *config.Configuration) (*rest.Config, error) {
 	return resolved, nil
 }
 
+func loadWithNamespace(c *config.Configuration) (*rest.Config, string, error) {
+	loader, overrides, err := configuration(c)
+	if err != nil {
+		return nil, "", err
+	}
+	resolved, err := loader.ClientConfig()
+	if err != nil {
+		return nil, "", fmt.Errorf("load Kubernetes configuration: %w", err)
+	}
+	if err := applyOverrides(resolved, c, overrides); err != nil {
+		return nil, "", err
+	}
+	namespace, _, err := loader.Namespace()
+	if err != nil {
+		return nil, "", fmt.Errorf("load Kubernetes namespace: %w", err)
+	}
+	return resolved, namespace, nil
+}
+
 func applyOverrides(
 	resolved *rest.Config, c *config.Configuration, overrides *clientcmd.ConfigOverrides,
 ) error {

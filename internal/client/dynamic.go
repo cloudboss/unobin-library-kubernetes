@@ -26,8 +26,11 @@ type DynamicClient struct {
 	api       dynamic.Interface
 	mapper    meta.RESTMapper
 	discovery *mappingDiscovery
+	server    string
 	namespace string
 }
+
+func (c *DynamicClient) Server() string { return c.server }
 
 type mappingDiscovery struct {
 	discovery.CachedDiscoveryInterface
@@ -68,7 +71,7 @@ func NewDynamic(c *config.Configuration) (*DynamicClient, error) {
 }
 
 func NewDynamicContext(ctx context.Context, c *config.Configuration) (*DynamicClient, error) {
-	resolved, err := Load(c)
+	resolved, namespace, err := loadWithNamespace(c)
 	if err != nil {
 		return nil, err
 	}
@@ -86,13 +89,9 @@ func NewDynamicContext(ctx context.Context, c *config.Configuration) (*DynamicCl
 	if err != nil {
 		return nil, fmt.Errorf("create Kubernetes discovery client: %w", err)
 	}
-	namespace, err := Namespace(c)
-	if err != nil {
-		return nil, err
-	}
 	cached := &mappingDiscovery{CachedDiscoveryInterface: memory.NewMemCacheClient(discoveryClient)}
 	return &DynamicClient{
-		api: api, namespace: namespace, discovery: cached,
+		api: api, server: resolved.Host, namespace: namespace, discovery: cached,
 		mapper: restmapper.NewDeferredDiscoveryRESTMapper(cached),
 	}, nil
 }

@@ -40,10 +40,6 @@ func Connect(
 func connect(
 	ctx context.Context, c *config.Configuration, gvk schema.GroupVersionKind, namespace string,
 ) (*Client, error) {
-	resolved, err := client.Load(c)
-	if err != nil {
-		return nil, err
-	}
 	api, err := client.NewDynamicContext(ctx, c)
 	if err != nil {
 		return nil, err
@@ -52,7 +48,7 @@ func connect(
 	if err != nil {
 		return nil, err
 	}
-	return &Client{Resource: resource, Server: resolved.Host, Namespace: namespace}, nil
+	return &Client{Resource: resource, Server: api.Server(), Namespace: namespace}, nil
 }
 
 func TargetClient(c *config.Configuration, target Target) (*Client, error) {
