@@ -13,7 +13,7 @@ func Library() *runtime.Library {
 	]((&svc.TokenRequestResource{}).ResourceDefinition())
 	return &runtime.Library{
 		Name:        "kubernetes-authentication-v1",
-		Description: "Kubernetes authentication.k8s.io/v1 resources for Unobin.",
+		Description: "Kubernetes authentication/v1 objects for Unobin.",
 		Compatibility: runtime.LibraryCompatibility{
 			RequiredAPI:            "1.2",
 			SuggestedUnobinVersion: "v0.15.0-a.1",

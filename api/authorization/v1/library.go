@@ -10,7 +10,7 @@ import (
 func Library() *runtime.Library {
 	return &runtime.Library{
 		Name:        "kubernetes-authorization-v1",
-		Description: "Kubernetes authorization.k8s.io/v1 queries for Unobin.",
+		Description: "Kubernetes authorization/v1 objects for Unobin.",
 		Compatibility: runtime.LibraryCompatibility{
 			RequiredAPI:            "1.2",
 			SuggestedUnobinVersion: "v0.15.0-a.1",
