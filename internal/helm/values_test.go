@@ -142,7 +142,7 @@ func TestPrepareValuesErrorsHideValues(t *testing.T) {
 		{Set: []SetValue{{Name: "a[private-secret", Value: new("private-secret")}}},
 		{Set: []SetValue{{Name: "private-secret", Value: new("["), Type: new("literal")}}},
 		{SetSensitive: []SensitiveSetValue{
-			{Name: "private-secret", Value: "private-secret", Type: new("literal")},
+			{Name: "private-secret", Value: "private-secret", Type: new("unknown")},
 		}},
 		{SetWO: []SensitiveSetValue{
 			{Name: "private-secret", Value: "private-secret", Type: new("unknown")},
@@ -178,7 +178,6 @@ func TestPrepareValuesSensitiveLiteralMode(t *testing.T) {
 		SetSensitive: []SensitiveSetValue{{
 			Name: "exact.key", Value: "[1, true, scalar]", Type: new("literal"),
 		}},
-		AllowSensitiveLiteral: true,
 	})
 	require.NoError(t, err)
 	require.Equal(t, map[string]any{"exact.key": []any{float64(1), true, "scalar"}}, got)

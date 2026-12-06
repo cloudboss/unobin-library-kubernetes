@@ -231,7 +231,7 @@ func TestTemplateCapabilitiesAndErrors(t *testing.T) {
 		},
 		func(d *TemplateDataSource) {
 			d.SetSensitive = new([]SensitiveSetValue{{Name: "secret-canary", Value: "secret-canary",
-				Type: new("literal")}})
+				Type: new("unknown")}})
 		},
 	} {
 		broken := d
@@ -242,6 +242,15 @@ func TestTemplateCapabilitiesAndErrors(t *testing.T) {
 		require.NotContains(t, err.Error(), "secret-renderer-canary")
 		require.Nil(t, out)
 	}
+	literal := TemplateDataSource{
+		Chart: "testdata/charts/template", Name: "example",
+		SetSensitive: new([]SensitiveSetValue{{
+			Name: "message", Value: "literal-secret", Type: new("literal"),
+		}}),
+	}
+	out, err = literal.Read(t.Context(), nil)
+	require.NoError(t, err)
+	require.Contains(t, out.Manifest, `message: "literal-secret"`)
 }
 
 func TestTemplateReadFailuresAndNotesOnly(t *testing.T) {

@@ -135,7 +135,7 @@ func (r *ReleaseResource) prepare(
 
 func (r *ReleaseResource) values() (map[string]any, error) {
 	options := ValuesOptions{
-		Set: deref(r.Set), SetSensitive: deref(r.SetSensitive), AllowSensitiveLiteral: true,
+		Set: deref(r.Set), SetSensitive: deref(r.SetSensitive),
 	}
 	for _, value := range deref(r.Values) {
 		options.Values = append(options.Values, new(value))

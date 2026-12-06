@@ -27,12 +27,11 @@ type SetListValue struct {
 }
 
 type ValuesOptions struct {
-	Values                []*string `ub:",sensitive"`
-	Set                   []SetValue
-	SetList               []SetListValue
-	SetSensitive          []SensitiveSetValue
-	SetWO                 []SensitiveSetValue
-	AllowSensitiveLiteral bool
+	Values       []*string `ub:",sensitive"`
+	Set          []SetValue
+	SetList      []SetListValue
+	SetSensitive []SensitiveSetValue
+	SetWO        []SensitiveSetValue
 }
 
 func PrepareValues(options ValuesOptions) (map[string]any, error) {
@@ -65,8 +64,7 @@ func PrepareValues(options ValuesOptions) (map[string]any, error) {
 		}
 	}
 	for _, value := range options.SetSensitive {
-		err := applySet(result, value.Name, value.Value, value.Type, options.AllowSensitiveLiteral)
-		if err != nil {
+		if err := applySet(result, value.Name, value.Value, value.Type, true); err != nil {
 			return nil, protectedError("parse Helm set-sensitive override", err)
 		}
 	}
