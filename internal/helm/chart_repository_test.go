@@ -305,6 +305,15 @@ func TestPrepareChartTLSAndVerification(t *testing.T) {
 		require.NotContains(t, err.Error(), "private-")
 	}
 	require.NoError(t, os.WriteFile(archivePath+".prov", []byte(signature), 0600))
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	require.NoError(t, os.MkdirAll(filepath.Join(home, ".gnupg"), 0700))
+	require.NoError(t, os.WriteFile(filepath.Join(home, ".gnupg", "pubring.gpg"), keys.Bytes(), 0600))
+	ch, _, err = PrepareChart(client, configuration, ChartOptions{
+		Chart: archivePath, Verify: new(true),
+	})
+	require.NoError(t, err)
+	require.Equal(t, original, ch)
 	ch, _, err = PrepareChart(client, configuration, ChartOptions{
 		Chart: archivePath, Verify: new(true), Keyring: &keyring,
 	})

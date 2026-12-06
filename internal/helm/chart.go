@@ -61,6 +61,13 @@ func lockPath(target string) func() {
 func PrepareChart(
 	client *Client, configuration *action.Configuration, options ChartOptions,
 ) (*chart.Chart, string, error) {
+	if options.Keyring == nil && deref(options.Verify) {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return nil, "", protectedError("resolve Helm keyring home", err)
+		}
+		options.Keyring = new(filepath.Join(home, ".gnupg", "pubring.gpg"))
+	}
 	name, pathOptions := chartRequest(options)
 	if unsupportedSource(name) || unsupportedSource(pathOptions.RepoURL) {
 		return nil, "", fmt.Errorf(

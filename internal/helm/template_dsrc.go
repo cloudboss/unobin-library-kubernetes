@@ -3,7 +3,6 @@ package helm
 import (
 	"context"
 	"fmt"
-	"os"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -81,20 +80,12 @@ func (d *TemplateDataSource) Read(
 	if err != nil {
 		return nil, protectedError("prepare Helm template actions", err)
 	}
-	keyring := d.Keyring
-	if keyring == nil && deref(d.Verify) {
-		home, err := os.UserHomeDir()
-		if err != nil {
-			return nil, protectedError("resolve Helm keyring home", err)
-		}
-		keyring = new(filepath.Join(home, ".gnupg", "pubring.gpg"))
-	}
 	loaded, _, err := PrepareChart(client, configuration, ChartOptions{
 		Chart: d.Chart, Repository: d.Repository, Version: d.Version, Devel: d.Devel,
 		RepositoryCAFile: d.RepositoryCAFile, RepositoryCertFile: d.RepositoryCertFile,
 		RepositoryKeyFile: d.RepositoryKeyFile, RepositoryUsername: d.RepositoryUsername,
 		RepositoryPassword: d.RepositoryPassword, PassCredentials: d.PassCredentials,
-		Verify: d.Verify, Keyring: keyring, DependencyUpdate: d.DependencyUpdate,
+		Verify: d.Verify, Keyring: d.Keyring, DependencyUpdate: d.DependencyUpdate,
 		PlainHTTP: d.PlainHTTP, InsecureSkipTLSVerify: d.InsecureSkipTLSVerify,
 	})
 	if err != nil {
