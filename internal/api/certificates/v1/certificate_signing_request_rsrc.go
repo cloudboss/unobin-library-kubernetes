@@ -282,6 +282,13 @@ func (r *CertificateSigningRequestResource) ResourceDefinition() runtime.Resourc
 			Fields: []runtime.AnyInputField[CertificateSigningRequestResource]{
 				metadata, spec, autoApprove,
 			},
+			ConfigurationFields: []runtime.AnyConfigurationField[*config.Configuration]{
+				runtime.ConfigurationField(func(c *config.Configuration) **string { return &c.Server }),
+				runtime.ConfigurationField(func(c *config.Configuration) **string { return &c.Kubeconfig }),
+				runtime.ConfigurationField(func(c *config.Configuration) **string {
+					return &c.CurrentContext
+				}),
+			},
 		},
 	}
 }

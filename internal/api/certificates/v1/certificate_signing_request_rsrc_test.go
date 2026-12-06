@@ -490,3 +490,8 @@ func TestCertificateSigningRequestPostUsesCreateDeadline(t *testing.T) {
 		t.Fatal("create did not submit the CSR before the deadline")
 	}
 }
+
+func TestCertificateSigningRequestConfigurationReplacement(t *testing.T) {
+	def := (&svc.CertificateSigningRequestResource{}).ResourceDefinition()
+	require.Len(t, def.Replace.ConfigurationFields, 3)
+}
