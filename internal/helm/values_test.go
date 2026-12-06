@@ -99,6 +99,20 @@ func TestPrepareValuesStrvals(t *testing.T) {
 	got, err = PrepareValues(ValuesOptions{Set: []SetValue{{Name: deep, Value: new("1")}}})
 	require.Error(t, err)
 	require.Nil(t, got)
+	got, err = PrepareValues(ValuesOptions{Set: []SetValue{
+		{Name: "example.com/key:value", Value: new("plain"), Type: new("literal")},
+		{Name: "multiline", Value: new("|\n  first\n  second"), Type: new("literal")},
+	}})
+	require.NoError(t, err)
+	require.Equal(t, map[string]any{
+		"example.com/key:value": "plain",
+		"multiline":             "first\nsecond",
+	}, got)
+	got, err = PrepareValues(ValuesOptions{Set: []SetValue{
+		{Name: "key", Value: new("first\ninjected: second"), Type: new("literal")},
+	}})
+	require.Error(t, err)
+	require.Nil(t, got)
 }
 
 func TestPrepareValuesLists(t *testing.T) {

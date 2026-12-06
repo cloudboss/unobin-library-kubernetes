@@ -93,11 +93,11 @@ func applySet(
 		return strvals.ParseIntoString(name+"="+value, values)
 	case "literal":
 		if allowLiteral {
-			parsed := map[string]any{}
-			if err := yaml.Unmarshal([]byte(name+": "+value), &parsed); err != nil {
+			var parsed any
+			if err := yaml.Unmarshal([]byte(value), &parsed); err != nil {
 				return err
 			}
-			values[name] = parsed[name]
+			values[name] = parsed
 			return nil
 		}
 	}
