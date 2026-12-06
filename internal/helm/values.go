@@ -9,20 +9,31 @@ import (
 	"sigs.k8s.io/yaml"
 )
 
+// SetValue overrides one chart value path using Helm value parsing rules.
 type SetValue struct {
-	Name  string
+	// Name sets the Helm value path or top-level key in literal mode.
+	Name string
+	// Value sets the override value string.
 	Value *string
-	Type  *string
+	// Type sets the value parser mode: auto, string, or literal.
+	Type *string
 }
 
+// SensitiveSetValue overrides one sensitive chart value path.
 type SensitiveSetValue struct {
-	Name  string
+	// Name sets the Helm value path or top-level key in literal mode.
+	Name string
+	// Value sets the sensitive override value string.
 	Value string `ub:",sensitive"`
-	Type  *string
+	// Type sets the value parser mode: auto, string, or literal.
+	Type *string
 }
 
+// SetListValue overrides one chart value path with a list of items.
 type SetListValue struct {
-	Name  *string
+	// Name sets the Helm value path.
+	Name *string
+	// Value sets the ordered list items.
 	Value []*string
 }
 

@@ -8,9 +8,12 @@ import (
 	"helm.sh/helm/v3/pkg/postrender"
 )
 
+// Postrender configures an external executable that transforms rendered manifests.
 type Postrender struct {
+	// BinaryPath sets the post-renderer executable name or path. An empty string disables it.
 	BinaryPath string
-	Args       *[]string
+	// Args sets ordered command-line arguments passed to the post-renderer.
+	Args *[]string
 }
 
 type protectedPostRenderer struct {

@@ -7,15 +7,24 @@ import (
 	kubernetes "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 )
 
+// Configuration defines Helm client settings and nested Kubernetes access.
 type Configuration struct {
-	Kubernetes           *kubernetes.Configuration
-	HelmDriver           *string
-	Namespace            *string
-	RegistryConfigPath   *string
+	// Kubernetes sets cluster connection and authentication options.
+	Kubernetes *kubernetes.Configuration
+	// HelmDriver sets the release storage backend: secret or configmap.
+	HelmDriver *string
+	// Namespace sets the default Helm release namespace.
+	Namespace *string
+	// RegistryConfigPath sets the OCI registry credentials file path.
+	RegistryConfigPath *string
+	// RepositoryConfigPath sets the Helm repositories configuration file path.
 	RepositoryConfigPath *string
-	RepositoryCache      *string
-	BurstLimit           *int64
-	QPS                  *float64
+	// RepositoryCache sets the Helm repository index and chart cache directory.
+	RepositoryCache *string
+	// BurstLimit sets the client-go burst limit for Kubernetes API requests.
+	BurstLimit *int64
+	// QPS sets the client-go query rate limit for Kubernetes API requests.
+	QPS *float64
 }
 
 func Library() *runtime.Library {

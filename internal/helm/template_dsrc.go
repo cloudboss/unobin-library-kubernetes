@@ -21,46 +21,84 @@ import (
 	config "github.com/cloudboss/unobin-library-kubernetes/config/helm"
 )
 
+// TemplateDataSource renders a Helm chart locally or with read-only cluster validation.
 type TemplateDataSource struct {
-	Chart                    string
-	Name                     string
-	Namespace                *string
-	Repository               *string
-	Version                  *string
-	Devel                    *bool
-	RepositoryCAFile         *string
-	RepositoryCertFile       *string
-	RepositoryKeyFile        *string
-	RepositoryUsername       *string
-	RepositoryPassword       *string `ub:",sensitive"`
-	PassCredentials          *bool
-	Verify                   *bool
-	Keyring                  *string
-	DependencyUpdate         *bool
-	PlainHTTP                *bool
-	InsecureSkipTLSVerify    *bool
-	Values                   *[]*string `ub:",sensitive"`
-	Set                      *[]SetValue
-	SetList                  *[]SetListValue
-	SetSensitive             *[]SensitiveSetValue `ub:",sensitive"`
-	SetWO                    *[]SensitiveSetValue `ub:",sensitive"`
-	APIVersions              *[]string
-	KubeVersion              *string
-	Validate                 *bool
+	// Chart sets the local path, archive, URL, repository chart name, or OCI reference.
+	Chart string
+	// Name sets the rendered release name (1 to 53 lowercase DNS characters).
+	Name string
+	// Namespace sets the release namespace used during template rendering.
+	Namespace *string
+	// Repository sets the chart repository URL, OCI prefix, or configured repository name.
+	Repository *string
+	// Version sets an exact chart version or SemVer constraint.
+	Version *string
+	// Devel includes pre-release chart versions when Version is omitted.
+	Devel *bool
+	// RepositoryCAFile sets the CA bundle path for chart repository TLS verification.
+	RepositoryCAFile *string
+	// RepositoryCertFile sets the client certificate path for chart repository TLS.
+	RepositoryCertFile *string
+	// RepositoryKeyFile sets the client private key path for chart repository TLS.
+	RepositoryKeyFile *string
+	// RepositoryUsername sets the username for chart repository authentication.
+	RepositoryUsername *string
+	// RepositoryPassword sets the password for chart repository authentication.
+	RepositoryPassword *string `ub:",sensitive"`
+	// PassCredentials forwards repository credentials to all redirect domains when true.
+	PassCredentials *bool
+	// Verify checks chart provenance signatures before loading when true.
+	Verify *bool
+	// Keyring sets the GPG keyring path used when Verify is true.
+	Keyring *string
+	// DependencyUpdate updates missing chart directory dependencies before loading.
+	DependencyUpdate *bool
+	// PlainHTTP allows plain HTTP connections for OCI registries when true.
+	PlainHTTP *bool
+	// InsecureSkipTLSVerify disables TLS certificate checks for chart repositories and OCI.
+	InsecureSkipTLSVerify *bool
+	// Values provides ordered YAML value documents merged before set overrides.
+	Values *[]*string `ub:",sensitive"`
+	// Set applies ordered value overrides after Values.
+	Set *[]SetValue
+	// SetList applies ordered list value overrides after Set.
+	SetList *[]SetListValue
+	// SetSensitive applies ordered sensitive value overrides after SetList.
+	SetSensitive *[]SensitiveSetValue `ub:",sensitive"`
+	// SetWO applies final sensitive value overrides after SetSensitive.
+	SetWO *[]SensitiveSetValue `ub:",sensitive"`
+	// APIVersions sets additional Kubernetes API versions exposed in Capabilities.APIVersions.
+	APIVersions *[]string
+	// KubeVersion overrides the Kubernetes version exposed in Capabilities.KubeVersion.
+	KubeVersion *string
+	// Validate enables read-only cluster discovery and object ownership checks when true.
+	Validate *bool
+	// DisableOpenapiValidation skips OpenAPI validation during cluster validation when true.
 	DisableOpenapiValidation *bool
-	DisableWebhooks          *bool
-	IncludeCrds              *bool
-	RenderSubchartNotes      *bool
-	SkipTests                *bool
-	ShowOnly                 *[]*string
-	Postrender               *Postrender
+	// DisableWebhooks excludes Helm hook manifests from the rendered output when true.
+	DisableWebhooks *bool
+	// IncludeCrds includes chart CRD manifests in the rendered Manifest and Manifests outputs.
+	IncludeCrds *bool
+	// RenderSubchartNotes includes subchart notes in Notes when true.
+	RenderSubchartNotes *bool
+	// SkipTests excludes Helm test hook manifests from the rendered output when true.
+	SkipTests *bool
+	// ShowOnly filters rendered manifests to template paths matching these glob patterns.
+	ShowOnly *[]*string
+	// Postrender configures an external executable to transform rendered manifests.
+	Postrender *Postrender
 }
 
+// TemplateDataSourceOutput holds rendered Helm manifests, CRDs, and notes.
 type TemplateDataSourceOutput struct {
-	Manifest  string            `ub:",sensitive"`
+	// Manifest is the concatenated YAML manifest stream for all rendered documents.
+	Manifest string `ub:",sensitive"`
+	// Manifests groups rendered YAML documents by their chart template source path.
 	Manifests map[string]string `ub:",sensitive"`
-	Crds      []string
-	Notes     string `ub:",sensitive"`
+	// Crds lists raw CRD YAML documents declared in the chart and its subcharts.
+	Crds []string
+	// Notes contains rendered release notes from the chart.
+	Notes string `ub:",sensitive"`
 }
 
 var _ runtime.TypedDataSource[
