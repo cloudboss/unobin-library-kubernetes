@@ -327,7 +327,7 @@ func TestReleasePreparationAndNormalRenderErrors(t *testing.T) {
 		{Chart: "testdata/charts/release-empty", Name: "example", Version: new("v9.9.9")},
 		{Chart: "testdata/charts/release-empty", Name: "example", Verify: new(true)},
 		{Chart: "testdata/charts/release-empty", Name: "example",
-			Postrender: &TemplatePostrender{BinaryPath: "missing-executable"}},
+			Postrender: &Postrender{BinaryPath: "missing-executable"}},
 		{Chart: "testdata/charts/release-empty", Name: "example",
 			SetSensitive: new([]SensitiveSetValue{{Name: "broken[", Value: "private-value"}})},
 	} {
@@ -438,7 +438,7 @@ func TestReleaseRetainsPreparedPostrenderer(t *testing.T) {
 	require.NoError(t, os.WriteFile(path, data, 0o700))
 	r := ReleaseResource{
 		Chart: "testdata/charts/release-empty", Name: "example",
-		Postrender: &TemplatePostrender{BinaryPath: path, Args: new([]string{"first", "second"})},
+		Postrender: &Postrender{BinaryPath: path, Args: new([]string{"first", "second"})},
 	}
 	p, err := r.prepare(&config.Configuration{Kubernetes: &kubernetes.Configuration{
 		Server: new("http://127.0.0.1:1"),

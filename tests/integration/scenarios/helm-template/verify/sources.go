@@ -88,7 +88,7 @@ func verifySources(ctx context.Context, build string) error {
 	if err != nil {
 		return err
 	}
-	request.Postrender = &helm.TemplatePostrender{
+	request.Postrender = &helm.Postrender{
 		BinaryPath: program, Args: new([]string{"original", "postrendered"}),
 	}
 	out, err = request.Read(ctx, configuration)

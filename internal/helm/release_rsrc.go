@@ -49,7 +49,7 @@ type ReleaseResource struct {
 	RecreatePods             *bool
 	MaxHistory               *int64
 	Description              *string
-	Postrender               *TemplatePostrender
+	Postrender               *Postrender
 }
 
 type ReleaseSetListValue struct {

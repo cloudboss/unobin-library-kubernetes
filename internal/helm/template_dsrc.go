@@ -50,12 +50,7 @@ type TemplateDataSource struct {
 	RenderSubchartNotes      *bool
 	SkipTests                *bool
 	ShowOnly                 *[]*string
-	Postrender               *TemplatePostrender
-}
-
-type TemplatePostrender struct {
-	BinaryPath string
-	Args       *[]string
+	Postrender               *Postrender
 }
 
 type TemplateDataSourceOutput struct {
@@ -124,7 +119,7 @@ func (d *TemplateDataSource) Read(
 			return nil, redactError("parse Helm Kubernetes version", err, secrets...)
 		}
 	}
-	if d.Postrender != nil {
+	if d.Postrender != nil && d.Postrender.BinaryPath != "" {
 		install.PostRenderer, err = PreparePostRenderer(d.Postrender.BinaryPath, deref(d.Postrender.Args))
 		if err != nil {
 			return nil, err

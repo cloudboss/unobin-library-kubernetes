@@ -85,7 +85,7 @@ func TestTemplateEmptyAndNoSource(t *testing.T) {
 		Manifests: map[string]string{}, Crds: []string{},
 	}, out)
 	d.Chart = "testdata/charts/template"
-	d.Postrender = &TemplatePostrender{BinaryPath: "testdata/programs/template-no-source"}
+	d.Postrender = &Postrender{BinaryPath: "testdata/programs/template-no-source"}
 	out, err = d.Read(t.Context(), nil)
 	require.NoError(t, err)
 	require.Equal(t, map[string]string{"": out.Manifest}, out.Manifests)
@@ -106,7 +106,7 @@ func TestTemplateFilterMixedSourceComments(t *testing.T) {
 	helmEnvironment(t)
 	d := TemplateDataSource{
 		Chart: "testdata/charts/template-rich", Name: "example", DisableWebhooks: new(true),
-		Postrender: &TemplatePostrender{BinaryPath: "testdata/programs/template-mixed-source"},
+		Postrender: &Postrender{BinaryPath: "testdata/programs/template-mixed-source"},
 	}
 	named := "---\n# Source: rich/main.yaml\napiVersion: v1\nkind: ConfigMap\n" +
 		"metadata:\n  name: original\n"
@@ -163,7 +163,7 @@ func TestTemplateHooksNotesCrdsAndPostrenderer(t *testing.T) {
 	}, out)
 	d.IncludeCrds = new(true)
 	d.RenderSubchartNotes = new(true)
-	d.Postrender = &TemplatePostrender{
+	d.Postrender = &Postrender{
 		BinaryPath: "testdata/programs/template-render", Args: new([]string{"changed"}),
 	}
 	out, err = d.Read(t.Context(), nil)
@@ -224,10 +224,10 @@ func TestTemplateCapabilitiesAndErrors(t *testing.T) {
 		func(d *TemplateDataSource) { d.KubeVersion = new("bad-version") },
 		func(d *TemplateDataSource) { d.Values = new([]*string{new("bad: [secret-canary")}) },
 		func(d *TemplateDataSource) {
-			d.Postrender = &TemplatePostrender{BinaryPath: "missing-binary"}
+			d.Postrender = &Postrender{BinaryPath: "missing-binary"}
 		},
 		func(d *TemplateDataSource) {
-			d.Postrender = &TemplatePostrender{BinaryPath: "testdata/programs/template-fail"}
+			d.Postrender = &Postrender{BinaryPath: "testdata/programs/template-fail"}
 		},
 		func(d *TemplateDataSource) {
 			d.SetSensitive = new([]SensitiveSetValue{{Name: "token", Value: "secret-canary",
@@ -394,7 +394,7 @@ func TestTemplateCoalesceDiagnostics(t *testing.T) {
 	d := TemplateDataSource{
 		Chart: "testdata/charts/template-conflict", Name: "example",
 		Values: new([]*string{new("outer:\n  inner: scalar")}),
-		Postrender: &TemplatePostrender{
+		Postrender: &Postrender{
 			BinaryPath: "testdata/programs/template-observe", Args: new([]string{marker}),
 		},
 	}

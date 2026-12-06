@@ -8,6 +8,11 @@ import (
 	"helm.sh/helm/v3/pkg/postrender"
 )
 
+type Postrender struct {
+	BinaryPath string
+	Args       *[]string
+}
+
 type protectedPostRenderer struct {
 	renderer postrender.PostRenderer
 }
