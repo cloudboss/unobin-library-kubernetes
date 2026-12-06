@@ -33,32 +33,35 @@ func OwnedFields(obj *unstructured.Unstructured, manager string) (string, error)
 }
 
 func FieldValues(obj *unstructured.Unstructured, fields string) (map[string]any, error) {
-	selection := fieldpath.NewSet()
-	if err := selection.FromJSON(bytes.NewBufferString(fields)); err != nil {
-		return nil, fmt.Errorf("decode saved Kubernetes field selection: %w", err)
+	fieldSet := fieldpath.NewSet()
+	if err := fieldSet.FromJSON(bytes.NewBufferString(fields)); err != nil {
+		return nil, fmt.Errorf("decode saved Kubernetes field set: %w", err)
 	}
 	values := map[string]any{}
-	var selectionErr error
-	selection.Iterate(func(path fieldpath.Path) {
+	var iterErr error
+	fieldSet.Iterate(func(path fieldpath.Path) {
+		if iterErr != nil {
+			return
+		}
 		segments := make([]string, len(path))
 		for i, element := range path {
 			segment, err := fieldpath.SerializePathElement(element)
 			if err != nil {
-				selectionErr = err
+				iterErr = err
 				return
 			}
 			segments[i] = segment
 		}
 		key, err := json.Marshal(segments)
 		if err != nil {
-			selectionErr = err
+			iterErr = err
 			return
 		}
-		if selected, found := selectValue(value.NewValueInterface(obj.Object), path); found {
-			values[string(key)] = selected.Unstructured()
+		if matched, found := lookupValue(value.NewValueInterface(obj.Object), path); found {
+			values[string(key)] = matched.Unstructured()
 		}
 	})
-	return values, selectionErr
+	return values, iterErr
 }
 
 func managedPath(path fieldpath.Path) bool {
@@ -81,13 +84,13 @@ func managedPath(path fieldpath.Path) bool {
 	return true
 }
 
-func selectValue(current value.Value, path fieldpath.Path) (value.Value, bool) {
+func lookupValue(current value.Value, path fieldpath.Path) (value.Value, bool) {
 	for _, element := range path {
 		var found bool
 		if element.FieldName != nil && current.IsMap() {
 			current, found = current.AsMap().Get(*element.FieldName)
 		} else if current.IsList() {
-			current, found = selectList(current.AsList(), element)
+			current, found = lookupList(current.AsList(), element)
 		}
 		if !found {
 			return nil, false
@@ -96,14 +99,14 @@ func selectValue(current value.Value, path fieldpath.Path) (value.Value, bool) {
 	return current, true
 }
 
-func selectList(list value.List, element fieldpath.PathElement) (value.Value, bool) {
+func lookupList(list value.List, element fieldpath.PathElement) (value.Value, bool) {
 	if element.Index != nil {
 		if index := *element.Index; index >= 0 && index < list.Length() {
 			return list.At(index), true
 		}
 		return nil, false
 	}
-	for i := 0; i < list.Length(); i++ {
+	for i := range list.Length() {
 		item := list.At(i)
 		if element.Value != nil && value.Equals(item, *element.Value) {
 			return item, true
