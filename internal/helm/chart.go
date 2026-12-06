@@ -193,7 +193,8 @@ func locateChart(
 	}
 	providers := chartGetters()
 	user, password := options.Username, options.Password
-	if options.RepoURL != "" {
+	explicitRepo := options.RepoURL != ""
+	if explicitRepo {
 		resolved, err := repositoryChartURL(client, name, options)
 		if err != nil {
 			return "", err
@@ -228,11 +229,14 @@ func locateChart(
 		RepositoryCache:  client.Settings.RepositoryCache,
 		RegistryClient:   configuration.RegistryClient,
 	}
+	if explicitRepo {
+		download.RepositoryConfig = ""
+	}
 	if registry.IsOCI(name) {
 		download.Options = append(
 			download.Options, getter.WithRegistryClient(configuration.RegistryClient),
 		)
-	} else {
+	} else if !explicitRepo {
 		cache, err := prepareRepositoryCache(client, name, false)
 		if err != nil {
 			return "", err

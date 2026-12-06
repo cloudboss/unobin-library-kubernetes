@@ -250,6 +250,33 @@ func TestPrepareChartDirectURLRepositoryScope(t *testing.T) {
 	}
 }
 
+func TestPrepareChartExplicitRepositoryIgnoresHostRepositories(t *testing.T) {
+	client := chartClient(t)
+	want, archivePath, archive := chartArchive(t, "1.0.0")
+	index := repo.NewIndexFile()
+	require.NoError(t, index.MustAdd(want.Metadata, filepath.Base(archivePath), "", ""))
+	data, err := yaml.Marshal(index)
+	require.NoError(t, err)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/index.yaml" {
+			_, _ = w.Write(data)
+			return
+		}
+		_, _ = w.Write(archive)
+	}))
+	defer server.Close()
+	writeChartRepository(t, client, "uncached", "https://unused.invalid", nil)
+	writeChartRepository(t, client, "corrupt", "https://broken.invalid", []byte("bad: ["))
+	writeChartRepository(t, client, "plugin", "custom://unsupported.invalid", nil)
+	configuration, err := client.ActionConfiguration()
+	require.NoError(t, err)
+	got, _, err := PrepareChart(client, configuration, ChartOptions{
+		Chart: "application", Repository: &server.URL,
+	})
+	require.NoError(t, err)
+	require.Equal(t, want, got)
+}
+
 func TestPrepareChartDependencyRefreshesInvalidCache(t *testing.T) {
 	client := chartClient(t)
 	want, archivePath, archive := chartArchive(t, "1.0.0")
