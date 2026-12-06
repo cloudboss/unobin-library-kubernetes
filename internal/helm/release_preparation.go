@@ -9,6 +9,7 @@ import (
 	"github.com/cloudboss/unobin/pkg/runtime"
 	"helm.sh/helm/v3/pkg/action"
 	"helm.sh/helm/v3/pkg/chart"
+	"helm.sh/helm/v3/pkg/chartutil"
 	"helm.sh/helm/v3/pkg/postrender"
 	"helm.sh/helm/v3/pkg/release"
 	"helm.sh/helm/v3/pkg/storage/driver"
@@ -92,6 +93,17 @@ func deployedRelease(
 	return current, nil
 }
 
+func chartVersionMatches(requested, actual string) bool {
+	requested = strings.TrimSpace(requested)
+	if requested == "" {
+		return true
+	}
+	if strings.TrimPrefix(requested, "v") == strings.TrimPrefix(actual, "v") {
+		return true
+	}
+	return chartutil.IsCompatibleRange(requested, actual)
+}
+
 func (r *ReleaseResource) prepare(
 	c *config.Configuration, saved *ReleaseResourceOutput, current *release.Release,
 ) (*preparedRelease, error) {
@@ -111,9 +123,7 @@ func (r *ReleaseResource) prepare(
 	if err != nil {
 		return nil, err
 	}
-	version := strings.TrimSpace(deref(r.Version))
-	if version != "" && strings.TrimPrefix(version, "v") != loaded.Metadata.Version &&
-		strings.TrimPrefix(version, "v") != strings.TrimPrefix(loaded.Metadata.Version, "v") {
+	if !chartVersionMatches(deref(r.Version), loaded.Metadata.Version) {
 		return nil, fmt.Errorf("requested Helm chart version does not match loaded chart version")
 	}
 	values, err := r.values()

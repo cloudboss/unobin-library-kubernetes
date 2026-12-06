@@ -454,3 +454,26 @@ func TestReleaseRetainsPreparedPostrenderer(t *testing.T) {
 		require.NotContains(t, err.Error(), "private-manifest")
 	}
 }
+
+func TestReleaseSemVerVersionConstraint(t *testing.T) {
+	helmEnvironment(t)
+	c := &config.Configuration{Kubernetes: &kubernetes.Configuration{
+		Server: new("http://127.0.0.1:1"),
+	}}
+	for _, constraint := range []string{"1.2.3", "v1.2.3", "^1.0.0", "~1.2", ">=1.0.0, <2.0.0"} {
+		r := ReleaseResource{
+			Chart: "testdata/charts/release-empty", Name: "example", Version: new(constraint),
+		}
+		p, err := r.prepare(c, nil, nil)
+		require.NoError(t, err, constraint)
+		require.NotNil(t, p)
+	}
+	for _, constraint := range []string{"^2.0.0", ">=1.3.0", "not-semver"} {
+		r := ReleaseResource{
+			Chart: "testdata/charts/release-empty", Name: "example", Version: new(constraint),
+		}
+		p, err := r.prepare(c, nil, nil)
+		require.ErrorContains(t, err, "version")
+		require.Nil(t, p)
+	}
+}
