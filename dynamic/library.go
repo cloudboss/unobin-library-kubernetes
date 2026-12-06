@@ -16,7 +16,7 @@ func Library() *runtime.Library {
 		Description: "Kubernetes objects for Unobin.",
 		Compatibility: runtime.LibraryCompatibility{
 			RequiredAPI:            "1.2",
-			SuggestedUnobinVersion: "v0.14.0-a.4",
+			SuggestedUnobinVersion: "v0.15.0-a.1",
 		},
 		Configuration: kubernetes.LibraryConfiguration(),
 		Actions: map[string]runtime.ActionRegistration{

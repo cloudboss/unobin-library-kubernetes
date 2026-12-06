@@ -16,7 +16,7 @@ func Library() *runtime.Library {
 		Description: "Kubernetes authentication.k8s.io/v1 resources for Unobin.",
 		Compatibility: runtime.LibraryCompatibility{
 			RequiredAPI:            "1.2",
-			SuggestedUnobinVersion: "v0.14.0-a.1",
+			SuggestedUnobinVersion: "v0.15.0-a.1",
 		},
 		Configuration: kubernetes.LibraryConfiguration(),
 		Resources: map[string]runtime.ResourceRegistration{

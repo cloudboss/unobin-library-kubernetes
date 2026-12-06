@@ -20,7 +20,7 @@ func TestLibraryConfiguration(t *testing.T) {
 	lib := config.Library()
 	require.Equal(t, "kubernetes-config", lib.Name)
 	require.Equal(t, runtime.LibraryCompatibility{
-		RequiredAPI: "1.2", SuggestedUnobinVersion: "v0.14.0-a.1",
+		RequiredAPI: "1.2", SuggestedUnobinVersion: "v0.15.0-a.1",
 	}, lib.Compatibility)
 	require.Empty(t, lib.Resources)
 	require.Empty(t, lib.DataSources)
