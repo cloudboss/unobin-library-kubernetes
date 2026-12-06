@@ -295,56 +295,58 @@ func detachChartTree(ch *chart.Chart, active map[*chart.Chart]bool) (*chart.Char
 	if err != nil {
 		return nil, err
 	}
-	data, err := json.Marshal(ch)
-	if err != nil {
-		return nil, err
-	}
-	copy := &chart.Chart{}
-	if err := json.Unmarshal(data, copy); err != nil {
-		return nil, err
-	}
-	copy.Values = values
 	metadata := *ch.Metadata
-	copy.Metadata = &metadata
 	metadata.Sources = slices.Clone(ch.Metadata.Sources)
 	metadata.Keywords = slices.Clone(ch.Metadata.Keywords)
 	metadata.Annotations = maps.Clone(ch.Metadata.Annotations)
 	metadata.Maintainers = slices.Clone(ch.Metadata.Maintainers)
 	for i, maintainer := range metadata.Maintainers {
 		if maintainer != nil {
-			copy := *maintainer
-			metadata.Maintainers[i] = &copy
+			copied := *maintainer
+			metadata.Maintainers[i] = &copied
 		}
 	}
 	metadata.Dependencies, err = detachDependencies(ch.Metadata.Dependencies)
 	if err != nil {
 		return nil, err
 	}
-	if copy.Lock != nil {
-		lock := *ch.Lock
-		copy.Lock = &lock
-		copy.Lock.Dependencies, err = detachDependencies(ch.Lock.Dependencies)
-		if err != nil {
-			return nil, err
-		}
+	copied := &chart.Chart{
+		Raw:       detachFiles(ch.Raw),
+		Metadata:  &metadata,
+		Templates: detachFiles(ch.Templates),
+		Values:    values,
+		Schema:    slices.Clone(ch.Schema),
+		Files:     detachFiles(ch.Files),
 	}
-	if ch.Raw != nil {
-		data, err = json.Marshal(ch.Raw)
+	if ch.Lock != nil {
+		lock := *ch.Lock
+		lock.Dependencies, err = detachDependencies(ch.Lock.Dependencies)
 		if err != nil {
 			return nil, err
 		}
-		if err := json.Unmarshal(data, &copy.Raw); err != nil {
-			return nil, err
-		}
+		copied.Lock = &lock
 	}
 	for _, child := range ch.Dependencies() {
 		detached, err := detachChartTree(child, active)
 		if err != nil {
 			return nil, err
 		}
-		copy.AddDependency(detached)
+		copied.AddDependency(detached)
 	}
-	return copy, nil
+	return copied, nil
+}
+
+func detachFiles(files []*chart.File) []*chart.File {
+	if files == nil {
+		return nil
+	}
+	result := make([]*chart.File, len(files))
+	for i, file := range files {
+		if file != nil {
+			result[i] = &chart.File{Name: file.Name, Data: slices.Clone(file.Data)}
+		}
+	}
+	return result
 }
 
 func detachDependencies(declarations []*chart.Dependency) ([]*chart.Dependency, error) {
