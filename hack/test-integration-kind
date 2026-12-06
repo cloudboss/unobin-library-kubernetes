@@ -51,4 +51,5 @@ docker run --rm --network kind \
     -e XDG_CACHE_HOME=/code/_output/xdg-cache \
     -e KUBECONFIG="/code/${work#${root}/}/kubeconfig" \
     -e UNOBIN=/code/_output/integration/bin/unobin -e SCENARIO \
+    -e UNOBIN_KUBERNETES_API_ONLY \
     "${CTR_IMAGE_GO}" ./tests/integration/run.sh kind
