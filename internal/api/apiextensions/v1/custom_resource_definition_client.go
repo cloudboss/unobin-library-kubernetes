@@ -27,15 +27,6 @@ type crdConnection struct {
 	server    string
 }
 
-type crdTransport struct {
-	ctx  context.Context
-	base http.RoundTripper
-}
-
-func (t crdTransport) RoundTrip(request *http.Request) (*http.Response, error) {
-	return t.base.RoundTrip(request.Clone(t.ctx))
-}
-
 func crdClient(
 	ctx context.Context, cfg *config.Configuration, saved *CustomResourceDefinitionResourceOutput,
 ) (*crdConnection, error) {
@@ -56,7 +47,7 @@ func crdClient(
 		return nil, fmt.Errorf("create CRD client: %w", err)
 	}
 	resolved.Wrap(func(base http.RoundTripper) http.RoundTripper {
-		return crdTransport{ctx: ctx, base: base}
+		return client.WrapDiscoveryContext(ctx, base)
 	})
 	discoveryClient, err := discovery.NewDiscoveryClientForConfig(resolved)
 	if err != nil {

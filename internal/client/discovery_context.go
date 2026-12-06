@@ -6,6 +6,15 @@ import (
 	"net/http"
 )
 
+// WrapDiscoveryContext binds a parent context to HTTP requests while keeping
+// each request's own cancellation active until its response body closes.
+func WrapDiscoveryContext(ctx context.Context, base http.RoundTripper) http.RoundTripper {
+	if ctx == nil || ctx.Done() == nil {
+		return base
+	}
+	return discoveryTransport{context: ctx, base: base}
+}
+
 type discoveryTransport struct {
 	context context.Context
 	base    http.RoundTripper

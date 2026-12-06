@@ -82,7 +82,7 @@ func NewDynamicContext(ctx context.Context, c *config.Configuration) (*DynamicCl
 	discoveryConfig := rest.CopyConfig(resolved)
 	if ctx.Done() != nil {
 		discoveryConfig.Wrap(func(base http.RoundTripper) http.RoundTripper {
-			return discoveryTransport{context: ctx, base: base}
+			return WrapDiscoveryContext(ctx, base)
 		})
 	}
 	discoveryClient, err := discovery.NewDiscoveryClientForConfig(discoveryConfig)
