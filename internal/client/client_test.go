@@ -291,3 +291,13 @@ func TestTokenFileTrimsWhitespace(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "secret-token", resolved.BearerToken)
 }
+
+func TestProxyURLRequiresHost(t *testing.T) {
+	isolatedConfig(t)
+	for _, raw := range []string{"http://", "https://", "socks5://"} {
+		_, err := Load(&config.Configuration{
+			Server: new("https://cluster.example"), ProxyURL: new(raw),
+		})
+		require.ErrorContains(t, err, "invalid proxy-url", raw)
+	}
+}

@@ -56,8 +56,8 @@ func applyOverrides(
 		resolved.Proxy = nil
 		if *c.ProxyURL != "" {
 			proxy, err := url.Parse(*c.ProxyURL)
-			if err != nil || (proxy.Scheme != "http" && proxy.Scheme != "https" &&
-				proxy.Scheme != "socks5") {
+			if err != nil || proxy.Host == "" || (proxy.Scheme != "http" &&
+				proxy.Scheme != "https" && proxy.Scheme != "socks5") {
 				return fmt.Errorf("invalid proxy-url: expected http, https, or socks5 URL")
 			}
 			resolved.Proxy = http.ProxyURL(proxy)
