@@ -37,6 +37,7 @@ fi
 [ "${#}" -gt 0 ] || { echo 'no integration scenarios found' >&2; exit 2; }
 export UNOBIN_KUBERNETES_INTEGRATION=1
 UNOBIN="${UNOBIN:-$(go env GOPATH)/bin/unobin}"
+export UNOBIN
 
 mkdir -p "${REPO_DIR}/_output/integration"
 tmp_dir=$(mktemp -d "${REPO_DIR}/_output/integration/run-XXXXXX")

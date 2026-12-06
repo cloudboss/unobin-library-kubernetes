@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"time"
 
@@ -18,8 +19,8 @@ import (
 	"k8s.io/client-go/tools/clientcmd"
 	clientcmdapi "k8s.io/client-go/tools/clientcmd/api"
 
-	kubernetes "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 	config "github.com/cloudboss/unobin-library-kubernetes/config/helm"
+	kubernetes "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 	"github.com/cloudboss/unobin-library-kubernetes/internal/client"
 	helm "github.com/cloudboss/unobin-library-kubernetes/internal/helm"
 )
@@ -104,6 +105,27 @@ func verifyConfiguration() (result error) {
 		if err := verifyAlias(c); err != nil {
 			return fmt.Errorf("helm alias %d: %w", i, err)
 		}
+	}
+	return verifySharedCompileFixture()
+}
+
+func verifySharedCompileFixture() error {
+	unobin := os.Getenv("UNOBIN")
+	if unobin == "" {
+		return nil
+	}
+	repoRoot, err := filepath.Abs("../../../../..")
+	if err != nil {
+		return err
+	}
+	fixture := filepath.Join(repoRoot, "tests", "compile", "library-configuration")
+	outDir := filepath.Join(os.Getenv("VERIFY_BUILD_DIR"), "compile-library-configuration")
+	cmd := exec.Command(unobin, "compile", "-p", fixture, "-o", outDir,
+		"--name", "library-configuration",
+		"--replace-go-module", "github.com/cloudboss/unobin-library-kubernetes="+repoRoot,
+		"--build")
+	if output, err := cmd.CombinedOutput(); err != nil {
+		return fmt.Errorf("compile shared configuration fixture: %w\n%s", err, output)
 	}
 	return nil
 }

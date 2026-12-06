@@ -31,6 +31,12 @@ factory: {
     }
     helm-configured: input.helm
   }
+  data-sources: {
+    rendered: helm.template {
+      chart: './chart'
+      name:  'compile-template'
+    }
+  }
   resources: {
     lease: coordination.lease {
       metadata: { name: 'compile-lease' }
@@ -46,6 +52,10 @@ factory: {
           name: 'compile-unstructured'
         }
       }
+    }
+    release: helm-configured.release {
+      chart: './chart'
+      name:  'compile-release'
     }
   }
 }
