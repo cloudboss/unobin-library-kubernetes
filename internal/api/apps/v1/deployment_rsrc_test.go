@@ -378,3 +378,9 @@ func TestAPIValidationRemainsAuthoritative(t *testing.T) {
 	require.ErrorContains(t, err, "API diagnostic")
 	require.Equal(t, 1, posts)
 }
+
+func TestWorkloadConfigurationReplacementExcludesNamespace(t *testing.T) {
+	require.Len(t, (&DeploymentResource{}).ResourceDefinition().Replace.ConfigurationFields, 3)
+	require.Len(t, (&StatefulSetResource{}).ResourceDefinition().Replace.ConfigurationFields, 3)
+	require.Len(t, (&DaemonSetResource{}).ResourceDefinition().Replace.ConfigurationFields, 3)
+}

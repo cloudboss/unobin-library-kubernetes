@@ -46,7 +46,6 @@ func (r *JobResource) ResourceDefinition() runtime.ResourceDefinition[
 				runtime.ConfigurationField(func(c *config.Configuration) **string { return &c.Server }),
 				runtime.ConfigurationField(func(c *config.Configuration) **string { return &c.Kubeconfig }),
 				runtime.ConfigurationField(func(c *config.Configuration) **string { return &c.CurrentContext }),
-				runtime.ConfigurationField(func(c *config.Configuration) **string { return &c.Namespace }),
 			},
 		},
 	}

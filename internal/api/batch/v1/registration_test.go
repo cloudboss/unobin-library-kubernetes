@@ -96,7 +96,7 @@ func TestRegistrationCaptureAndPending(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, []string{"metadata", "other", "server", "spec"}, reasons)
 	require.Equal(t,
-		[]string{"current-context", "kubeconfig", "metadata", "namespace", "server", "spec"},
+		[]string{"current-context", "kubeconfig", "metadata", "server", "spec"},
 		reg.PendingReplacementReasons(map[string][]string{"metadata": {}, "spec": {}}, true))
 	after, err := ub.Marshal([]any{desired, p.Inputs, p.Outputs})
 	require.NoError(t, err)

@@ -65,9 +65,6 @@ func (r *StatefulSetResource) ResourceDefinition() runtime.ResourceDefinition[
 				runtime.ConfigurationField(func(c *config.Configuration) **string {
 					return &c.CurrentContext
 				}),
-				runtime.ConfigurationField(func(c *config.Configuration) **string {
-					return &c.Namespace
-				}),
 			},
 		},
 	}
