@@ -1,11 +1,13 @@
 package helm
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/cloudboss/unobin/pkg/constraint"
@@ -140,7 +142,7 @@ func (d *TemplateDataSource) Read(
 	return result, nil
 }
 
-var templateSource = regexp.MustCompile(`# Source: [^/]+/(.+)`)
+var templateSource = regexp.MustCompile(`(?m)^# Source: [^/]+/(.+)`)
 
 func (d *TemplateDataSource) templateOutput(
 	rendered *release.Release,
@@ -161,11 +163,15 @@ func (d *TemplateDataSource) templateOutput(
 	for key := range documents {
 		keys = append(keys, key)
 	}
-	slices.Sort(keys)
+	slices.SortFunc(keys, compareManifestKeys)
 	patterns := make([]string, 0, len(deref(d.ShowOnly)))
 	for _, pattern := range deref(d.ShowOnly) {
 		if pattern != nil && *pattern != "" {
-			patterns = append(patterns, filepath.ToSlash(*pattern))
+			normalized := filepath.ToSlash(*pattern)
+			if _, err := filepath.Match(normalized, ""); err != nil {
+				return nil, fmt.Errorf("invalid helm show-only pattern: %w", err)
+			}
+			patterns = append(patterns, normalized)
 		}
 	}
 	if len(patterns) > 0 {
@@ -177,7 +183,11 @@ func (d *TemplateDataSource) templateOutput(
 				if name == "" {
 					continue
 				}
-				if ok, _ := filepath.Match(pattern, name); ok {
+				ok, err := filepath.Match(pattern, name)
+				if err != nil {
+					return nil, fmt.Errorf("invalid helm show-only pattern: %w", err)
+				}
+				if ok {
 					matches = append(matches, key)
 					matched = true
 				}
@@ -187,7 +197,7 @@ func (d *TemplateDataSource) templateOutput(
 			}
 		}
 		keys = matches
-		slices.Sort(keys)
+		slices.SortFunc(keys, compareManifestKeys)
 	}
 	result := &TemplateDataSourceOutput{
 		Manifests: map[string]string{}, Crds: []string{}, Notes: rendered.Info.Notes,
@@ -201,6 +211,27 @@ func (d *TemplateDataSource) templateOutput(
 	}
 	result.Manifest = manifest.String()
 	return result, nil
+}
+
+func compareManifestKeys(a, b string) int {
+	ai, aOK := manifestKeyIndex(a)
+	bi, bOK := manifestKeyIndex(b)
+	if aOK && bOK && ai != bi {
+		return cmp.Compare(ai, bi)
+	}
+	return cmp.Compare(a, b)
+}
+
+func manifestKeyIndex(key string) (int, bool) {
+	suffix, ok := strings.CutPrefix(key, "manifest-")
+	if !ok {
+		return 0, false
+	}
+	index, err := strconv.Atoi(suffix)
+	if err != nil {
+		return 0, false
+	}
+	return index, true
 }
 
 func templateDocumentName(document string) string {

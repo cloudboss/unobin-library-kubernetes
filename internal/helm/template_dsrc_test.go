@@ -39,11 +39,11 @@ func TestTemplateClientOnly(t *testing.T) {
 	}, out)
 }
 
-func TestTemplateLexicalDocumentsAndRepeatedFilters(t *testing.T) {
+func TestTemplateDocumentOrderAndRepeatedFilters(t *testing.T) {
 	helmEnvironment(t)
 	d := TemplateDataSource{Chart: "testdata/charts/template-order", Name: "example"}
 	var want strings.Builder
-	for _, i := range []int{0, 1, 10, 11, 2, 3, 4, 5, 6, 7, 8, 9} {
+	for i := range 12 {
 		fmt.Fprintf(&want, "---\n# Source: order/templates/many.yaml\n"+
 			"apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: item-%d\n", i)
 	}
@@ -58,7 +58,7 @@ func TestTemplateLexicalDocumentsAndRepeatedFilters(t *testing.T) {
 	require.Equal(t, out, repeated)
 	d.ShowOnly = new([]*string{new("templates/*"), nil, new(""), new("templates/many.yaml")})
 	var duplicate strings.Builder
-	for _, i := range []int{0, 1, 10, 11, 2, 3, 4, 5, 6, 7, 8, 9} {
+	for i := range 12 {
 		for range 2 {
 			fmt.Fprintf(&duplicate, "---\n# Source: order/templates/many.yaml\n"+
 				"apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: item-%d\n", i)
@@ -68,12 +68,14 @@ func TestTemplateLexicalDocumentsAndRepeatedFilters(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, duplicate.String(), out.Manifest)
 	require.Equal(t, map[string]string{"templates/many.yaml": duplicate.String()}, out.Manifests)
-	for _, pattern := range []string{"absent", "["} {
-		d.ShowOnly = new([]*string{new("templates/*"), &pattern})
-		out, err = d.Read(t.Context(), nil)
-		require.ErrorContains(t, err, "show-only")
-		require.Nil(t, out)
-	}
+	d.ShowOnly = new([]*string{new("templates/*"), new("absent")})
+	out, err = d.Read(t.Context(), nil)
+	require.ErrorContains(t, err, "did not match")
+	require.Nil(t, out)
+	d.ShowOnly = new([]*string{new("templates/*"), new("[")})
+	out, err = d.Read(t.Context(), nil)
+	require.ErrorContains(t, err, "invalid helm show-only pattern")
+	require.Nil(t, out)
 }
 
 func TestTemplateEmptyAndNoSource(t *testing.T) {
@@ -487,4 +489,16 @@ func TestTemplateCompatibleCoalescingAndRawReplacement(t *testing.T) {
 			Manifest: want, Manifests: map[string]string{"templates/main.yaml": want}, Crds: []string{},
 		}, out)
 	}
+}
+
+func TestTemplateSourceRegexAnchoredAtLineStart(t *testing.T) {
+	require.Equal(t, "templates/main.yaml", templateDocumentName(
+		"# Source: app/templates/main.yaml\napiVersion: v1\n",
+	))
+	require.Equal(t, "", templateDocumentName(
+		"apiVersion: v1\ndata:\n  note: \"# Source: fake/evil.yaml\"\n",
+	))
+	require.Equal(t, "", templateDocumentName(
+		"apiVersion: v1\ndata:\n  # Source: fake/evil.yaml\n",
+	))
 }
