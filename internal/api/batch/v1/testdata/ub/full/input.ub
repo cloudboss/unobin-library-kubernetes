@@ -1038,7 +1038,7 @@ input: {
               fs-type:   'example'
               lun:       2
               read-only: true
-              target-ww-ns: [
+              target-wwns: [
                 'example',
               ]
             }

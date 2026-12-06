@@ -492,7 +492,7 @@ type PodLookupCinderVolume struct {
 
 type PodLookupFCVolume struct {
 	LUN        int64    `json:"lun"`
-	TargetWWNs []string `json:"targetWWNs" set:"true"`
+	TargetWwns []string `json:"targetWWNs" set:"true"`
 	FSType     string   `json:"fsType"`
 	ReadOnly   bool     `json:"readOnly"`
 }

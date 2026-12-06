@@ -49,7 +49,7 @@ func TestPersistentVolumeBackingSources(t *testing.T) {
 			"nodePublishSecretRef":{"name":"secret","namespace":"storage"},
 			"controllerExpandSecretRef":{"name":"secret","namespace":"storage"}}`},
 		{"fc", PersistentVolumeSource{FC: &PersistentVolumeFC{
-			Lun: 0, TargetWWNs: []string{"z", "z", "a"}, FSType: new("ext4"), ReadOnly: new(true),
+			Lun: 0, TargetWwns: []string{"z", "z", "a"}, FSType: new("ext4"), ReadOnly: new(true),
 		}}, "fc", `{"lun":0,"targetWWNs":["a","z"],"fsType":"ext4","readOnly":true}`},
 		{"flex", PersistentVolumeSource{FlexVolume: &PersistentVolumeFlexVolume{
 			Driver: "test/driver", FSType: new("xfs"), Options: &map[string]string{"key": "value"},
@@ -136,7 +136,7 @@ func TestPersistentVolumeBackingSources(t *testing.T) {
 			case "cephfs":
 				expected.CephFS.Monitors = []string{"a", "z"}
 			case "fc":
-				expected.FC.TargetWWNs = []string{"a", "z"}
+				expected.FC.TargetWwns = []string{"a", "z"}
 			case "hostPath":
 				expected.HostPath.Type = new("")
 			case "iscsi":

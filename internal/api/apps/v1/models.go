@@ -506,7 +506,7 @@ type CinderVolume struct {
 }
 type FCVolume struct {
 	LUN        int64    `json:"lun" format:"int32-cast"`
-	TargetWWNs []string `json:"targetWWNs" set:"true"`
+	TargetWwns []string `json:"targetWWNs" set:"true"`
 	FSType     *string  `json:"fsType"`
 	ReadOnly   *bool    `json:"readOnly"`
 }

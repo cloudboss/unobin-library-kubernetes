@@ -86,7 +86,7 @@ type PersistentVolumeCSI struct {
 
 type PersistentVolumeFC struct {
 	Lun        int64
-	TargetWWNs []string
+	TargetWwns []string
 	FSType     *string
 	ReadOnly   *bool
 }
@@ -231,7 +231,7 @@ func pvSourceForAPI(in PersistentVolumeSource) corev1.PersistentVolumeSource {
 	if value := in.FC; value != nil {
 		out.FC = &corev1.FCVolumeSource{
 			Lun:        new(int32(value.Lun)),
-			TargetWWNs: pvcSet(value.TargetWWNs),
+			TargetWWNs: pvcSet(value.TargetWwns),
 			FSType:     ptr.Deref(value.FSType, ""),
 			ReadOnly:   ptr.Deref(value.ReadOnly, false),
 		}
@@ -391,7 +391,7 @@ func pvSourceOutput(in corev1.PersistentVolumeSource) PersistentVolumeSource {
 	if value := in.FC; value != nil {
 		out.FC = &PersistentVolumeFC{
 			Lun:        int64(ptr.Deref(value.Lun, 0)),
-			TargetWWNs: pvcSet(value.TargetWWNs),
+			TargetWwns: pvcSet(value.TargetWWNs),
 			FSType:     pvNonzero(value.FSType),
 			ReadOnly:   pvNonzero(value.ReadOnly),
 		}

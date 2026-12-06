@@ -94,7 +94,7 @@ func TestPodPointerDefaultsAndOmissions(t *testing.T) {
 			{Name: new("az"), AzureDisk: &PodAzureDiskVolume{
 				CachingMode: "None", DataDiskURI: "uri", DiskName: "disk",
 			}},
-			{Name: new("fc"), FC: &PodFCVolume{LUN: 0, TargetWWNs: []string{"wwn"}}},
+			{Name: new("fc"), FC: &PodFCVolume{LUN: 0, TargetWwns: []string{"wwn"}}},
 			{Name: new("host"), HostPath: &PodHostPathVolume{}},
 			{Name: new("iscsi"), ISCSI: &PodISCSIVolume{IQN: "iqn", TargetPortal: "example"}},
 			{Name: new("rbd"), RBD: &PodRBDVolume{CephMonitors: []string{"mon"}, RBDImage: "img"}},

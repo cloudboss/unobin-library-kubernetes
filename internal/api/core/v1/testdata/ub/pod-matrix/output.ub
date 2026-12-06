@@ -638,7 +638,7 @@ stack: {
               }
               azure-file: { secret-name: 'example', share-name: 'example', read-only: true }
               cinder:     { volume-id: 'example', fs-type: 'example', read-only: true }
-              fc:         { lun: 2, target-ww-ns: ['example'], fs-type: 'example', read-only: true }
+              fc:         { lun: 2, target-wwns: ['example'], fs-type: 'example', read-only: true }
               flex-volume: {
                 driver:     'example'
                 fs-type:    'example'

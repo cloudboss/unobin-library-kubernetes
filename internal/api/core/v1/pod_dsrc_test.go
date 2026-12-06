@@ -813,7 +813,7 @@ func TestPodInfoLegacyAndEphemeralVolumes(t *testing.T) {
 			DefaultMode: "0644", Items: []PodLookupProjectedDownwardItem{downwardItem},
 		},
 		FC: &PodLookupFCVolume{
-			LUN: 0, TargetWWNs: []string{"a", "z"}, FSType: "example", ReadOnly: true,
+			LUN: 0, TargetWwns: []string{"a", "z"}, FSType: "example", ReadOnly: true,
 		},
 		AzureFile: &PodLookupAzureFileVolume{
 			SecretName: "local-secret", ShareName: "example", ReadOnly: true,

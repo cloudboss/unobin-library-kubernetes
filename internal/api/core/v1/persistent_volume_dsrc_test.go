@@ -167,7 +167,7 @@ func TestPVLookupSparseAndLegacy(t *testing.T) {
 					AzureDisk: &svc.PersistentVolumeAzureDisk{
 						DiskName: "disk", DataDiskURI: "uri", ReadOnly: new(false), CachingMode: "",
 					},
-					FC:       &svc.PersistentVolumeFC{Lun: 0, TargetWWNs: []string{"a", "z"}},
+					FC:       &svc.PersistentVolumeFC{Lun: 0, TargetWwns: []string{"a", "z"}},
 					HostPath: &svc.PersistentVolumeHostPath{Path: new("")},
 					Local:    &svc.PersistentVolumeLocal{Path: new("")},
 				},

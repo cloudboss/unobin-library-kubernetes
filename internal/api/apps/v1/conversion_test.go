@@ -237,7 +237,7 @@ func TestOptionalBlockAndPointerValues(t *testing.T) {
 		{Name: new("absent")}, {Name: new("empty"), EmptyDir: &EmptyDirVolume{}},
 		{Name: new("host"), HostPath: &HostPathVolume{}},
 		{Name: new("csi"), CSI: &CSIVolume{Driver: "example"}},
-		{Name: new("fc"), FC: &FCVolume{LUN: 0, TargetWWNs: []string{"wwn"}}},
+		{Name: new("fc"), FC: &FCVolume{LUN: 0, TargetWwns: []string{"wwn"}}},
 		{Name: new("azure"), AzureDisk: &AzureDiskVolume{
 			CachingMode: "None", DataDiskURI: "uri", DiskName: "disk",
 		}},
