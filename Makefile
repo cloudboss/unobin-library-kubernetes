@@ -18,7 +18,8 @@ DOCGEN ?= go tool docgen
 
 HAS_COMMAND_DOCKER := $(DIR_OUT)/.command-docker
 BUILD_INPUTS := $(shell find . \
-	\( -path './$(DIR_OUT)' -o -path './.*' \) -prune -o -print)
+	\( -path './$(DIR_OUT)' -o -path './.*' -o -path './docs' -o -path './meta' \) -prune \
+	-o \( -name '*.go' -o -name 'go.mod' -o -name 'go.sum' \) -print)
 
 RUN_GO = docker run --rm \
 	-v $(DIR_ROOT):/code:z \
