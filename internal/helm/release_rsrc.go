@@ -128,7 +128,7 @@ func (r *ReleaseResource) Update(
 	if r.Name != p.Inputs.Name || !reflect.DeepEqual(r.Namespace, p.Inputs.Namespace) {
 		return nil, fmt.Errorf("helm release addressing changed; replacement is required")
 	}
-	_, configuration, _, err := releaseClient(c, p.Outputs, "")
+	client, configuration, server, err := releaseClient(c, p.Outputs, "")
 	if err != nil {
 		return nil, err
 	}
@@ -136,7 +136,7 @@ func (r *ReleaseResource) Update(
 	if err != nil {
 		return nil, err
 	}
-	prepared, err := r.prepare(c, p.Outputs, current)
+	prepared, err := r.prepareWithClient(c, client, configuration, server, current)
 	if err != nil {
 		return nil, err
 	}

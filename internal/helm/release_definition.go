@@ -17,8 +17,7 @@ func (r *ReleaseResource) ResourceDefinition() runtime.ResourceDefinition[
 	]{
 		SchemaVersion: 1,
 		Validate: func(_ context.Context, input ReleaseResource, c *config.Configuration) error {
-			_, err := input.prepare(c, nil, nil)
-			return err
+			return input.validate(c)
 		},
 		Equality: []runtime.InputEqualityRule[ReleaseResource]{
 			runtime.EqualBy(runtime.InputField(func(r *ReleaseResource) **string {

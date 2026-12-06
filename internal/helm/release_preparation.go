@@ -3,14 +3,17 @@ package helm
 import (
 	"errors"
 	"fmt"
+	"os"
 	"strings"
 	"time"
 
 	"github.com/cloudboss/unobin/pkg/runtime"
 	"helm.sh/helm/v3/pkg/action"
 	"helm.sh/helm/v3/pkg/chart"
+	"helm.sh/helm/v3/pkg/chart/loader"
 	"helm.sh/helm/v3/pkg/chartutil"
 	"helm.sh/helm/v3/pkg/postrender"
+	"helm.sh/helm/v3/pkg/registry"
 	"helm.sh/helm/v3/pkg/release"
 	"helm.sh/helm/v3/pkg/storage/driver"
 
@@ -104,14 +107,8 @@ func chartVersionMatches(requested, actual string) bool {
 	return chartutil.IsCompatibleRange(requested, actual)
 }
 
-func (r *ReleaseResource) prepare(
-	c *config.Configuration, saved *ReleaseResourceOutput, current *release.Release,
-) (*preparedRelease, error) {
-	client, configuration, server, err := releaseClient(c, saved, deref(r.Namespace))
-	if err != nil {
-		return nil, err
-	}
-	chartOptions := ChartOptions{
+func (r *ReleaseResource) chartOptions() ChartOptions {
+	return ChartOptions{
 		Chart: r.Chart, Repository: r.Repository, Version: r.Version, Devel: r.Devel,
 		RepositoryCAFile: r.RepositoryCAFile, RepositoryCertFile: r.RepositoryCertFile,
 		RepositoryKeyFile: r.RepositoryKeyFile, RepositoryUsername: r.RepositoryUsername,
@@ -119,6 +116,115 @@ func (r *ReleaseResource) prepare(
 		Verify: r.Verify, Keyring: r.Keyring, DependencyUpdate: r.DependencyUpdate,
 		PlainHTTP: r.PlainHTTP, InsecureSkipTLSVerify: r.InsecureSkipTLSVerify,
 	}
+}
+
+func (r *ReleaseResource) validate(c *config.Configuration) error {
+	values, err := r.values()
+	if err != nil {
+		return err
+	}
+	if r.Postrender != nil && r.Postrender.BinaryPath != "" {
+		if _, err := PreparePostRenderer(r.Postrender.BinaryPath, deref(r.Postrender.Args)); err != nil {
+			return err
+		}
+	}
+	namespace := deref(r.Namespace)
+	if namespace == "" {
+		namespace = "default"
+	}
+	client, err := NewClient(c, namespace)
+	if err != nil {
+		return redactError("prepare Helm release client", err, clientSecrets(c)...)
+	}
+	chartOptions := r.chartOptions()
+	if deref(chartOptions.DependencyUpdate) {
+		return r.validateWithDependencyUpdate(client, chartOptions, values)
+	}
+	loaded, _, err := PrepareChart(client, &action.Configuration{}, chartOptions)
+	if err != nil {
+		return err
+	}
+	if !chartVersionMatches(deref(r.Version), loaded.Metadata.Version) {
+		return fmt.Errorf("requested Helm chart version does not match loaded chart version")
+	}
+	_, err = PrepareCoalescing(loaded, values, r.coalescingOptions(nil))
+	return err
+}
+
+func (r *ReleaseResource) validateWithDependencyUpdate(
+	client *Client, chartOptions ChartOptions, values map[string]any,
+) error {
+	secrets := chartSecrets(chartOptions)
+	name, pathOptions := chartRequest(chartOptions)
+	if unsupportedSource(name) || unsupportedSource(pathOptions.RepoURL) {
+		return fmt.Errorf(
+			"unsupported Helm chart source scheme; use local paths, HTTP(S), or OCI",
+		)
+	}
+	configuration := &action.Configuration{}
+	if registry.IsOCI(name) {
+		registryClient, closeRegistry, err := chartRegistry(client, chartOptions)
+		if err != nil {
+			return redactError("prepare Helm chart registry", err, secrets...)
+		}
+		defer closeRegistry()
+		configuration.RegistryClient = registryClient
+	}
+	chartPath, err := locateChart(client, configuration, name, pathOptions)
+	if err != nil {
+		return redactError("acquire Helm chart", err, secrets...)
+	}
+	loaded, err := loader.Load(chartPath)
+	if err != nil {
+		return redactError("load Helm chart", err, secrets...)
+	}
+	if err := action.CheckDependencies(loaded, loaded.Metadata.Dependencies); err != nil {
+		info, statErr := os.Stat(chartPath)
+		if statErr != nil || !info.IsDir() {
+			return fmt.Errorf("helm dependency-update requires a chart directory")
+		}
+		for _, dependency := range loaded.Metadata.Dependencies {
+			if strings.HasPrefix(dependency.Repository, "file://") ||
+				strings.HasPrefix(dependency.Repository, "alias:") {
+				continue
+			}
+			if unsupportedSource(dependency.Repository) {
+				return fmt.Errorf("unsupported Helm dependency source scheme")
+			}
+		}
+		if loaded.Metadata.Type != "" && loaded.Metadata.Type != "application" {
+			return fmt.Errorf("helm chart must be an application chart")
+		}
+		if !chartVersionMatches(deref(r.Version), loaded.Metadata.Version) {
+			return fmt.Errorf("requested Helm chart version does not match loaded chart version")
+		}
+		return nil
+	}
+	if loaded.Metadata.Type != "" && loaded.Metadata.Type != "application" {
+		return fmt.Errorf("helm chart must be an application chart")
+	}
+	if !chartVersionMatches(deref(r.Version), loaded.Metadata.Version) {
+		return fmt.Errorf("requested Helm chart version does not match loaded chart version")
+	}
+	_, err = PrepareCoalescing(loaded, values, r.coalescingOptions(nil))
+	return err
+}
+
+func (r *ReleaseResource) prepare(
+	c *config.Configuration, saved *ReleaseResourceOutput, current *release.Release,
+) (*preparedRelease, error) {
+	client, configuration, server, err := releaseClient(c, saved, deref(r.Namespace))
+	if err != nil {
+		return nil, err
+	}
+	return r.prepareWithClient(c, client, configuration, server, current)
+}
+
+func (r *ReleaseResource) prepareWithClient(
+	c *config.Configuration, client *Client, configuration *action.Configuration,
+	server string, current *release.Release,
+) (*preparedRelease, error) {
+	chartOptions := r.chartOptions()
 	loaded, _, err := PrepareChart(client, configuration, chartOptions)
 	if err != nil {
 		return nil, err

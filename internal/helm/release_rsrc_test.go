@@ -477,3 +477,24 @@ func TestReleaseSemVerVersionConstraint(t *testing.T) {
 		require.Nil(t, p)
 	}
 }
+
+func TestReleaseValidateOfflineWithoutKubeconfigOrDiskMutation(t *testing.T) {
+	helmEnvironment(t)
+	badConfig := filepath.Join(t.TempDir(), "broken.yaml")
+	require.NoError(t, os.WriteFile(badConfig, []byte("apiVersion: [\n"), 0600))
+	t.Setenv("KUBECONFIG", badConfig)
+	r := ReleaseResource{
+		Chart: "testdata/charts/release-empty", Name: "example", Namespace: new("app"),
+	}
+	err := (&r).ResourceDefinition().Validate(t.Context(), r, nil)
+	require.NoError(t, err)
+
+	depChart := dependencyChart(t, "file://../missing-dep")
+	rDep := ReleaseResource{
+		Chart: depChart, Name: "example", Namespace: new("app"), DependencyUpdate: new(true),
+	}
+	err = (&rDep).ResourceDefinition().Validate(t.Context(), rDep, nil)
+	require.NoError(t, err)
+	require.NoFileExists(t, filepath.Join(depChart, "Chart.lock"))
+	require.NoDirExists(t, filepath.Join(depChart, "charts"))
+}
