@@ -2,6 +2,7 @@ package object
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -101,7 +102,7 @@ func (a *WaitAction) Run(
 		if ctx.Err() != nil {
 			err = ctx.Err()
 		}
-		if err == context.DeadlineExceeded {
+		if errors.Is(err, context.DeadlineExceeded) {
 			return fmt.Errorf("timeout waiting for %s %s %s (%s): %w",
 				a.APIVersion, a.Kind, a.Metadata.Name, predicate, err)
 		}
@@ -241,6 +242,9 @@ func (a *WaitAction) prepareWait() (time.Duration, schema.GroupVersionKind, erro
 	duration, err := time.ParseDuration(timeout)
 	if err != nil {
 		return 0, schema.GroupVersionKind{}, fmt.Errorf("parse wait timeout: %w", err)
+	}
+	if duration <= 0 {
+		return 0, schema.GroupVersionKind{}, fmt.Errorf("wait timeout must be positive")
 	}
 	gv, err := schema.ParseGroupVersion(a.APIVersion)
 	if err != nil {

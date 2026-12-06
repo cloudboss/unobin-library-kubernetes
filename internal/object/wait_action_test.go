@@ -11,6 +11,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+
+	config "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 )
 
 func TestWaitExists(t *testing.T) {
@@ -502,4 +504,16 @@ func TestWaitFieldErrorOmitsValues(t *testing.T) {
 	require.NotContains(t, err.Error(), "private-observed")
 	require.NotContains(t, err.Error(), "private-desired")
 	requireLookupCalls(t, calls(), "GET /api/v1/namespaces/configured/configmaps/example")
+}
+
+func TestWaitRejectsNonPositiveTimeout(t *testing.T) {
+	for _, raw := range []string{"0s", "-5s"} {
+		a := &WaitAction{
+			APIVersion: "v1", Kind: "ConfigMap",
+			Metadata: ObjectLookupMetadata{Name: "example"},
+			Exists:   new(true), Timeout: new(raw),
+		}
+		_, err := a.Run(t.Context(), &config.Configuration{Server: new("http://127.0.0.1:1")})
+		require.ErrorContains(t, err, "positive", raw)
+	}
 }
