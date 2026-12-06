@@ -109,7 +109,7 @@ func verifySecretDataApplied(
 	if err != nil {
 		return err
 	}
-	if err := checkSecretDataOwners(observed, "shared", "Terraform", "foreign"); err != nil {
+	if err := checkSecretDataOwners(observed, "shared", "unobin", "foreign"); err != nil {
 		return err
 	}
 	if err := checkSecretDataOwners(observed, "take", "foreign"); err != nil {
@@ -178,7 +178,7 @@ func verifySecretDataUpdated(dir string, live *corev1.Secret) error {
 	if err := checkSecretDataOwners(live, "shared", "foreign"); err != nil {
 		return err
 	}
-	if err := checkSecretDataOwners(live, "take", "Terraform"); err != nil {
+	if err := checkSecretDataOwners(live, "take", "unobin"); err != nil {
 		return err
 	}
 	return checkSecretDataSnapshot(dir, "plan-update.ubp", live, data, false)

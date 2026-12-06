@@ -54,13 +54,13 @@ func TestConfigMapDataCreateRequests(t *testing.T) {
 		forced                                *bool
 		data                                  map[string]string
 	}{
-		{"omitted", "default", configMapDataPath, "Terraform", "false",
+		{"omitted", "default", configMapDataPath, "unobin", "false",
 			nil, nil, nil, map[string]string{"empty": ""}},
-		{"default", "default", configMapDataPath, "Terraform", "false",
+		{"default", "default", configMapDataPath, "unobin", "false",
 			new("default"), nil, new(false), map[string]string{}},
 		{"custom", "custom", "/api/v1/namespaces/custom/configmaps/actual", "fields", "true",
 			new("custom"), new("fields"), new(true), map[string]string{"other": "new"}},
-		{"empty", "", "/api/v1/configmaps/actual", "Terraform", "false",
+		{"empty", "", "/api/v1/configmaps/actual", "unobin", "false",
 			new(""), nil, nil, map[string]string{}},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
@@ -111,11 +111,11 @@ func TestConfigMapDataRefreshSelection(t *testing.T) {
 	}
 	live.BinaryData = map[string][]byte{"bytes": {0, 1}}
 	live.ManagedFields = []metav1.ManagedFieldsEntry{
-		configMapManagedEntry("Terraform", metav1.ManagedFieldsOperationApply, "",
+		configMapManagedEntry("unobin", metav1.ManagedFieldsOperationApply, "",
 			`{"f:data":{"f:old-manager-entry":{}}}`),
-		configMapManagedEntry("Terraform", metav1.ManagedFieldsOperationUpdate, "subresource",
+		configMapManagedEntry("unobin", metav1.ManagedFieldsOperationUpdate, "subresource",
 			`{"f:data":{"f:managed":{}}}`),
-		configMapManagedEntry("Terraform", metav1.ManagedFieldsOperationApply, "",
+		configMapManagedEntry("unobin", metav1.ManagedFieldsOperationApply, "",
 			`{"f:data":null,"f:metadata":{}}`),
 		configMapManagedEntry("foreign", metav1.ManagedFieldsOperationApply, "",
 			`{"f:data":{"f:tracked":{},"f:foreign":{}}}`),
@@ -154,19 +154,19 @@ func TestConfigMapDataManagedFieldsPayloads(t *testing.T) {
 		wantErr string
 	}{
 		{
-			name: "missing matching", fields: []metav1.ManagedFieldsEntry{{Manager: "Terraform"}},
+			name: "missing matching", fields: []metav1.ManagedFieldsEntry{{Manager: "unobin"}},
 			wantErr: "missing FieldsV1",
 		},
 		{
 			name: "invalid matching", fields: []metav1.ManagedFieldsEntry{
-				configMapManagedEntry("Terraform", metav1.ManagedFieldsOperationApply, "", `"text"`),
+				configMapManagedEntry("unobin", metav1.ManagedFieldsOperationApply, "", `"text"`),
 			}, wantErr: "decode ConfigMap managed fields",
 		},
 		{
 			name: "ignore other invalid and do not expand marker", fields: []metav1.ManagedFieldsEntry{
 				{Manager: "other"},
 				configMapManagedEntry("other", metav1.ManagedFieldsOperationApply, "", `"text"`),
-				configMapManagedEntry("Terraform", metav1.ManagedFieldsOperationApply, "",
+				configMapManagedEntry("unobin", metav1.ManagedFieldsOperationApply, "",
 					`{"f:data":{".":{}}}`),
 			}, live: map[string]string{"tracked": "", "other": "excluded"},
 			want: map[string]string{"tracked": ""},

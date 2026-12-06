@@ -18,7 +18,7 @@ import (
 	config "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 )
 
-const defaultLabelsManager = "Terraform"
+const defaultLabelsManager = "unobin"
 
 type LabelsResource struct {
 	APIVersion     string
@@ -56,7 +56,7 @@ func (r LabelsResource) Constraints() []constraint.Constraint {
 
 func (r LabelsResource) Defaults() []defaults.Default {
 	return []defaults.Default{
-		defaults.NullableValue(r.FieldManager, "Terraform"),
+		defaults.NullableValue(r.FieldManager, "unobin"),
 		defaults.NullableValue(r.ForceConflicts, false),
 	}
 }

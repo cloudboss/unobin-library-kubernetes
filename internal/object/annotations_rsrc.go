@@ -18,7 +18,7 @@ import (
 	config "github.com/cloudboss/unobin-library-kubernetes/config/kubernetes"
 )
 
-const defaultAnnotationsManager = "Terraform"
+const defaultAnnotationsManager = "unobin"
 
 type AnnotationsResource struct {
 	APIVersion          string
@@ -61,7 +61,7 @@ func (r AnnotationsResource) Constraints() []constraint.Constraint {
 
 func (r AnnotationsResource) Defaults() []defaults.Default {
 	return []defaults.Default{
-		defaults.NullableValue(r.FieldManager, "Terraform"),
+		defaults.NullableValue(r.FieldManager, "unobin"),
 		defaults.NullableValue(r.ForceConflicts, false),
 	}
 }

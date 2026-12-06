@@ -193,7 +193,7 @@ func verifyConfigMapDataOwnership(
 	if !maps.Equal(live.Annotations, annotations) {
 		return fmt.Errorf("ConfigMap data apply changed annotations")
 	}
-	if err := checkConfigMapDataOwners(live, "shared", "Terraform", "foreign"); err != nil {
+	if err := checkConfigMapDataOwners(live, "shared", "unobin", "foreign"); err != nil {
 		return err
 	}
 	prior := configMapDataPrior{Inputs: value, Outputs: created}
@@ -221,7 +221,7 @@ func verifyConfigMapDataOwnership(
 	if err != nil {
 		return err
 	}
-	if err := checkConfigMapDataOwners(live, "foreign", "Terraform"); err != nil {
+	if err := checkConfigMapDataOwners(live, "foreign", "unobin"); err != nil {
 		return err
 	}
 	prior = configMapDataPrior{Inputs: value, Outputs: updated}

@@ -183,8 +183,8 @@ func csrApproval(t *testing.T, observed *certv1.CertificateSigningRequest) csrCa
 	want.Status.Certificate = nil
 	want.Status.Conditions = append(want.Status.Conditions, certv1.CertificateSigningRequestCondition{
 		Type: certv1.CertificateApproved, Status: corev1.ConditionTrue,
-		Reason:  "TerraformAutoApprove",
-		Message: "This CertificateSigningRequest was auto-approved by Terraform",
+		Reason:  "UnobinAutoApprove",
+		Message: "This CertificateSigningRequest was auto-approved by Unobin",
 	})
 	return csrCall{http.MethodPut, csrItem + "/approval", csrJSON(t, want)}
 }

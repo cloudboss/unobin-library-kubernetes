@@ -165,8 +165,8 @@ func approveCertificateSigningRequest(
 		observed.Status.Conditions = append(observed.Status.Conditions,
 			certificatesv1.CertificateSigningRequestCondition{
 				Type: certificatesv1.CertificateApproved, Status: corev1.ConditionTrue,
-				Reason:  "TerraformAutoApprove",
-				Message: "This CertificateSigningRequest was auto-approved by Terraform",
+				Reason:  "UnobinAutoApprove",
+				Message: "This CertificateSigningRequest was auto-approved by Unobin",
 			})
 		_, err = api.UpdateApproval(ctx, target.Name, observed, metav1.UpdateOptions{})
 		return err

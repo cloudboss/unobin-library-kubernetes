@@ -23,7 +23,7 @@ import (
 
 const (
 	secretDataNamespace = "default"
-	secretDataManager   = "Terraform"
+	secretDataManager   = "unobin"
 )
 
 type SecretDataResource struct {
@@ -67,7 +67,7 @@ type secretDataPrior = runtime.Prior[
 func (r SecretDataResource) Defaults() []defaults.Default {
 	return []defaults.Default{
 		defaults.NullableValue(r.Object.Metadata.Namespace, "default"),
-		defaults.NullableValue(r.FieldManager, "Terraform"),
+		defaults.NullableValue(r.FieldManager, "unobin"),
 		defaults.NullableValue(r.Force, false),
 	}
 }

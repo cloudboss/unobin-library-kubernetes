@@ -19,7 +19,7 @@ import (
 	"github.com/cloudboss/unobin-library-kubernetes/internal/object"
 )
 
-const nodeTaintManager = "Terraform"
+const nodeTaintManager = "unobin"
 
 type NodeTaintResource struct {
 	Object       NodeTaintObject
@@ -69,7 +69,7 @@ type nodeTaintPrior = runtime.Prior[
 
 func (r NodeTaintResource) Defaults() []defaults.Default {
 	return []defaults.Default{
-		defaults.NullableValue(r.FieldManager, "Terraform"),
+		defaults.NullableValue(r.FieldManager, "unobin"),
 		defaults.NullableValue(r.Force, false),
 	}
 }

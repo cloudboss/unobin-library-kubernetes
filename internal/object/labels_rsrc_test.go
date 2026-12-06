@@ -212,7 +212,7 @@ func TestLabelsSelectionAndApply(t *testing.T) {
 			require.Equal(t, &target, out)
 			get := labelRequest{Method: http.MethodGet, Path: tc.path}
 			require.Equal(t, []labelRequest{
-				get, labelsPatch(target, tc.path, "Terraform", "false",
+				get, labelsPatch(target, tc.path, "unobin", "false",
 					map[string]any{"app": "web", "empty": ""}), get,
 			}, take())
 		})
@@ -364,7 +364,7 @@ func TestLabelsProjectSavedKeysAndLastManagerEntry(t *testing.T) {
 	})
 	live.SetManagedFields([]metav1.ManagedFieldsEntry{
 		{
-			Manager: "Terraform", Operation: metav1.ManagedFieldsOperationApply,
+			Manager: "unobin", Operation: metav1.ManagedFieldsOperationApply,
 			FieldsV1: &metav1.FieldsV1{Raw: []byte(`{"f:metadata":{"f:labels":{"f:early":{}}}}`)},
 		},
 		{
@@ -374,15 +374,15 @@ func TestLabelsProjectSavedKeysAndLastManagerEntry(t *testing.T) {
 			)},
 		},
 		{
-			Manager: "Terraform", Operation: metav1.ManagedFieldsOperationUpdate,
+			Manager: "unobin", Operation: metav1.ManagedFieldsOperationUpdate,
 			Subresource: "status",
 			FieldsV1: &metav1.FieldsV1{Raw: []byte(
 				`{"f:metadata":{"f:labels":{"f:late":{},"f:absent":{}}}}`,
 			)},
 		},
-		{Manager: "Terraform"},
+		{Manager: "unobin"},
 		{
-			Manager:  "Terraform",
+			Manager:  "unobin",
 			FieldsV1: &metav1.FieldsV1{Raw: []byte(`{"f:status":{}}`)},
 		},
 	})
@@ -404,7 +404,7 @@ func TestLabelsProjectSavedKeysAndLastManagerEntry(t *testing.T) {
 
 	want.Labels = map[string]string{"desired": "live-value", "late": "observed"}
 	writeCalls := []labelRequest{
-		get, labelsPatch(target, labelsConfigMapPath, "Terraform", "false", map[string]any{
+		get, labelsPatch(target, labelsConfigMapPath, "unobin", "false", map[string]any{
 			"desired": "configured", "absent-desired": "configured",
 		}), get,
 	}
@@ -425,15 +425,15 @@ func TestLabelsRejectMalformedMatchingOwnership(t *testing.T) {
 		wantValue     string
 	}{
 		{
-			name: "matching array", manager: "Terraform", fields: []any{},
+			name: "matching array", manager: "unobin", fields: []any{},
 			wantValue: "array",
 		},
 		{
-			name: "matching scalar", manager: "Terraform", fields: "invalid",
+			name: "matching scalar", manager: "unobin", fields: "invalid",
 			wantValue: "string",
 		},
 		{name: "unrelated array", manager: "external", fields: []any{}},
-		{name: "matching null", manager: "Terraform"},
+		{name: "matching null", manager: "unobin"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			r := labelsInput()
@@ -451,7 +451,7 @@ func TestLabelsRejectMalformedMatchingOwnership(t *testing.T) {
 				take())
 			if tc.wantValue != "" {
 				require.Nil(t, out)
-				require.ErrorContains(t, err, `decode Kubernetes label ownership for manager "Terraform"`)
+				require.ErrorContains(t, err, `decode Kubernetes label ownership for manager "unobin"`)
 				var mismatch *json.UnmarshalTypeError
 				require.ErrorAs(t, err, &mismatch)
 				require.Equal(t, tc.wantValue, mismatch.Value)
@@ -464,13 +464,13 @@ func TestLabelsRejectMalformedMatchingOwnership(t *testing.T) {
 
 	entries := []metav1.ManagedFieldsEntry{
 		{Manager: "external", FieldsV1: &metav1.FieldsV1{Raw: []byte(`{`)}},
-		{Manager: "Terraform", FieldsV1: &metav1.FieldsV1{Raw: []byte(`{`)}},
+		{Manager: "unobin", FieldsV1: &metav1.FieldsV1{Raw: []byte(`{`)}},
 	}
-	fields, err := managedLabelFields(entries[:1], "Terraform")
+	fields, err := managedLabelFields(entries[:1], "unobin")
 	require.NoError(t, err)
 	require.Nil(t, fields)
-	fields, err = managedLabelFields(entries, "Terraform")
-	require.ErrorContains(t, err, `decode Kubernetes label ownership for manager "Terraform"`)
+	fields, err = managedLabelFields(entries, "unobin")
+	require.ErrorContains(t, err, `decode Kubernetes label ownership for manager "unobin"`)
 	require.Nil(t, fields)
 }
 
@@ -481,7 +481,7 @@ func TestLabelsApplyConflicts(t *testing.T) {
 		wantHint             bool
 	}{
 		{
-			name: "ownership", manager: "Terraform", force: "false",
+			name: "ownership", manager: "unobin", force: "false",
 			response: labelsError(http.StatusConflict, metav1.StatusReasonConflict,
 				metav1.StatusCause{Type: metav1.CauseTypeFieldManagerConflict}),
 			wantHint: true,
@@ -523,28 +523,28 @@ func TestLabelsCleanupUsesPriorTargetAndOptions(t *testing.T) {
 		wantPatch                 bool
 		want                      string
 	}{
-		{name: "historical defaults", manager: "Terraform", force: "false", wantPatch: true},
+		{name: "historical defaults", manager: "unobin", force: "false", wantPatch: true},
 		{name: "saved options", manager: "old manager", force: "true", wantPatch: true},
 		{
-			name: "missing target", manager: "Terraform", force: "false",
+			name: "missing target", manager: "unobin", force: "false",
 			get: labelsError(http.StatusNotFound, metav1.StatusReasonNotFound),
 		},
 		{
-			name: "missing during cleanup", manager: "Terraform", force: "false", wantPatch: true,
+			name: "missing during cleanup", manager: "unobin", force: "false", wantPatch: true,
 			patch: labelsError(http.StatusNotFound, metav1.StatusReasonNotFound),
 		},
 		{
-			name: "get denied", manager: "Terraform", force: "false",
+			name: "get denied", manager: "unobin", force: "false",
 			get:  labelsError(http.StatusForbidden, metav1.StatusReasonForbidden),
 			want: "get Kubernetes",
 		},
 		{
-			name: "patch denied", manager: "Terraform", force: "false", wantPatch: true,
+			name: "patch denied", manager: "unobin", force: "false", wantPatch: true,
 			patch: labelsError(http.StatusForbidden, metav1.StatusReasonForbidden),
 			want:  "clean up Kubernetes labels",
 		},
 		{
-			name: "new uid", manager: "Terraform", force: "false", uid: "different",
+			name: "new uid", manager: "unobin", force: "false", uid: "different",
 			want: "UID changed",
 		},
 	} {

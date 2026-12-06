@@ -218,7 +218,7 @@ func TestEnvSelectionAndApply(t *testing.T) {
 				{Name: "SECOND", Value: new("$$(BASE)")}, {Name: "OMITTED"},
 				{Name: "FIRST", Value: new("$(BASE)")}, {Name: "EMPTY"},
 			}), out)
-			want := workload.patch(tc.class, name, "Terraform", "false", []any{
+			want := workload.patch(tc.class, name, "unobin", "false", []any{
 				envValue("FIRST", "$(BASE)"), envValue("SECOND", "$$(BASE)"),
 				envValue("EMPTY", ""), envValue("OMITTED", ""),
 			})
@@ -389,7 +389,7 @@ func TestEnvGuardsAndCleanup(t *testing.T) {
 			}
 			expected := []labelRequest{w.get()}
 			if tc.patch.code != 0 {
-				expected = append(expected, w.patch("containers", "main", "Terraform", "false",
+				expected = append(expected, w.patch("containers", "main", "unobin", "false",
 					[]any{envValue("EXPECTED", "desired")}))
 			}
 			if tc.post.code != 0 {

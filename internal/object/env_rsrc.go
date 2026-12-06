@@ -25,7 +25,7 @@ const (
 	envKinds = "(?i)^(CronJob|Deployment|Pod|DaemonSet|ReplicationController|" +
 		"StatefulSet|ReplicaSet)$"
 	envNonBlank       = `[^\p{Z}\x09-\x0d\x{0085}]`
-	defaultEnvManager = "Terraform"
+	defaultEnvManager = "unobin"
 )
 
 type EnvResource struct {
@@ -101,7 +101,7 @@ func (r EnvResource) Constraints() []constraint.Constraint {
 
 func (r EnvResource) Defaults() []defaults.Default {
 	return []defaults.Default{
-		defaults.NullableValue(r.FieldManager, "Terraform"),
+		defaults.NullableValue(r.FieldManager, "unobin"),
 		defaults.NullableValue(r.ForceConflicts, false),
 	}
 }

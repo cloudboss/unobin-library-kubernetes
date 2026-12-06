@@ -205,7 +205,7 @@ func checkLabelsOwners(live *unstructured.Unstructured) error {
 		}
 	}
 	if !maps.Equal(owners, map[string]string{
-		"claimed": "Terraform", "external": "external", "data": "external",
+		"claimed": "unobin", "external": "external", "data": "external",
 	}) {
 		return fmt.Errorf("unexpected managed label and data fields: %v", owners)
 	}

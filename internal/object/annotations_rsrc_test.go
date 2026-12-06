@@ -152,7 +152,7 @@ func TestAnnotationsSelectionAndApply(t *testing.T) {
 			require.Equal(t, &want, out)
 			get := labelRequest{Method: http.MethodGet, Path: tc.path}
 			require.Equal(t, []labelRequest{
-				get, annotationPatch(want, tc.path, "Terraform", "false", tc.patchTop, tc.patchSpec),
+				get, annotationPatch(want, tc.path, "unobin", "false", tc.patchTop, tc.patchSpec),
 				get,
 			}, take())
 		})
@@ -224,7 +224,7 @@ func TestAnnotationsExistingObjectAndUID(t *testing.T) {
 			calls := []labelRequest{get}
 			if tc.afterError.code != 0 || tc.observedUID != "" {
 				body := map[string]any{"note": "line 1\nline 2", "empty": ""}
-				calls = append(calls, annotationPatch(want, get.Path, "Terraform", "false", body, nil),
+				calls = append(calls, annotationPatch(want, get.Path, "unobin", "false", body, nil),
 					get)
 			}
 			require.Equal(t, calls, take())
@@ -300,7 +300,7 @@ func TestAnnotationsReadAndDeleteErrors(t *testing.T) {
 			}
 			calls := []labelRequest{get}
 			if tc.patch.code != 0 {
-				calls = append(calls, annotationPatch(out, get.Path, "Terraform", "false", nil, nil))
+				calls = append(calls, annotationPatch(out, get.Path, "unobin", "false", nil, nil))
 			}
 			require.Equal(t, calls, take())
 		})
@@ -373,18 +373,18 @@ func TestAnnotationsProjection(t *testing.T) {
 		"active-template": "template active", "unmanaged": "other",
 	})
 	entries := []metav1.ManagedFieldsEntry{
-		annotationOwnership("Terraform", `{
+		annotationOwnership("unobin", `{
 			"f:metadata":{"f:annotations":{"f:old":{}}},
 			"f:spec":{"f:jobTemplate":{"f:spec":{
 				"f:template":{"f:metadata":{"f:annotations":{"f:old":{}}}}
 			}}}
 		}`),
-		annotationOwnership("Terraform", `{"f:metadata":{"f:annotations":{"f:top":{}}}}`),
-		annotationOwnership("Terraform", `{
+		annotationOwnership("unobin", `{"f:metadata":{"f:annotations":{"f:top":{}}}}`),
+		annotationOwnership("unobin", `{
 			"f:spec":{"f:template":{"f:metadata":{"f:annotations":{"f:template":{}}}}}
 		}`),
-		annotationOwnership("Terraform", `{"f:spec":{"f:jobTemplate":{},"f:template":{}}}`),
-		{Manager: "Terraform"},
+		annotationOwnership("unobin", `{"f:spec":{"f:jobTemplate":{},"f:template":{}}}`),
+		{Manager: "unobin"},
 		annotationOwnership("active", `{
 			"f:metadata":{"f:annotations":{"f:active-top":{}}},
 			"f:spec":{"f:jobTemplate":{"f:spec":{
@@ -581,16 +581,16 @@ func TestAnnotationsRejectMalformedOwnership(t *testing.T) {
 		manager string
 		invalid bool
 	}{
-		{name: "invalid object", fields: []any{}, manager: "Terraform", invalid: true},
+		{name: "invalid object", fields: []any{}, manager: "unobin", invalid: true},
 		{name: "external object", fields: "invalid", manager: "external"},
-		{name: "missing object", manager: "Terraform"},
+		{name: "missing object", manager: "unobin"},
 		{
 			name: "missing structural branches",
 			fields: map[string]any{
 				"f:metadata": map[string]any{"f:annotations": false},
 				"f:spec":     map[string]any{"f:template": false},
 			},
-			manager: "Terraform",
+			manager: "unobin",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -608,7 +608,7 @@ func TestAnnotationsRejectMalformedOwnership(t *testing.T) {
 			got, err := r.Read(t.Context(), c, annotationsPrior{Inputs: r, Outputs: &out})
 			if tc.invalid {
 				require.Nil(t, got)
-				require.ErrorContains(t, err, `decode Kubernetes annotation ownership for manager "Terraform"`)
+				require.ErrorContains(t, err, `decode Kubernetes annotation ownership for manager "unobin"`)
 				var invalid *json.UnmarshalTypeError
 				require.ErrorAs(t, err, &invalid)
 				require.Equal(t, "array", invalid.Value)
@@ -622,13 +622,13 @@ func TestAnnotationsRejectMalformedOwnership(t *testing.T) {
 	}
 	entries := []metav1.ManagedFieldsEntry{
 		annotationOwnership("other", `{`),
-		annotationOwnership("Terraform", `{`),
+		annotationOwnership("unobin", `{`),
 	}
-	top, template, err := managedAnnotationFields(entries[:1], "Terraform", "ConfigMap")
+	top, template, err := managedAnnotationFields(entries[:1], "unobin", "ConfigMap")
 	require.NoError(t, err)
 	require.Nil(t, top)
 	require.Nil(t, template)
-	top, template, err = managedAnnotationFields(entries, "Terraform", "ConfigMap")
+	top, template, err = managedAnnotationFields(entries, "unobin", "ConfigMap")
 	var invalid *json.SyntaxError
 	require.ErrorAs(t, err, &invalid)
 	require.Nil(t, top)
@@ -699,7 +699,7 @@ func TestAnnotationsApplyPreservesConflictDetails(t *testing.T) {
 		hint                 bool
 	}{
 		{
-			name: "field ownership", force: "false", manager: "Terraform", hint: true,
+			name: "field ownership", force: "false", manager: "unobin", hint: true,
 			cause: metav1.StatusCause{
 				Type: metav1.CauseTypeFieldManagerConflict, Field: ".metadata.annotations.note",
 			},

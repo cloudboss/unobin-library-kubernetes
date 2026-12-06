@@ -69,8 +69,8 @@ func TestNodeTaintCreateRequests(t *testing.T) {
 		inputManager         *string
 		inputForce           *bool
 	}{
-		{"omitted", "Terraform", "false", nil, nil},
-		{"explicit-defaults", "Terraform", "false", new("Terraform"), new(false)},
+		{"omitted", "unobin", "false", nil, nil},
+		{"explicit-defaults", "unobin", "false", new("unobin"), new(false)},
 		{"custom", "  custom  ", "true", new("  custom  "), new(true)},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -275,7 +275,7 @@ func TestNodeTaintPatchErrorsPreserveStatus(t *testing.T) {
 					respond(t, w, nodeTaintLive("node", "uid-node", nil))
 					return
 				}
-				requireNodeTaintPatch(t, req, "node", "Terraform", "true", nil)
+				requireNodeTaintPatch(t, req, "node", "unobin", "true", nil)
 				w.WriteHeader(tc.code)
 				respond(t, w, metav1.Status{
 					TypeMeta: metav1.TypeMeta{Kind: "Status", APIVersion: "v1"},
