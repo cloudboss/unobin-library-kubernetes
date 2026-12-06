@@ -43,14 +43,19 @@ type ChartOptions struct {
 	AllowLibrary       bool
 }
 
-// Helm can write chart dependencies outside its repository cache as part of acquisition.
-var chartAcquisition sync.Mutex
+var chartPathLocks sync.Map
+
+func lockPath(target string) func() {
+	key := filepath.Clean(target)
+	lock, _ := chartPathLocks.LoadOrStore(key, &sync.Mutex{})
+	mu := lock.(*sync.Mutex)
+	mu.Lock()
+	return mu.Unlock
+}
 
 func PrepareChart(
 	client *Client, configuration *action.Configuration, options ChartOptions,
 ) (*chart.Chart, string, error) {
-	chartAcquisition.Lock()
-	defer chartAcquisition.Unlock()
 	name, pathOptions := chartRequest(options)
 	if unsupportedSource(name) || unsupportedSource(pathOptions.RepoURL) {
 		return nil, "", fmt.Errorf(
@@ -64,11 +69,11 @@ func PrepareChart(
 		}
 		configuration.RegistryClient = registryClient
 	}
-	path, err := locateChart(client, configuration, name, pathOptions)
+	chartPath, err := locateChart(client, configuration, name, pathOptions)
 	if err != nil {
 		return nil, "", protectedError("acquire Helm chart", err)
 	}
-	loaded, err := loader.Load(path)
+	loaded, err := loader.Load(chartPath)
 	if err != nil {
 		return nil, "", protectedError("load Helm chart", err)
 	}
@@ -85,31 +90,43 @@ func PrepareChart(
 				return nil, "", fmt.Errorf("unsupported Helm dependency source scheme")
 			}
 		}
-		cache, err := prepareRepositoryCache(client, "", true)
+		unlockChart := lockPath(chartPath)
+		defer unlockChart()
+		loaded, err = loader.Load(chartPath)
 		if err != nil {
-			return nil, "", protectedError("read Helm repository indexes", err)
+			return nil, "", protectedError("load Helm chart", err)
 		}
-		defer func() { _ = os.RemoveAll(cache.path) }()
-		manager := downloader.Manager{
-			Out: io.Discard, ChartPath: path, Keyring: pathOptions.Keyring,
-			Getters: chartGetters(), RegistryClient: configuration.RegistryClient,
-			RepositoryConfig: client.Settings.RepositoryConfig,
-			RepositoryCache:  cache.path,
-		}
-		updateErr := manager.Update()
-		cacheErr := cache.persist(client.Settings.RepositoryCache)
-		if err := errors.Join(updateErr, cacheErr); err != nil {
-			return nil, "", protectedError("update Helm chart dependencies", err)
-		}
-		loaded, err = loader.Load(path)
-		if err != nil {
-			return nil, "", protectedError("reload Helm chart", err)
+		if err := action.CheckDependencies(loaded, loaded.Metadata.Dependencies); err != nil {
+			unlockCache := lockPath(client.Settings.RepositoryCache)
+			cache, err := prepareRepositoryCache(client, "", true)
+			unlockCache()
+			if err != nil {
+				return nil, "", protectedError("read Helm repository indexes", err)
+			}
+			defer func() { _ = os.RemoveAll(cache.path) }()
+			manager := downloader.Manager{
+				Out: io.Discard, ChartPath: chartPath, Keyring: pathOptions.Keyring,
+				Getters: chartGetters(), RegistryClient: configuration.RegistryClient,
+				RepositoryConfig: client.Settings.RepositoryConfig,
+				RepositoryCache:  cache.path,
+			}
+			updateErr := manager.Update()
+			unlockCache = lockPath(client.Settings.RepositoryCache)
+			cacheErr := cache.persist(client.Settings.RepositoryCache)
+			unlockCache()
+			if err := errors.Join(updateErr, cacheErr); err != nil {
+				return nil, "", protectedError("update Helm chart dependencies", err)
+			}
+			loaded, err = loader.Load(chartPath)
+			if err != nil {
+				return nil, "", protectedError("reload Helm chart", err)
+			}
 		}
 	}
 	if !options.AllowLibrary && loaded.Metadata.Type != "" && loaded.Metadata.Type != "application" {
 		return nil, "", fmt.Errorf("helm chart must be an application chart")
 	}
-	return loaded, path, nil
+	return loaded, chartPath, nil
 }
 
 func chartRequest(options ChartOptions) (string, action.ChartPathOptions) {
@@ -186,6 +203,8 @@ func locateChart(
 		}
 		name = resolved
 	}
+	unlockCache := lockPath(client.Settings.RepositoryCache)
+	defer unlockCache()
 	download := downloader.ChartDownloader{
 		Out: io.Discard, Keyring: options.Keyring, Getters: providers,
 		Options: []getter.Option{
