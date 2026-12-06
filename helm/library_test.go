@@ -53,6 +53,10 @@ func TestTemplateCompiledInputs(t *testing.T) {
 	paths, err := filepath.Glob("testdata/ub/template-*.ub")
 	require.NoError(t, err)
 	for _, path := range paths {
+		if strings.Contains(path, "evaluated") || strings.Contains(path, "deferred") ||
+			strings.Contains(path, "sensitivity") {
+			continue
+		}
 		t.Run(filepath.Base(path), func(t *testing.T) {
 			checker := check.NewSyntax(templateBody(t, path),
 				map[string]*runtime.Library{"helm": lib}, nil, "")

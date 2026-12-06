@@ -70,7 +70,7 @@ func templateExecutor(
 			"seed": runtime.MakeAction[templateSeed, any, any](),
 		}},
 	}
-	body := templateBody(t, "../internal/helm/testdata/ub/"+fixture+".ub")
+	body := templateBody(t, "testdata/ub/"+fixture+".ub")
 	store, err := local.NewStore(t.TempDir(), "template", "test", encrypters.Noop{})
 	require.NoError(t, err)
 	chart, err := filepath.Abs("../internal/helm/testdata/charts/template")
