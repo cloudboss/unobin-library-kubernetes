@@ -11,9 +11,11 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 	"sync"
+	"time"
 
 	"helm.sh/helm/v3/pkg/action"
 	"helm.sh/helm/v3/pkg/chart"
@@ -38,10 +40,14 @@ type ChartOptions struct {
 	Keyring            *string
 	Devel              *bool
 	PassCredentials    *bool
-	Verify             *bool
-	DependencyUpdate   *bool
-	AllowLibrary       bool
+	Verify                *bool
+	DependencyUpdate      *bool
+	PlainHTTP             *bool
+	InsecureSkipTLSVerify *bool
+	AllowLibrary          bool
 }
+
+const chartHTTPTimeout = 2 * time.Minute
 
 var chartPathLocks sync.Map
 
@@ -63,10 +69,11 @@ func PrepareChart(
 		)
 	}
 	if registry.IsOCI(name) {
-		registryClient, err := chartRegistry(client, options)
+		registryClient, closeRegistry, err := chartRegistry(client, options)
 		if err != nil {
 			return nil, "", protectedError("prepare Helm chart registry", err)
 		}
+		defer closeRegistry()
 		configuration.RegistryClient = registryClient
 	}
 	chartPath, err := locateChart(client, configuration, name, pathOptions)
@@ -140,6 +147,8 @@ func chartRequest(options ChartOptions) (string, action.ChartPathOptions) {
 		KeyFile: deref(options.RepositoryKeyFile), Username: deref(options.RepositoryUsername),
 		Password: deref(options.RepositoryPassword), PassCredentialsAll: deref(options.PassCredentials),
 		Verify: deref(options.Verify), Keyring: deref(options.Keyring),
+		PlainHTTP:             deref(options.PlainHTTP),
+		InsecureSkipTLSverify: deref(options.InsecureSkipTLSVerify),
 	}
 	name := options.Chart
 	if !registry.IsOCI(name) {
@@ -208,8 +217,11 @@ func locateChart(
 	download := downloader.ChartDownloader{
 		Out: io.Discard, Keyring: options.Keyring, Getters: providers,
 		Options: []getter.Option{
+			getter.WithTimeout(chartHTTPTimeout),
 			getter.WithPassCredentialsAll(options.PassCredentialsAll),
 			getter.WithTLSClientConfig(options.CertFile, options.KeyFile, options.CaFile),
+			getter.WithInsecureSkipVerifyTLS(options.InsecureSkipTLSverify),
+			getter.WithPlainHTTP(options.PlainHTTP),
 			getter.WithBasicAuth(user, password),
 		},
 		RepositoryConfig: client.Settings.RepositoryConfig,
@@ -234,43 +246,58 @@ func locateChart(
 	if err := os.MkdirAll(client.Settings.RepositoryCache, 0755); err != nil {
 		return "", err
 	}
-	path, _, err := download.DownloadTo(name, options.Version, client.Settings.RepositoryCache)
+	downloaded, _, err := download.DownloadTo(name, options.Version, client.Settings.RepositoryCache)
 	if err != nil {
 		return "", err
 	}
-	return filepath.Abs(path)
+	return filepath.Abs(downloaded)
 }
 
-func chartRegistry(client *Client, options ChartOptions) (*registry.Client, error) {
-	tlsConfig := &tls.Config{MinVersion: tls.VersionTLS12}
+func chartRegistry(client *Client, options ChartOptions) (*registry.Client, func(), error) {
+	tlsConfig := &tls.Config{
+		MinVersion:         tls.VersionTLS12,
+		InsecureSkipVerify: deref(options.InsecureSkipTLSVerify),
+	}
 	cert, key := deref(options.RepositoryCertFile), deref(options.RepositoryKeyFile)
 	if cert != "" || key != "" {
 		pair, err := tls.LoadX509KeyPair(cert, key)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		tlsConfig.Certificates = []tls.Certificate{pair}
 	}
 	if ca := deref(options.RepositoryCAFile); ca != "" {
 		data, err := os.ReadFile(ca)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		tlsConfig.RootCAs = x509.NewCertPool()
 		if !tlsConfig.RootCAs.AppendCertsFromPEM(data) {
-			return nil, fmt.Errorf("invalid Helm repository CA")
+			return nil, nil, fmt.Errorf("invalid Helm repository CA")
 		}
 	}
-	return registry.NewClient(
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	transport.TLSClientConfig = tlsConfig
+	transport.Proxy = http.ProxyFromEnvironment
+	clientOptions := []registry.ClientOption{
 		registry.ClientOptWriter(io.Discard),
 		registry.ClientOptCredentialsFile(client.Settings.RegistryConfig),
 		registry.ClientOptBasicAuth(
 			deref(options.RepositoryUsername), deref(options.RepositoryPassword),
 		),
-		registry.ClientOptHTTPClient(&http.Client{Transport: &http.Transport{
-			TLSClientConfig: tlsConfig, Proxy: http.ProxyFromEnvironment,
-		}}),
-	)
+		registry.ClientOptHTTPClient(&http.Client{
+			Transport: transport, Timeout: chartHTTPTimeout,
+		}),
+	}
+	if deref(options.PlainHTTP) {
+		clientOptions = append(clientOptions, registry.ClientOptPlainHTTP())
+	}
+	reg, err := registry.NewClient(clientOptions...)
+	if err != nil {
+		transport.CloseIdleConnections()
+		return nil, nil, err
+	}
+	return reg, transport.CloseIdleConnections, nil
 }
 
 func repositoryChartURL(
@@ -288,7 +315,8 @@ func repositoryChartURL(
 		Name: "chart", URL: options.RepoURL,
 		Username: options.Username, Password: options.Password,
 		CertFile: options.CertFile, KeyFile: options.KeyFile, CAFile: options.CaFile,
-		PassCredentialsAll: options.PassCredentialsAll,
+		InsecureSkipTLSverify: options.InsecureSkipTLSverify,
+		PassCredentialsAll:    options.PassCredentialsAll,
 	}, chartGetters())
 	if err != nil {
 		return "", err
@@ -328,7 +356,7 @@ func (g *repositoryGetter) Get(href string, options ...getter.Option) (*bytes.Bu
 	if err != nil {
 		return nil, err
 	}
-	if filepath.Base(parsed.Path) == "index.yaml" {
+	if path.Base(parsed.Path) == "index.yaml" {
 		index, err := prepareRepositoryIndex(data.Bytes())
 		if err != nil {
 			return nil, err
@@ -347,7 +375,8 @@ func chartGetters() getter.Providers {
 	for index := range providers {
 		constructor := providers[index].New
 		providers[index].New = func(options ...getter.Option) (getter.Getter, error) {
-			backend, err := constructor(options...)
+			withTimeout := append([]getter.Option{getter.WithTimeout(chartHTTPTimeout)}, options...)
+			backend, err := constructor(withTimeout...)
 			if err != nil {
 				return nil, err
 			}

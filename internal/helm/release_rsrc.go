@@ -29,6 +29,8 @@ type ReleaseResource struct {
 	Verify                   *bool
 	Keyring                  *string
 	DependencyUpdate         *bool
+	PlainHTTP                *bool
+	InsecureSkipTLSVerify    *bool
 	Values                   *[]string `ub:",sensitive"`
 	Set                      *[]SetValue
 	SetList                  *[]ReleaseSetListValue

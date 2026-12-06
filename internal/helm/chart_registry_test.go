@@ -182,3 +182,29 @@ func TestPrepareChartOCI(t *testing.T) {
 		}
 	}
 }
+
+func TestPrepareChartOCIPlainHTTPAndInsecureTLS(t *testing.T) {
+	client := chartClient(t)
+	tlsFixture := newRegistryFixture(t, false)
+	tlsRepo := "oci://" + strings.TrimPrefix(tlsFixture.server.URL, "https://") + "/charts"
+	configuration, err := client.ActionConfiguration()
+	require.NoError(t, err)
+	ch, _, err := PrepareChart(client, configuration, ChartOptions{
+		Chart: "application", Repository: &tlsRepo, Version: new("1.0.0"),
+		InsecureSkipTLSVerify: new(true),
+	})
+	require.NoError(t, err)
+	require.Equal(t, tlsFixture.charts["1.0.0"], ch)
+
+	plainServer := httptest.NewServer(tlsFixture.server.Config.Handler)
+	t.Cleanup(plainServer.Close)
+	plainRepo := "oci://" + strings.TrimPrefix(plainServer.URL, "http://") + "/charts"
+	configuration, err = client.ActionConfiguration()
+	require.NoError(t, err)
+	ch, _, err = PrepareChart(client, configuration, ChartOptions{
+		Chart: "application", Repository: &plainRepo, Version: new("1.0.0"),
+		PlainHTTP: new(true),
+	})
+	require.NoError(t, err)
+	require.Equal(t, tlsFixture.charts["1.0.0"], ch)
+}

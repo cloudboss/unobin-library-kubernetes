@@ -35,6 +35,8 @@ type TemplateDataSource struct {
 	Verify                   *bool
 	Keyring                  *string
 	DependencyUpdate         *bool
+	PlainHTTP                *bool
+	InsecureSkipTLSVerify    *bool
 	Values                   *[]*string `ub:",sensitive"`
 	Set                      *[]SetValue
 	SetList                  *[]SetListValue
@@ -93,6 +95,7 @@ func (d *TemplateDataSource) Read(
 		RepositoryKeyFile: d.RepositoryKeyFile, RepositoryUsername: d.RepositoryUsername,
 		RepositoryPassword: d.RepositoryPassword, PassCredentials: d.PassCredentials,
 		Verify: d.Verify, Keyring: keyring, DependencyUpdate: d.DependencyUpdate,
+		PlainHTTP: d.PlainHTTP, InsecureSkipTLSVerify: d.InsecureSkipTLSVerify,
 	})
 	if err != nil {
 		return nil, err

@@ -103,6 +103,7 @@ func (r *ReleaseResource) prepare(
 		RepositoryKeyFile: r.RepositoryKeyFile, RepositoryUsername: r.RepositoryUsername,
 		RepositoryPassword: r.RepositoryPassword, PassCredentials: r.PassCredentials,
 		Verify: r.Verify, Keyring: r.Keyring, DependencyUpdate: r.DependencyUpdate,
+		PlainHTTP: r.PlainHTTP, InsecureSkipTLSVerify: r.InsecureSkipTLSVerify,
 	})
 	if err != nil {
 		return nil, err

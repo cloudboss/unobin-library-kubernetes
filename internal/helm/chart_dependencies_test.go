@@ -120,10 +120,12 @@ func TestPrepareChartOCIDependencies(t *testing.T) {
 	fixture := newRegistryFixture(t, false)
 	configuration, err := client.ActionConfiguration()
 	require.NoError(t, err)
-	configuration.RegistryClient, err = chartRegistry(client, ChartOptions{
+	regClient, closeRegistry, err := chartRegistry(client, ChartOptions{
 		RepositoryCAFile: &fixture.ca,
 	})
 	require.NoError(t, err)
+	defer closeRegistry()
+	configuration.RegistryClient = regClient
 	repository := "oci://" + strings.TrimPrefix(fixture.server.URL, "https://") + "/charts"
 	path := dependencyChart(t, repository)
 	ch, _, err := PrepareChart(client, configuration, ChartOptions{

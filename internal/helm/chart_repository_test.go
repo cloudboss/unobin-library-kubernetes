@@ -317,3 +317,27 @@ func TestPrepareChartTLSAndVerification(t *testing.T) {
 	require.Error(t, err)
 	require.NotContains(t, err.Error(), "private-signature")
 }
+
+func TestPrepareChartHTTPInsecureSkipTLS(t *testing.T) {
+	client := chartClient(t)
+	want, archivePath, archive := chartArchive(t, "1.0.0")
+	index := repo.NewIndexFile()
+	require.NoError(t, index.MustAdd(want.Metadata, filepath.Base(archivePath), "", ""))
+	indexData, err := yaml.Marshal(index)
+	require.NoError(t, err)
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/index.yaml" {
+			_, _ = w.Write(indexData)
+			return
+		}
+		_, _ = w.Write(archive)
+	}))
+	defer server.Close()
+	configuration, err := client.ActionConfiguration()
+	require.NoError(t, err)
+	got, _, err := PrepareChart(client, configuration, ChartOptions{
+		Chart: "application", Repository: &server.URL, InsecureSkipTLSVerify: new(true),
+	})
+	require.NoError(t, err)
+	require.Equal(t, want, got)
+}
