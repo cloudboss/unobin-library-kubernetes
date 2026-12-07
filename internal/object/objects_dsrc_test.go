@@ -80,16 +80,14 @@ func TestObjectsListOptions(t *testing.T) {
 			url.Values{}},
 		{"selectors", map[string]any{"field-selector": field, "label-selector": label},
 			url.Values{"fieldSelector": {field}, "labelSelector": {label}}},
-		{"subunit", map[string]any{"limit": 0.5}, url.Values{}},
-		{"fractional", map[string]any{"limit": 2.8}, url.Values{"limit": {"2"}}},
-		{"negative fractional", map[string]any{"limit": -2.8}, url.Values{"limit": {"-2"}}},
+		{"positive", map[string]any{"limit": int64(2)}, url.Values{"limit": {"2"}}},
+		{"negative", map[string]any{"limit": int64(-2)}, url.Values{"limit": {"-2"}}},
 		{"exact large integer", map[string]any{"limit": int64(9007199254740993)},
 			url.Values{"limit": {"9007199254740993"}}},
 		{"max integer", map[string]any{"limit": int64(math.MaxInt64)},
 			url.Values{"limit": {"9223372036854775807"}}},
-		{"above int64", map[string]any{"limit": 1e20}, url.Values{"limit": {"9223372036854775807"}}},
-		{"below int64", map[string]any{"limit": -1e20}, url.Values{"limit": {"-9223372036854775808"}}},
-		{"NaN", map[string]any{"limit": math.NaN()}, url.Values{}},
+		{"min integer", map[string]any{"limit": int64(math.MinInt64)},
+			url.Values{"limit": {"-9223372036854775808"}}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			items := []map[string]any{}

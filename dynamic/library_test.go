@@ -61,6 +61,14 @@ func TestLibrarySchema(t *testing.T) {
 	require.NotContains(t, schema.Resources["object"].Outputs, "apiVersion")
 	require.Empty(t, schema.Resources["object"].SensitiveOutputs)
 	require.Equal(t, typecheck.TOptional(manifest), schema.DataSources["object"].Outputs["object"])
+	require.Equal(t, map[string]typecheck.Type{
+		"api-version":    typecheck.TString(),
+		"kind":           typecheck.TString(),
+		"namespace":      typecheck.TOptional(typecheck.TString()),
+		"label-selector": typecheck.TOptional(typecheck.TString()),
+		"field-selector": typecheck.TOptional(typecheck.TString()),
+		"limit":          typecheck.TOptional(typecheck.TInteger()),
+	}, schema.DataSources["objects"].Inputs)
 	require.Equal(t, typecheck.TOptional(typecheck.TList(manifest)),
 		schema.DataSources["objects"].Outputs["objects"])
 	require.Empty(t, schema.DataSources["object"].SensitiveOutputs)
