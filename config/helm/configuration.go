@@ -32,7 +32,7 @@ func Library() *runtime.Library {
 		Name:        "helm-config",
 		Description: "Helm configuration for Unobin.",
 		Compatibility: runtime.LibraryCompatibility{
-			RequiredAPI: "1.2", SuggestedUnobinVersion: "v0.15.0-a.1",
+			RequiredAPI: "1.2", SuggestedUnobinVersion: "v0.15.0-a.11",
 		},
 		Configuration: LibraryConfiguration(),
 	}

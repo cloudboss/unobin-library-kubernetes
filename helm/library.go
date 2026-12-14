@@ -12,7 +12,7 @@ func Library() *runtime.Library {
 		Name:        "helm",
 		Description: "Helm for Unobin.",
 		Compatibility: runtime.LibraryCompatibility{
-			RequiredAPI: "1.2", SuggestedUnobinVersion: "v0.15.0-a.1",
+			RequiredAPI: "1.2", SuggestedUnobinVersion: "v0.15.0-a.11",
 		},
 		Configuration: config.LibraryConfiguration(),
 		Resources: map[string]runtime.ResourceRegistration{

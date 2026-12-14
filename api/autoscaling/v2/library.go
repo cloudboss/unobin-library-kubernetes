@@ -17,7 +17,7 @@ func Library() *runtime.Library {
 		Description: "Kubernetes autoscaling/v2 objects for Unobin.",
 		Compatibility: runtime.LibraryCompatibility{
 			RequiredAPI:            "1.2",
-			SuggestedUnobinVersion: "v0.15.0-a.1",
+			SuggestedUnobinVersion: "v0.15.0-a.11",
 		},
 		Configuration: kubernetes.LibraryConfiguration(),
 		Resources: map[string]runtime.ResourceRegistration{
