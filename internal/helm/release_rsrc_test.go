@@ -178,8 +178,8 @@ func TestReleaseSynchronousOperationsAndFailures(t *testing.T) {
 	}()
 	<-kube.entered
 	select {
-	case <-done:
-		t.Fatal("install returned before Helm completed its wait")
+	case err := <-done:
+		t.Fatalf("install returned before Helm completed its wait: %v", err)
 	default:
 	}
 	close(kube.finish)

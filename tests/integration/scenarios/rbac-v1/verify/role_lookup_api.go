@@ -86,7 +86,8 @@ func checkRoleLookupAPI(ctx context.Context) (result error) {
 	}
 	for _, args := range [][]string{
 		{"pin", "-c", "config.ub"},
-		{"plan", "-c", "config.ub", "-o", "plan.ubp"}, {"apply", "plan.ubp"},
+		{"plan", "-c", "config.ub", "-o", "plan.ubp"},
+		{"apply", "--allow-unencrypted-plan", "plan.ubp"},
 	} {
 		if _, err := run(args...); err != nil {
 			return err
@@ -106,7 +107,8 @@ func checkRoleLookupAPI(ctx context.Context) (result error) {
 		return fmt.Errorf("compiled external Role lookup differs: %+v", output.Outputs)
 	}
 	for _, args := range [][]string{
-		{"plan", "--destroy", "-c", "config.ub", "-o", "destroy.ubp"}, {"apply", "destroy.ubp"},
+		{"plan", "--destroy", "-c", "config.ub", "-o", "destroy.ubp"},
+		{"apply", "--allow-unencrypted-plan", "destroy.ubp"},
 	} {
 		if _, err := run(args...); err != nil {
 			return err

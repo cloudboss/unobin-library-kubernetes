@@ -89,7 +89,8 @@ func verify() error {
 	if err := checkDecisions(plan, runtime.DecisionRerun); err != nil {
 		return err
 	}
-	if err := runFactory(ctx, build, "apply", "observe.ubp"); err != nil {
+	if err := runFactory(ctx, build, "apply", "--allow-unencrypted-plan",
+		"observe.ubp"); err != nil {
 		return err
 	}
 	if !apiOnly {
@@ -107,7 +108,8 @@ func verify() error {
 	if err := checkOutputs(ctx, api, build, plan); err != nil {
 		return err
 	}
-	if err := runFactory(ctx, build, "apply", "unchanged.ubp"); err != nil {
+	if err := runFactory(ctx, build, "apply", "--allow-unencrypted-plan",
+		"unchanged.ubp"); err != nil {
 		return err
 	}
 	if apiOnly && phase == "updated" {
@@ -264,9 +266,10 @@ func planFactory(ctx context.Context, build, configuration, name string) (
 	if err != nil {
 		return nil, err
 	}
-	return runtime.OpenPlan(body, func(*runtime.StateRef) (encrypt.Encrypter, error) {
-		return encrypters.Noop{}, nil
-	})
+	return runtime.OpenPlan(ctx, body,
+		func(context.Context, *runtime.StateRef) (encrypt.Encrypter, error) {
+			return encrypters.Noop{}, nil
+		})
 }
 
 func checkDecisions(plan *runtime.PlanFile, decision runtime.Decision) error {
@@ -296,7 +299,7 @@ func checkOutputs(ctx context.Context, api kubernetes.Interface, build string,
 	if err != nil {
 		return err
 	}
-	snapshot, err := store.Current()
+	snapshot, err := store.Current(ctx)
 	if err != nil {
 		return err
 	}
@@ -443,7 +446,7 @@ func supersede(ctx context.Context, api kubernetes.Interface, build string) erro
 			}
 		}
 	}()
-	err = runFactory(ctx, build, "apply", "superseded.ubp")
+	err = runFactory(ctx, build, "apply", "--allow-unencrypted-plan", "superseded.ubp")
 	stop()
 	if updateErr := <-done; updateErr != nil {
 		return updateErr

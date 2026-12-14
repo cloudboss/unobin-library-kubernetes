@@ -89,7 +89,7 @@ func run() error {
 		planName, revision = "plan-update.ubp", "updated"
 		wantAudiences = []string{"unobin-test-audience"}
 	}
-	current, err := loadOutputs(dir, planName)
+	current, err := loadOutputs(ctx, dir, planName)
 	if err != nil {
 		return err
 	}
@@ -119,14 +119,15 @@ func run() error {
 	return nil
 }
 
-func loadOutputs(dir, planName string) (outputs, error) {
+func loadOutputs(ctx context.Context, dir, planName string) (outputs, error) {
 	body, err := os.ReadFile(filepath.Join(dir, planName))
 	if err != nil {
 		return outputs{}, fmt.Errorf("read factory plan: %w", err)
 	}
-	plan, err := runtime.OpenPlan(body, func(*runtime.StateRef) (encrypt.Encrypter, error) {
-		return encrypters.Noop{}, nil
-	})
+	plan, err := runtime.OpenPlan(ctx, body,
+		func(context.Context, *runtime.StateRef) (encrypt.Encrypter, error) {
+			return encrypters.Noop{}, nil
+		})
 	if err != nil {
 		return outputs{}, fmt.Errorf("open factory plan: %w", err)
 	}
@@ -135,7 +136,7 @@ func loadOutputs(dir, planName string) (outputs, error) {
 	if err != nil {
 		return outputs{}, fmt.Errorf("open factory state: %w", err)
 	}
-	snapshot, err := store.Current()
+	snapshot, err := store.Current(ctx)
 	if err != nil {
 		return outputs{}, fmt.Errorf("read factory outputs: %w", err)
 	}

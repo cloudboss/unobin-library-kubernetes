@@ -122,7 +122,7 @@ for sdir in "${@}"; do
         if [ -z "${failed_step}" ]; then
             applied="true"
             (
-                cd "${build_dir}" && "./${name}" apply plan.ubp
+                cd "${build_dir}" && "./${name}" apply --allow-unencrypted-plan plan.ubp
             ) || failed_step="apply"
         fi
     else
@@ -145,7 +145,7 @@ for sdir in "${@}"; do
     if [ -f "${sdir}/factory.ub" ] && [ -z "${failed_step}" ]; then
         destroy_config="update/config.ub"
         (
-            cd "${build_dir}" && "./${name}" apply plan-update.ubp
+            cd "${build_dir}" && "./${name}" apply --allow-unencrypted-plan plan-update.ubp
         ) || failed_step="apply-update"
     fi
 
@@ -160,7 +160,7 @@ for sdir in "${@}"; do
         if (
             cd "${build_dir}" &&
                 "./${name}" plan --destroy -c "${destroy_config}" -o destroy.ubp &&
-                "./${name}" apply destroy.ubp
+                "./${name}" apply --allow-unencrypted-plan destroy.ubp
         ); then
             if [ -z "${failed_step}" ]; then
                 (

@@ -69,7 +69,7 @@ func verifyCordonNode() error {
 	if err != nil {
 		return err
 	}
-	snapshot, err := store.Current()
+	snapshot, err := store.Current(ctx)
 	if err != nil {
 		return err
 	}
@@ -162,7 +162,9 @@ func verifyCompiledCordonNode(ctx context.Context, name, uid string) (result err
 		return err
 	}
 	factory.applied = true
-	if err := factory.commands([]string{"apply", "plan.ubp"}); err != nil {
+	if err := factory.commands([]string{
+		"apply", "--allow-unencrypted-plan", "plan.ubp",
+	}); err != nil {
 		return err
 	}
 	first, err := factory.run("output", "--format", "json", "-c", "config.ub")
@@ -188,7 +190,9 @@ func verifyCompiledCordonNode(ctx context.Context, name, uid string) (result err
 	if matched != 1 {
 		return fmt.Errorf("compiled unchanged action plan did not skip: %+v", plan.Steps)
 	}
-	if err := factory.commands([]string{"apply", "skip.ubp"}); err != nil {
+	if err := factory.commands([]string{
+		"apply", "--allow-unencrypted-plan", "skip.ubp",
+	}); err != nil {
 		return err
 	}
 	second, err := factory.run("output", "--format", "json", "-c", "config.ub")
@@ -207,7 +211,7 @@ func verifyCompiledCordonNode(ctx context.Context, name, uid string) (result err
 	}
 	if err := factory.commands(
 		[]string{"plan", "--destroy", "-c", "config.ub", "-o", "destroy.ubp"},
-		[]string{"apply", "destroy.ubp"},
+		[]string{"apply", "--allow-unencrypted-plan", "destroy.ubp"},
 	); err != nil {
 		return err
 	}

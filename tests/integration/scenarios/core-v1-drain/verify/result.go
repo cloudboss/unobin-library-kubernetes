@@ -32,9 +32,10 @@ func checkSkip(factory *factoryFixture) error {
 	if err != nil {
 		return err
 	}
-	plan, err := runtime.OpenPlan(body, func(*runtime.StateRef) (encrypt.Encrypter, error) {
-		return encrypters.Noop{}, nil
-	})
+	plan, err := runtime.OpenPlan(factory.ctx, body,
+		func(context.Context, *runtime.StateRef) (encrypt.Encrypter, error) {
+			return encrypters.Noop{}, nil
+		})
 	if err != nil {
 		return err
 	}

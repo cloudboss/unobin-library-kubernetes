@@ -208,9 +208,10 @@ func removeRoleBindingLookup(ctx context.Context, dir string, live *rbacv1.RoleB
 	if err != nil {
 		return err
 	}
-	plan, err := runtime.OpenPlan(sealed, func(*runtime.StateRef) (encrypt.Encrypter, error) {
-		return encrypters.Noop{}, nil
-	})
+	plan, err := runtime.OpenPlan(ctx, sealed,
+		func(context.Context, *runtime.StateRef) (encrypt.Encrypter, error) {
+			return encrypters.Noop{}, nil
+		})
 	if err != nil {
 		return err
 	}
@@ -223,7 +224,7 @@ func removeRoleBindingLookup(ctx context.Context, dir string, live *rbacv1.RoleB
 			return fmt.Errorf("removed RoleBinding lookup remains in the desired plan")
 		}
 	}
-	if _, err := run("apply", planName); err != nil {
+	if _, err := run("apply", "--allow-unencrypted-plan", planName); err != nil {
 		return err
 	}
 	store, err := local.NewStore(
@@ -232,7 +233,7 @@ func removeRoleBindingLookup(ctx context.Context, dir string, live *rbacv1.RoleB
 	if err != nil {
 		return err
 	}
-	current, err := store.Current()
+	current, err := store.Current(ctx)
 	if err != nil {
 		return err
 	}

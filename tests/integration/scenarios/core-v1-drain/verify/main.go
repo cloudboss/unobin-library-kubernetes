@@ -416,21 +416,22 @@ func compiledDrain(ctx context.Context, api *kubernetes.Clientset, node *corev1.
 	if err != nil {
 		cancel()
 		if apiOnly {
-			<-completed
+			err = errors.Join(err, <-completed)
 		}
 		return err
 	}
 	for _, fixture := range skipped {
 		if !slices.Contains(expected.SkippedPods, fixture) {
 			cancel()
+			err := fmt.Errorf("retained fixture absent from snapshot: %+v", fixture)
 			if apiOnly {
-				<-completed
+				err = errors.Join(err, <-completed)
 			}
-			return fmt.Errorf("retained fixture absent from snapshot: %+v", fixture)
+			return err
 		}
 	}
 	factory.applied = true
-	err = factory.commands([]string{"apply", "run.ubp"})
+	err = factory.commands([]string{"apply", "--allow-unencrypted-plan", "run.ubp"})
 	cancel()
 	if apiOnly {
 		err = errors.Join(err, <-completed)
@@ -493,7 +494,9 @@ func compiledDrain(ctx context.Context, api *kubernetes.Clientset, node *corev1.
 	if err := checkSkip(factory); err != nil {
 		return err
 	}
-	if err := factory.commands([]string{"apply", "skip.ubp"}); err != nil {
+	if err := factory.commands([]string{
+		"apply", "--allow-unencrypted-plan", "skip.ubp",
+	}); err != nil {
 		return err
 	}
 	after, err := factory.run("output", "--format", "json", "-c", "config.ub")
@@ -511,7 +514,7 @@ func compiledDrain(ctx context.Context, api *kubernetes.Clientset, node *corev1.
 	}
 	if err := factory.commands(
 		[]string{"plan", "--destroy", "-c", "config.ub", "-o", "destroy.ubp"},
-		[]string{"apply", "destroy.ubp"}); err != nil {
+		[]string{"apply", "--allow-unencrypted-plan", "destroy.ubp"}); err != nil {
 		return err
 	}
 	factory.applied = false

@@ -103,7 +103,8 @@ func checkClusterRoleBindingLookupAPI(ctx context.Context) (result error) {
 	}
 	for _, args := range [][]string{
 		{"pin", "-c", "config.ub"},
-		{"plan", "-c", "config.ub", "-o", "plan.ubp"}, {"apply", "plan.ubp"},
+		{"plan", "-c", "config.ub", "-o", "plan.ubp"},
+		{"apply", "--allow-unencrypted-plan", "plan.ubp"},
 	} {
 		if _, err := run(args...); err != nil {
 			return err
@@ -146,9 +147,10 @@ func checkClusterRoleBindingLookupAPI(ctx context.Context) (result error) {
 	if err != nil {
 		return err
 	}
-	plan, err := runtime.OpenPlan(sealed, func(*runtime.StateRef) (encrypt.Encrypter, error) {
-		return encrypters.Noop{}, nil
-	})
+	plan, err := runtime.OpenPlan(ctx, sealed,
+		func(context.Context, *runtime.StateRef) (encrypt.Encrypter, error) {
+			return encrypters.Noop{}, nil
+		})
 	if err != nil {
 		return err
 	}
@@ -158,7 +160,7 @@ func checkClusterRoleBindingLookupAPI(ctx context.Context) (result error) {
 			return fmt.Errorf("removed ClusterRoleBinding lookup remains in the desired plan")
 		}
 	}
-	if _, err := run("apply", "removed.ubp"); err != nil {
+	if _, err := run("apply", "--allow-unencrypted-plan", "removed.ubp"); err != nil {
 		return err
 	}
 	store, err := local.NewStore(
@@ -167,7 +169,7 @@ func checkClusterRoleBindingLookupAPI(ctx context.Context) (result error) {
 	if err != nil {
 		return err
 	}
-	current, err := store.Current()
+	current, err := store.Current(ctx)
 	if err != nil {
 		return err
 	}
@@ -187,13 +189,13 @@ func checkClusterRoleBindingLookupAPI(ctx context.Context) (result error) {
 	}
 	for _, args := range [][]string{
 		{"plan", "--destroy", "-c", "removed/config.ub", "-o", "destroy.ubp"},
-		{"apply", "destroy.ubp"},
+		{"apply", "--allow-unencrypted-plan", "destroy.ubp"},
 	} {
 		if _, err := run(args...); err != nil {
 			return err
 		}
 	}
-	current, err = store.Current()
+	current, err = store.Current(ctx)
 	if err != nil {
 		return err
 	}

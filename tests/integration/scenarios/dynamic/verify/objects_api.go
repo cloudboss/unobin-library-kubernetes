@@ -125,7 +125,7 @@ func checkCompiledObjectsOnKubernetes(ctx context.Context) (result error) {
 		return err
 	}
 	factory.applied = true
-	if _, err := factory.run("apply", "objects.ubp"); err != nil {
+	if _, err := factory.run("apply", "--allow-unencrypted-plan", "objects.ubp"); err != nil {
 		return err
 	}
 	body, err := factory.run("state", "pull", "-c", "config.ub")
@@ -150,7 +150,7 @@ func checkCompiledObjectsOnKubernetes(ctx context.Context) (result error) {
 	}
 	if err := factory.commands(
 		[]string{"plan", "--destroy", "-c", "config.ub", "-o", "destroy.ubp"},
-		[]string{"apply", "destroy.ubp"},
+		[]string{"apply", "--allow-unencrypted-plan", "destroy.ubp"},
 	); err != nil {
 		return err
 	}

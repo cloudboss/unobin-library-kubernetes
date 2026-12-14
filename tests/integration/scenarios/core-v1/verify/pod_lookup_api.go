@@ -88,7 +88,9 @@ func checkCompiledPodInfo(ctx context.Context) (result error) {
 		return fmt.Errorf("API check: %w", err)
 	}
 	factory.applied = true
-	if err := factory.commands([]string{"apply", "plan.ubp"}); err != nil {
+	if err := factory.commands([]string{
+		"apply", "--allow-unencrypted-plan", "plan.ubp",
+	}); err != nil {
 		return fmt.Errorf("API check: %w", err)
 	}
 	body, err := factory.run("output", "--format", "json", "-c", "config.ub")
@@ -119,7 +121,7 @@ func checkCompiledPodInfo(ctx context.Context) (result error) {
 	}
 	if err := factory.commands(
 		[]string{"plan", "--destroy", "-c", "config.ub", "-o", "destroy.ubp"},
-		[]string{"apply", "destroy.ubp"},
+		[]string{"apply", "--allow-unencrypted-plan", "destroy.ubp"},
 	); err != nil {
 		return fmt.Errorf("API check: %w", err)
 	}

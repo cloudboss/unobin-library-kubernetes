@@ -1,10 +1,10 @@
 module github.com/cloudboss/unobin-library-kubernetes
 
-go 1.26.2
+go 1.27.5
 
 require (
 	github.com/ProtonMail/go-crypto v1.1.6
-	github.com/cloudboss/unobin v0.15.0-a.1
+	github.com/cloudboss/unobin v0.15.0-a.11
 	github.com/hashicorp/go-version v1.9.0
 	github.com/opencontainers/go-digest v1.0.0
 	github.com/opencontainers/image-spec v1.1.1

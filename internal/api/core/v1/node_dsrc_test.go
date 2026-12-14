@@ -54,6 +54,7 @@ func TestNodeLookupProjection(t *testing.T) {
 		Spec: corev1.NodeSpec{
 			PodCIDR: "10.0.0.0/24", PodCIDRs: []string{"fd00::/64", "10.0.0.0/24", "fd00::/64"},
 			ProviderID: "provider://node", Unschedulable: true, DoNotUseExternalID: "external",
+			//nolint:staticcheck // Preserve the deprecated configuration source.
 			ConfigSource: ref,
 			Taints: []corev1.Taint{
 				{Key: "z", Value: "v", Effect: "Future", TimeAdded: &timestamp},

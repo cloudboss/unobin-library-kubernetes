@@ -103,7 +103,7 @@ func verifyNodeTaintOutput(dir, planName string, live *corev1.Node, want []core.
 	if err != nil {
 		return err
 	}
-	snapshot, err := store.Current()
+	snapshot, err := store.Current(context.Background())
 	if err != nil {
 		return err
 	}

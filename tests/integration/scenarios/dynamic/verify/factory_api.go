@@ -42,7 +42,7 @@ func checkCompiledObjectLifecycle(ctx context.Context) (result error) {
 		return err
 	}
 	factory.applied = true
-	if _, err := factory.run("apply", "plan.ubp"); err != nil {
+	if _, err := factory.run("apply", "--allow-unencrypted-plan", "plan.ubp"); err != nil {
 		return err
 	}
 	live, err := api.Get(ctx, name, metav1.GetOptions{})
@@ -83,7 +83,7 @@ func checkCompiledObjectLifecycle(ctx context.Context) (result error) {
 		return err
 	}
 	factory.current = "update/config.ub"
-	if _, err := factory.run("apply", "plan.ubp"); err != nil {
+	if _, err := factory.run("apply", "--allow-unencrypted-plan", "plan.ubp"); err != nil {
 		return err
 	}
 	live, err = api.Get(ctx, name, metav1.GetOptions{})
@@ -109,7 +109,7 @@ func checkCompiledObjectLifecycle(ctx context.Context) (result error) {
 	if !drift.Drift() {
 		return fmt.Errorf("factory plan did not detect drift")
 	}
-	if _, err := factory.run("apply", "plan.ubp"); err != nil {
+	if _, err := factory.run("apply", "--allow-unencrypted-plan", "plan.ubp"); err != nil {
 		return err
 	}
 	live, err = api.Get(ctx, name, metav1.GetOptions{})
@@ -126,7 +126,7 @@ func checkCompiledObjectLifecycle(ctx context.Context) (result error) {
 		return err
 	}
 	factory.current = "rename/config.ub"
-	if _, err := factory.run("apply", "plan.ubp"); err != nil {
+	if _, err := factory.run("apply", "--allow-unencrypted-plan", "plan.ubp"); err != nil {
 		return err
 	}
 	if _, err := api.Get(ctx, name, metav1.GetOptions{}); !apierrors.IsNotFound(err) {
@@ -144,7 +144,7 @@ func checkCompiledObjectLifecycle(ctx context.Context) (result error) {
 	}
 	if err := factory.commands(
 		[]string{"plan", "--destroy", "-c", factory.current, "-o", "destroy.ubp"},
-		[]string{"apply", "destroy.ubp"},
+		[]string{"apply", "--allow-unencrypted-plan", "destroy.ubp"},
 	); err != nil {
 		return err
 	}
@@ -165,9 +165,10 @@ func (f *factoryFixture) plan(
 	if err != nil {
 		return nil, err
 	}
-	plan, err := runtime.OpenPlan(body, func(*runtime.StateRef) (encrypt.Encrypter, error) {
-		return encrypters.Noop{}, nil
-	})
+	plan, err := runtime.OpenPlan(f.ctx, body,
+		func(context.Context, *runtime.StateRef) (encrypt.Encrypter, error) {
+			return encrypters.Noop{}, nil
+		})
 	if err != nil {
 		return nil, err
 	}

@@ -104,7 +104,7 @@ func verifyEndpointsOutput(build, planName string, live *endpointsObject) error 
 	if err != nil {
 		return err
 	}
-	snapshot, err := store.Current()
+	snapshot, err := store.Current(context.Background())
 	if err != nil {
 		return err
 	}

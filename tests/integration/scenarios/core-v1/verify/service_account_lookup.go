@@ -27,9 +27,10 @@ func openServiceAccountPlan(build, name string) (*runtime.PlanFile, error) {
 	if err != nil {
 		return nil, err
 	}
-	return runtime.OpenPlan(body, func(*runtime.StateRef) (encrypt.Encrypter, error) {
-		return encrypters.Noop{}, nil
-	})
+	return runtime.OpenPlan(context.Background(), body,
+		func(context.Context, *runtime.StateRef) (encrypt.Encrypter, error) {
+			return encrypters.Noop{}, nil
+		})
 }
 
 func serviceAccountLookupOutputs(
@@ -83,7 +84,7 @@ func verifyServiceAccountLookupState(
 	if err != nil {
 		return err
 	}
-	snapshot, err := store.Current()
+	snapshot, err := store.Current(context.Background())
 	if err != nil {
 		return err
 	}

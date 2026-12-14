@@ -89,7 +89,8 @@ func factoryOutputs(ctx context.Context, dir, configuration string) (map[string]
 
 func query(ctx context.Context, dir string) (map[string][]any, error) {
 	for _, args := range [][]string{
-		{"plan", "-c", "query.ub", "-o", "query.ubp"}, {"apply", "query.ubp"},
+		{"plan", "-c", "query.ub", "-o", "query.ubp"},
+		{"apply", "--allow-unencrypted-plan", "query.ubp"},
 	} {
 		if _, err := command(ctx, dir, args...); err != nil {
 			return nil, err
@@ -219,7 +220,7 @@ func verifyChangingDiscovery(ctx context.Context, dir string) (result error) {
 	}
 	for _, args := range [][]string{
 		{"plan", "--destroy", "-c", "query.ub", "-o", "query-destroy.ubp"},
-		{"apply", "query-destroy.ubp"},
+		{"apply", "--allow-unencrypted-plan", "query-destroy.ubp"},
 	} {
 		if _, err := command(ctx, dir, args...); err != nil {
 			return err

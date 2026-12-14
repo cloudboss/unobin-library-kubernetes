@@ -4,8 +4,9 @@ DIR_OUT := _output
 UID := $(shell id -u)
 GID := $(shell id -g)
 
-CTR_IMAGE_GO := ghcr.io/cloudboss/docker.io/library/golang:1.26.2-alpine3.23
-CTR_IMAGE_LINT := ghcr.io/cloudboss/docker.io/golangci/golangci-lint:v2.11.4-alpine
+GO_VERSION := $(shell awk '$$1 == "go" { print $$2 }' go.mod)
+CTR_IMAGE_GO := ghcr.io/cloudboss/docker.io/library/golang:$(GO_VERSION)-alpine3.25
+CTR_IMAGE_LINT := ghcr.io/cloudboss/docker.io/golangci/golangci-lint:v2.15.0-alpine
 KIND_VERSION := v0.31.0
 KIND_NODE := kindest/node:v1.33.7@sha256:d26ef333bdb2cbe9862a0f7c3803ecc7b4303d8cea8e814b481b09949d353040
 SHA256 ?= $(shell command -v sha256sum >/dev/null 2>&1 && echo sha256sum || echo 'shasum -a 256')
@@ -13,7 +14,6 @@ KIND_IMAGE_HASH := $(shell { printf '%s\n' '$(CTR_IMAGE_GO)' '$(KIND_VERSION)'; 
 	cat Containerfile.integration; } | $(SHA256) | cut -c 1-40)
 CTR_IMAGE_KIND := $(PROJECT)-kind:$(KIND_IMAGE_HASH)
 HAS_IMAGE_KIND := $(DIR_OUT)/.image-kind-$(KIND_IMAGE_HASH)
-GO_VERSION := $(shell awk '/^go /{print "go" $$2}' go.mod)
 UNOBIN_VERSION := $(shell awk '/github.com[/]cloudboss[/]unobin v/{print $$2}' go.mod)
 DOCGEN ?=
 
@@ -54,7 +54,7 @@ $(DIR_OUT)/%/: | $(DIR_OUT)
 docs: | $(DIR_OUT)/go/ $(DIR_OUT)/gocache/ $(DIR_OUT)/xdg-cache/
 	@if [ -n '$(DOCGEN)' ]; then \
 		$(DOCGEN) --root $(DIR_ROOT) --collection docs/reference-libraries.json --out docs/reference; \
-	elif command -v go >/dev/null 2>&1 && go version | grep -Fq '$(GO_VERSION)'; then \
+	elif command -v go >/dev/null 2>&1 && go version | grep -Fq 'go$(GO_VERSION)'; then \
 		go tool docgen --root $(DIR_ROOT) --collection docs/reference-libraries.json --out docs/reference; \
 	else \
 		$(RUN_GO) go tool docgen --root /code --collection docs/reference-libraries.json --out docs/reference; \

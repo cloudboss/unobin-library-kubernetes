@@ -27,9 +27,10 @@ func verifyLookup(
 	if err != nil {
 		return err
 	}
-	plan, err := runtime.OpenPlan(planBody, func(*runtime.StateRef) (encrypt.Encrypter, error) {
-		return encrypters.Noop{}, nil
-	})
+	plan, err := runtime.OpenPlan(ctx, planBody,
+		func(context.Context, *runtime.StateRef) (encrypt.Encrypter, error) {
+			return encrypters.Noop{}, nil
+		})
 	if err != nil {
 		return err
 	}

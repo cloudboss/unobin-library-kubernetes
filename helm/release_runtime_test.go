@@ -380,7 +380,7 @@ func TestReleaseRuntimeLifecycle(t *testing.T) {
 		"POST /api/v1/namespaces/default/secrets",
 		"PUT /api/v1/namespaces/default/secrets/sh.helm.release.v1.example.v1",
 	}, releaseMutations(backend.takeRequests()))
-	snapshot, err := store.Current()
+	snapshot, err := store.Current(t.Context())
 	require.NoError(t, err)
 	entry := snapshot.Find("resource.example")
 	require.NotNil(t, entry)
@@ -446,6 +446,7 @@ func TestReleaseRuntimeNativeInputs(t *testing.T) {
 	} {
 		t.Run(input.field+"/"+fmt.Sprint(input.value), func(t *testing.T) {
 			original := exec.Inputs[input.field]
+			defer func() { exec.Inputs[input.field] = original }()
 			exec.Inputs[input.field] = input.value
 			_, err := exec.Plan(t.Context())
 			require.ErrorContains(t, err, "resource.example: schema: constraints[")
@@ -456,10 +457,10 @@ func TestReleaseRuntimeNativeInputs(t *testing.T) {
 			require.Equal(t, runtime.DecisionNoOp, releaseStep(t, plan).Decision)
 			backend.takeRequests()
 			exec.Inputs[input.field] = input.value
+			plan.Inputs[input.field] = input.value
 			_, err = exec.ApplyPlan(t.Context(), plan)
 			require.ErrorContains(t, err, "resource.example: schema: constraints[")
 			require.Empty(t, releaseMutations(backend.takeRequests()))
-			exec.Inputs[input.field] = original
 		})
 	}
 	for _, name := range []string{"a", strings.Repeat("a", 53), "valid.release"} {
@@ -473,19 +474,19 @@ func TestReleaseRuntimeNativeInputs(t *testing.T) {
 		_, err := exec.Plan(t.Context())
 		require.NoError(t, err)
 	}
-	snapshot, err := store.Current()
+	snapshot, err := store.Current(t.Context())
 	require.NoError(t, err)
 	entry := snapshot.Find("resource.example")
 	entry.Inputs["name"], entry.Inputs["chart"] = "INVALID", "missing-historical-chart"
 	entry.Inputs["set"] = []any{map[string]any{"name": "key", "type": "invalid"}}
-	revision, err := store.Write(snapshot)
+	revision, err := store.Write(t.Context(), snapshot)
 	require.NoError(t, err)
-	require.NoError(t, store.SetCurrent(revision))
+	require.NoError(t, store.SetCurrent(t.Context(), revision))
 	exec.Inputs["name"] = "INVALID"
 	exec.Destroy = true
 	_, err = exec.ApplyPlan(t.Context(), releaseSavedPlan(t, exec))
 	require.NoError(t, err)
-	snapshot, err = store.Current()
+	snapshot, err = store.Current(t.Context())
 	require.NoError(t, err)
 	require.Nil(t, snapshot.Find("resource.example"))
 }
@@ -641,7 +642,7 @@ func TestReleaseRuntimeHistoryDriftAndSavedObservation(t *testing.T) {
 	exec, backend, store := releaseExecutor(t, "release-evaluated")
 	_, err := exec.ApplyPlan(t.Context(), releaseSavedPlan(t, exec))
 	require.NoError(t, err)
-	snapshot, err := store.Current()
+	snapshot, err := store.Current(t.Context())
 	require.NoError(t, err)
 	baseline := snapshot.Find("resource.example").Outputs
 	current, save := releaseRemote(t, backend)
@@ -701,7 +702,7 @@ func TestReleaseRuntimeStatusAndOperationalFailures(t *testing.T) {
 			require.ErrorContains(t, err, "manual resolution is required")
 			require.Contains(t, err.Error(), string(status))
 			require.Empty(t, releaseMutations(backend.takeRequests()))
-			snapshot, err := store.Current()
+			snapshot, err := store.Current(t.Context())
 			require.NoError(t, err)
 			require.NotNil(t, snapshot.Find("resource.example"))
 		})
@@ -716,7 +717,7 @@ func TestReleaseRuntimeStatusAndOperationalFailures(t *testing.T) {
 			_, err = exec.Plan(t.Context())
 			require.Error(t, err)
 			require.Empty(t, releaseMutations(backend.takeRequests()))
-			snapshot, err := store.Current()
+			snapshot, err := store.Current(t.Context())
 			require.NoError(t, err)
 			require.NotNil(t, snapshot.Find("resource.example"))
 		})
@@ -758,7 +759,7 @@ func TestReleaseRuntimeSavedTargetAndCredentials(t *testing.T) {
 	require.Equal(t, runtime.DecisionUpdate, releaseStep(t, plan).Decision)
 	_, err = exec.ApplyPlan(t.Context(), plan)
 	require.NoError(t, err)
-	snapshot, err := store.Current()
+	snapshot, err := store.Current(t.Context())
 	require.NoError(t, err)
 	output := snapshot.Find("resource.example").Outputs
 	require.Equal(t, backend.server.URL, output["server"])
@@ -922,7 +923,7 @@ func TestReleaseDeleteKeepPolicyAndInfo(t *testing.T) {
 			}
 			backend.purgeFailure = fail
 			backend.mu.Unlock()
-			snapshot, err := store.Current()
+			snapshot, err := store.Current(t.Context())
 			require.NoError(t, err)
 			entry := snapshot.Find("resource.example")
 			var input internal.ReleaseResource

@@ -63,7 +63,7 @@ func verifySecretLookup() error {
 	if err != nil {
 		return err
 	}
-	snapshot, err := store.Current()
+	snapshot, err := store.Current(ctx)
 	if err != nil {
 		return err
 	}

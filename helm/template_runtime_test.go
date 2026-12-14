@@ -102,7 +102,7 @@ func TestTemplateRuntimePlanAndSavedApply(t *testing.T) {
 	_, err := exec.ApplyPlan(t.Context(), plan)
 	require.NoError(t, err)
 	require.Equal(t, 2, counter.reads)
-	snapshot, err := store.Current()
+	snapshot, err := store.Current(t.Context())
 	require.NoError(t, err)
 	entry := snapshot.Find("data-source.rendered")
 	require.NotNil(t, entry)
@@ -141,19 +141,20 @@ func TestTemplateRuntimePlanAndSavedApply(t *testing.T) {
 		plan := templateSavedPlan(t, exec)
 		before := exec.Inputs[invalid.field]
 		exec.Inputs[invalid.field] = invalid.value
+		plan.Inputs[invalid.field] = invalid.value
 		counter.reads = 0
 		_, err := exec.ApplyPlan(t.Context(), plan)
 		require.ErrorContains(t, err, "data-source.rendered: schema: constraints[")
 		require.Zero(t, counter.reads)
 		exec.Inputs[invalid.field] = before
 	}
-	snapshot, err = store.Current()
+	snapshot, err = store.Current(t.Context())
 	require.NoError(t, err)
 	snapshot.Find("data-source.rendered").Inputs["name"] = "INVALID"
 	snapshot.Find("data-source.rendered").Inputs["chart"] = "removed-historical-chart"
-	historicalRevision, err := store.Write(snapshot)
+	historicalRevision, err := store.Write(t.Context(), snapshot)
 	require.NoError(t, err)
-	require.NoError(t, store.SetCurrent(historicalRevision))
+	require.NoError(t, store.SetCurrent(t.Context(), historicalRevision))
 	counter.reads = 0
 	exec.Destroy = true
 	exec.Inputs["name"] = "INVALID"
@@ -161,7 +162,7 @@ func TestTemplateRuntimePlanAndSavedApply(t *testing.T) {
 	_, err = exec.ApplyPlan(t.Context(), plan)
 	require.NoError(t, err)
 	require.Zero(t, counter.reads)
-	snapshot, err = store.Current()
+	snapshot, err = store.Current(t.Context())
 	require.NoError(t, err)
 	require.Nil(t, snapshot.Find("data-source.rendered"))
 }
@@ -302,7 +303,7 @@ func TestTemplateRuntimeOutputSensitivity(t *testing.T) {
 	_, err = exec.ApplyPlan(t.Context(), plan)
 	require.NoError(t, err)
 	require.Equal(t, 2, counter.reads)
-	snapshot, err := store.Current()
+	snapshot, err := store.Current(t.Context())
 	require.NoError(t, err)
 	require.Equal(t, outputs, snapshot.Outputs)
 	entry := snapshot.Find("data-source.rendered")

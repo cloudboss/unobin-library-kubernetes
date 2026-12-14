@@ -163,7 +163,7 @@ func verifyTemporaryPersistentVolumeLookup(
 	if err != nil {
 		return err
 	}
-	snapshot, err := store.Current()
+	snapshot, err := store.Current(ctx)
 	if err != nil {
 		return err
 	}
@@ -171,7 +171,7 @@ func verifyTemporaryPersistentVolumeLookup(
 		if snapshot.Find(address) != nil {
 			return fmt.Errorf("state still has %s after its removal", address)
 		}
-		snapshot, err = store.Get(plan.StateRev)
+		snapshot, err = store.Get(ctx, plan.StateRev)
 		if err != nil {
 			return err
 		}

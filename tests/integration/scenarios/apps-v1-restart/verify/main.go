@@ -127,7 +127,8 @@ func verify() error {
 			}
 		}
 	}
-	if err := runFactory(ctx, build, "apply", "unchanged-"+phase+".ubp"); err != nil {
+	if err := runFactory(ctx, build, "apply", "--allow-unencrypted-plan",
+		"unchanged-"+phase+".ubp"); err != nil {
 		return err
 	}
 	unchanged, err := snapshot(ctx, api, stamp, apiOnly)
@@ -183,7 +184,8 @@ func verify() error {
 	if !maps.Equal(expected, changed) {
 		return fmt.Errorf("coexistence updates differ: %v", changed)
 	}
-	if err := runFactory(ctx, build, "apply", "coexist-"+phase+".ubp"); err != nil {
+	if err := runFactory(ctx, build, "apply", "--allow-unencrypted-plan",
+		"coexist-"+phase+".ubp"); err != nil {
 		return err
 	}
 	after, err := snapshot(ctx, api, stamp, apiOnly)
@@ -231,9 +233,10 @@ func planFactory(ctx context.Context, build, configuration, name string) (*runti
 	if err != nil {
 		return nil, err
 	}
-	return runtime.OpenPlan(body, func(*runtime.StateRef) (encrypt.Encrypter, error) {
-		return encrypters.Noop{}, nil
-	})
+	return runtime.OpenPlan(ctx, body,
+		func(context.Context, *runtime.StateRef) (encrypt.Encrypter, error) {
+			return encrypters.Noop{}, nil
+		})
 }
 
 func snapshot(ctx context.Context, api kubernetes.Interface, stamp string,

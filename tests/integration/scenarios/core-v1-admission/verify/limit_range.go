@@ -147,9 +147,10 @@ func checkNoOp(ctx context.Context, dir string) error {
 	if err != nil {
 		return err
 	}
-	plan, err := runtime.OpenPlan(data, func(*runtime.StateRef) (encrypt.Encrypter, error) {
-		return encrypters.Noop{}, nil
-	})
+	plan, err := runtime.OpenPlan(ctx, data,
+		func(context.Context, *runtime.StateRef) (encrypt.Encrypter, error) {
+			return encrypters.Noop{}, nil
+		})
 	if err != nil {
 		return err
 	}

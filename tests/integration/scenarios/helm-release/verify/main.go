@@ -212,9 +212,10 @@ func openPlan(path string) (*runtime.PlanFile, error) {
 	if err != nil {
 		return nil, err
 	}
-	return runtime.OpenPlan(body, func(*runtime.StateRef) (encrypt.Encrypter, error) {
-		return encrypters.Noop{}, nil
-	})
+	return runtime.OpenPlan(context.Background(), body,
+		func(context.Context, *runtime.StateRef) (encrypt.Encrypter, error) {
+			return encrypters.Noop{}, nil
+		})
 }
 
 func factorySnapshot(build, planName, statePath string) (*state.Snapshot, error) {
@@ -227,7 +228,7 @@ func factorySnapshot(build, planName, statePath string) (*state.Snapshot, error)
 	if err != nil {
 		return nil, err
 	}
-	return store.Current()
+	return store.Current(context.Background())
 }
 
 func factoryCommand(build string, args ...string) error {
@@ -289,7 +290,8 @@ func verifyHistory(
 	if _, err := compiledPlan(build, config, runtime.DecisionUpdate); err != nil {
 		return err
 	}
-	if err := factoryCommand(build, "apply", "verification.ubp"); err != nil {
+	if err := factoryCommand(build, "apply", "--allow-unencrypted-plan",
+		"verification.ubp"); err != nil {
 		return err
 	}
 	rollback := action.NewRollback(configuration)
@@ -301,7 +303,8 @@ func verifyHistory(
 	if _, err := compiledPlan(build, config, runtime.DecisionUpdate); err != nil {
 		return err
 	}
-	if err := factoryCommand(build, "apply", "verification.ubp"); err != nil {
+	if err := factoryCommand(build, "apply", "--allow-unencrypted-plan",
+		"verification.ubp"); err != nil {
 		return err
 	}
 	current, err = configuration.Releases.Last(current.Name)
@@ -374,7 +377,8 @@ func verifyFailedInstall(
 			result = errors.Join(result, fmt.Errorf("manual failed-install teardown: %w", err))
 		}
 	}()
-	if err := factoryCommand(build, "apply", "failure.ubp"); err == nil {
+	if err := factoryCommand(build, "apply", "--allow-unencrypted-plan",
+		"failure.ubp"); err == nil {
 		return fmt.Errorf("release with unfinished regular Job did not fail its Jobs wait")
 	}
 	failed, err := configuration.Releases.Last("unobin-release-failure")
@@ -395,7 +399,8 @@ func verifyFailedInstall(
 	if err != nil {
 		return err
 	}
-	if err := factoryCommand(build, "apply", "failure-retry.ubp"); err == nil {
+	if err := factoryCommand(build, "apply", "--allow-unencrypted-plan",
+		"failure-retry.ubp"); err == nil {
 		return fmt.Errorf("occupied failed release was reused automatically")
 	}
 	api, err := client.New(nil)

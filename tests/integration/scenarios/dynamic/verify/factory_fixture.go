@@ -88,7 +88,7 @@ func (f *factoryFixture) cleanup(result *error) {
 		f.ctx = ctx
 		*result = errors.Join(*result, f.commands(
 			[]string{"plan", "--destroy", "-c", f.current, "-o", "destroy.ubp"},
-			[]string{"apply", "destroy.ubp"},
+			[]string{"apply", "--allow-unencrypted-plan", "destroy.ubp"},
 		))
 	}
 	if *result != nil {

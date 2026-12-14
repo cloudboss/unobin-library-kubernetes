@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -23,9 +24,10 @@ func verifyLookupOutputs(dir, phase string, slice *discoveryv1.EndpointSlice) er
 	if err != nil {
 		return err
 	}
-	plan, err := runtime.OpenPlan(sealed, func(*runtime.StateRef) (encrypt.Encrypter, error) {
-		return encrypters.Noop{}, nil
-	})
+	plan, err := runtime.OpenPlan(context.Background(), sealed,
+		func(context.Context, *runtime.StateRef) (encrypt.Encrypter, error) {
+			return encrypters.Noop{}, nil
+		})
 	if err != nil {
 		return err
 	}
@@ -35,7 +37,7 @@ func verifyLookupOutputs(dir, phase string, slice *discoveryv1.EndpointSlice) er
 	if err != nil {
 		return err
 	}
-	current, err := store.Current()
+	current, err := store.Current(context.Background())
 	if err != nil {
 		return err
 	}

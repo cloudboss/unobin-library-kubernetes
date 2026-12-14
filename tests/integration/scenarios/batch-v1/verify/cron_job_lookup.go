@@ -120,9 +120,9 @@ func checkCronJobLookupRemoval(ctx context.Context, build, uid string) error {
 	for _, args := range [][]string{
 		{"pin", "-c", "config.ub"},
 		{"plan", "-c", "config.ub", "-o", "lookup.ubp"},
-		{"apply", "lookup.ubp"},
+		{"apply", "--allow-unencrypted-plan", "lookup.ubp"},
 		{"plan", "--destroy", "-c", "config.ub", "-o", "destroy.ubp"},
-		{"apply", "destroy.ubp"},
+		{"apply", "--allow-unencrypted-plan", "destroy.ubp"},
 	} {
 		command := exec.CommandContext(ctx, filepath.Join(work, "cron-job-lookup"), args...)
 		command.Dir = work
